@@ -167,7 +167,7 @@ class Device:
     def dd_to_remote(self, src: str, remote: str, count: int | None = None) -> None:
         n = f" count={count}" if count else ""
         self.shell(
-            f"dd if={src} of={remote} bs=4096{n} conv=notrunc,fsync 2>/dev/null"
+            f"dd if={src} of={remote} bs=4096{n} conv=notrunc,fsync"
         )
 
     def dd_from_remote(self, remote: str, dst: str) -> None:
@@ -353,8 +353,17 @@ def main() -> int:
 
         # O log e circular: puxar assim que o Android volta.
         if dev.wait_online(15):
-            dev.dd_to_remote(cfg["uboot_log_part"],
-                             f"{remote}/cycle.uboot.bin", count=1024)
+            # Right after boot_completed the root helper may still be settling.
+            for attempt in range(3):
+                try:
+                    dev.root_check()
+                    dev.dd_to_remote(cfg["uboot_log_part"],
+                                     f"{remote}/cycle.uboot.bin", count=1024)
+                    break
+                except CycleError:
+                    if attempt == 2:
+                        raise
+                    time.sleep(2)
             dev.pull(f"{remote}/cycle.uboot.bin", evidence / "uboot_log.bin")
             cycle["uboot_log_sha256"] = sha256_file(evidence / "uboot_log.bin")
             cycle["steps"].append("log")
