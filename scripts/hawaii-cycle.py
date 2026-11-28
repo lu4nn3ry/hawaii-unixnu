@@ -372,10 +372,13 @@ def main() -> int:
                 raise CycleError("fallback foi alterado pela gravacao")
             cycle["misc_sha256_after_write"] = dev.sha_device(cfg["misc_part"])
             cycle["steps"].append("flash+slot-a")
-            log("Reiniciando no slot A (one-try, reboot -f)...")
+            log("Reiniciando no slot A (one-try, sysrq b)...")
             # A clean Android shutdown rewrites misc and drops the one-try
-            # selector. Force the reboot from the rooted shell instead.
-            dev.shell("reboot -f", check=False)
+            # selector; `reboot -f` is not available in this toolbox. Reboot
+            # through sysrq so no userspace shutdown touches misc.
+            dev.run("shell", f"{cfg['root_bin']} >/dev/null 2>&1; "
+                    "echo 1 > /proc/sys/kernel/sysrq; "
+                    "echo b > /proc/sysrq-trigger", check=False)
             dev.wait_online(cfg["timeout"])
             android = dev.wait_android(min(30, cfg["timeout"]))
             cycle["android_back"] = android
@@ -413,6 +416,12 @@ def main() -> int:
             cycle["misc_sha256_final"] = None
         if cycle["fallback_sha256_final"] not in (None, cfg["fallback_sha256"]):
             raise CycleError("fallback mudou apos o boot")
+        if "misc_sha256_after_write" in cycle:
+            cycle["misc_preserved"] = (
+                cycle["misc_sha256_final"] == cycle["misc_sha256_after_write"]
+            )
+            if not cycle["misc_preserved"]:
+                log("AVISO: misc nao foi preservado apos o reboot")
     except CycleError as exc:
         ok = False
         cycle["error"] = str(exc)
@@ -438,6 +447,14 @@ def main() -> int:
         "stage": "no_log", "next_action": "Verificar conexao e capturar o log.",
         "markers": [], "evidence": [],
     }
+    if cycle.get("misc_preserved") is False and cycle["classification"]["stage"] in (
+        "avb_reject", "selector", "unknown"
+    ):
+        cycle["classification"]["stage"] = "misc_lost"
+        cycle["classification"]["next_action"] = (
+            "Android reescreveu o misc antes do bootloader; usar sysrq b "
+            "para nao deixar o userspace tocar no seletor."
+        )
     cycle["finished_at"] = dt.datetime.now().isoformat(timespec="seconds")
     cycle["ok"] = ok
     (evidence / "cycle.json").write_text(
