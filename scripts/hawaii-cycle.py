@@ -370,9 +370,12 @@ def main() -> int:
             cycle["fallback_sha256_after_write"] = dev.sha_device(cfg["fallback_part"])
             if cycle["fallback_sha256_after_write"] != cfg["fallback_sha256"]:
                 raise CycleError("fallback foi alterado pela gravacao")
+            cycle["misc_sha256_after_write"] = dev.sha_device(cfg["misc_part"])
             cycle["steps"].append("flash+slot-a")
-            log("Reiniciando no slot A (one-try)...")
-            dev.run("reboot", check=False)
+            log("Reiniciando no slot A (one-try, reboot -f)...")
+            # A clean Android shutdown rewrites misc and drops the one-try
+            # selector. Force the reboot from the rooted shell instead.
+            dev.shell("reboot -f", check=False)
             dev.wait_online(cfg["timeout"])
             android = dev.wait_android(min(30, cfg["timeout"]))
             cycle["android_back"] = android
@@ -402,9 +405,12 @@ def main() -> int:
         else:
             log("AVISO: aparelho offline; sem uboot_log deste ciclo")
 
-        cycle["fallback_sha256_final"] = dev.sha_device(
-            cfg["fallback_part"]
-        ) if dev.wait_online(5) else None
+        if dev.wait_online(5):
+            cycle["fallback_sha256_final"] = dev.sha_device(cfg["fallback_part"])
+            cycle["misc_sha256_final"] = dev.sha_device(cfg["misc_part"])
+        else:
+            cycle["fallback_sha256_final"] = None
+            cycle["misc_sha256_final"] = None
         if cycle["fallback_sha256_final"] not in (None, cfg["fallback_sha256"]):
             raise CycleError("fallback mudou apos o boot")
     except CycleError as exc:
