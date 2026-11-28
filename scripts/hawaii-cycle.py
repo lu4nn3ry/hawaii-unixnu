@@ -65,6 +65,8 @@ MARKERS = (
     ("udf", "UDF #"),
     ("boot_reject", "Android boot failed, error -22"),
     ("download", "do_download:enter"),
+    ("key_setup", "sprd_get_vboot_key"),
+    ("cert_key", "cert_key"),
 )
 
 
@@ -215,19 +217,33 @@ def build_misc(base: pathlib.Path, out: pathlib.Path) -> dict:
     }
 
 
+LOG_SLOT_SIZE = 0x40000  # 4 MiB uboot_log holds 16 independent 256 KiB slots
+
+
+def session_lines(data: bytes) -> tuple[list[str], int, int, bool]:
+    """Select the newest slot that actually tried to boot slot A.
+
+    Physical order in uboot_log is not chronological and the RTC is unreliable.
+    `bootup init log success on N times` is monotonic, so use it as generation.
+    """
+    slots = []
+    for index in range(0, len(data), LOG_SLOT_SIZE):
+        chunk = data[index:index + LOG_SLOT_SIZE]
+        lines = [m.group().decode("ascii", "replace")
+                 for m in re.finditer(rb"[ -~]{4,}", chunk)]
+        gens = [int(m.group(1)) for m in
+                re.finditer(rb"bootup init log success on (\d+) times", chunk)]
+        slots.append((index // LOG_SLOT_SIZE, lines,
+                      max(gens) if gens else -1,
+                      b"ANDROID: Booting slot_a" in chunk))
+    tried_a = [s for s in slots if s[3]]
+    chosen = max(tried_a or slots, key=lambda s: s[2])
+    return chosen[1], chosen[0], chosen[2], chosen[3]
+
+
 def classify(lines: list[str], fallback_seen: bool) -> dict:
     """Return the stage reached and the single next action, based on evidence."""
-    # The 4 MiB log is circular: physical line order is not chronological.
-    # Pick the newest boot timestamp value, then read to the end of the buffer.
-    stamps = []
-    for i, line in enumerate(lines):
-        m = re.search(
-            r"time is (\d{4})\.(\d{2})\.(\d{2})_(\d{2}):(\d{2}):(\d{2})", line
-        )
-        if m:
-            stamps.append((tuple(int(x) for x in m.groups()), i))
-    tail_start = max(stamps)[1] if stamps else 0
-    tail = lines[tail_start:]
+    tail = lines
     hits = []
     for name, needle in MARKERS:
         for i, line in enumerate(tail):
@@ -260,6 +276,11 @@ def classify(lines: list[str], fallback_seen: bool) -> dict:
         stage = "avb_reject"
         action = ("cboot rejeitou a imagem antes de entrar no shim. Conferir "
                   "estado real de unlock/AVB e assinatura; nao culpar o SEC.")
+    elif "key_setup" in last or "cert_key" in last:
+        stage = "key_setup"
+        action = ("Parou em sprd_get_vboot_key()/cert_key, antes do AVB e do "
+                  "shim. Investigar leitura do cabecalho de seguranca e o "
+                  "sechdr_offset; nao culpar o SEC ainda.")
     elif "avb_ok" in last or "root_of_trust" in last:
         stage = "firmware"
         action = ("Bootloader aceitou a imagem; instrumentar SEC/DXE para o "
@@ -433,28 +454,21 @@ def main() -> int:
     log_path = evidence / "uboot_log.bin"
     lines = []
     if log_path.is_file():
-        try:
-            lines = subprocess.run(
-                ["strings", str(log_path)], capture_output=True, text=True,
-                check=True,
-            ).stdout.splitlines()
-        except (OSError, subprocess.CalledProcessError):
-            lines = []
-        (evidence / "uboot_log.strings.txt").write_text("\n".join(lines) + "\n",
-                                                        encoding="utf-8")
+        data = log_path.read_bytes()
+        all_lines = [m.group().decode("ascii", "replace")
+                     for m in re.finditer(rb"[ -~]{4,}", data)]
+        (evidence / "uboot_log.strings.txt").write_text(
+            "\n".join(all_lines) + "\n", encoding="utf-8"
+        )
+        lines, slot, generation, tried_a = session_lines(data)
+        cycle["session"] = {
+            "slot": slot, "generation": generation, "tried_slot_a": tried_a,
+        }
     fallback_seen = any("ANDROID: Booting slot_b" in line for line in lines)
     cycle["classification"] = classify(lines, fallback_seen) if lines else {
         "stage": "no_log", "next_action": "Verificar conexao e capturar o log.",
         "markers": [], "evidence": [],
     }
-    if cycle.get("misc_preserved") is False and cycle["classification"]["stage"] in (
-        "avb_reject", "selector", "unknown"
-    ):
-        cycle["classification"]["stage"] = "misc_lost"
-        cycle["classification"]["next_action"] = (
-            "Android reescreveu o misc antes do bootloader; usar sysrq b "
-            "para nao deixar o userspace tocar no seletor."
-        )
     cycle["finished_at"] = dt.datetime.now().isoformat(timespec="seconds")
     cycle["ok"] = ok
     (evidence / "cycle.json").write_text(
