@@ -150,6 +150,13 @@ class Device:
         out = self.shell(f"sha256sum {part}").split()
         return out[0] if out else ""
 
+    def sha_device_prefix(self, part: str, blocks: int) -> str:
+        # The partition is larger than the image; compare only what was written.
+        out = self.shell(
+            f"dd if={part} bs=4096 count={blocks} status=none | sha256sum"
+        ).split()
+        return out[0] if out else ""
+
     def root_check(self) -> int:
         out = self.shell("id -u").strip()
         m = re.search(r"uid=(\d+)\(root\)|^(\d+)$", out, re.M)
@@ -320,7 +327,12 @@ def main() -> int:
             dev.push(evidence / "misc.one-try-a.bin", f"{remote}/cycle.misc.bin")
             dev.dd_from_remote(f"{remote}/cycle.test.img", cfg["boot_part"])
             dev.dd_from_remote(f"{remote}/cycle.misc.bin", cfg["misc_part"])
-            cycle["boot_a_sha256_after_write"] = dev.sha_device(cfg["boot_part"])
+            blocks = args.image.stat().st_size // 4096
+            if args.image.stat().st_size % 4096:
+                raise CycleError("imagem nao alinhada a 4096 bytes")
+            cycle["boot_a_sha256_after_write"] = dev.sha_device_prefix(
+                cfg["boot_part"], blocks
+            )
             if cycle["boot_a_sha256_after_write"] != cycle["image_sha256"]:
                 raise CycleError("boot_a gravado nao confere com a imagem")
             cycle["fallback_sha256_after_write"] = dev.sha_device(cfg["fallback_part"])
