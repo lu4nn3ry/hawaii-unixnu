@@ -67,6 +67,13 @@ MARKERS = (
     ("download", "do_download:enter"),
     ("key_setup", "sprd_get_vboot_key"),
     ("cert_key", "cert_key"),
+    ("imgversion", "sprd_get_all_imgversion"),
+    ("rpmb", "rpmb read blk"),
+    ("img_ver", "vboot_ver_info->img_ver["),
+    ("scsi_error", "SCSI Command error, sense data=0x6"),
+    ("vboot_a0_6", "uboot_vboot_verify_img() return error:param->a0=6"),
+    ("postload", "uboot postload"),
+    ("enter_normal", "enter mode normal"),
 )
 
 
@@ -255,11 +262,20 @@ def session_lines(data: bytes, now: dt.datetime | None = None
                   for m in re.finditer(
                       rb"time is (\d{4}\.\d{2}\.\d{2}_\d{2}:\d{2}:\d{2})",
                       chunk)]
+        # A boot can be retried after a failed attempt; the newest A slot is
+        # sometimes a truncated retry. Rank the informative marker set first,
+        # then generation, so the boot that actually reached AVB/kernel wins.
+        advanced = sum(marker in chunk for marker in (
+            b"avb slot verify OK!", b"set_root_of_trust succeeded.",
+            b"uboot_vboot_verify_img() return error", b"Synchronous Abort",
+            b"cm4_watchdog_timeout", b"UNIXNU:", b"DARWINBOOT:",
+        ))
         slots.append({
             "index": index // LOG_SLOT_SIZE,
             "lines": lines,
             "generation": max(gens) if gens else -1,
             "stamp": max(stamps) if stamps else None,
+            "advanced": advanced,
             "a": b"ANDROID: Booting slot_a" in chunk,
             "b": b"ANDROID: Booting slot_b" in chunk,
         })
@@ -273,7 +289,7 @@ def session_lines(data: bytes, now: dt.datetime | None = None
                   and (freshest is None or s["stamp"] is None
                        or (freshest - s["stamp"]).total_seconds() < 86400)]
     chosen = max(candidates or tried_a or slots,
-                 key=lambda s: (s["generation"], s["index"]))
+                 key=lambda s: (s["advanced"], s["generation"], s["index"]))
     return chosen["lines"], chosen["index"], chosen["generation"], chosen["a"]
 
 
@@ -308,19 +324,40 @@ def classify(lines: list[str], fallback_seen: bool) -> dict:
     elif "unixnu" in last:
         stage = "payload"
         action = "Payload iniciado: verificar menu/boot entry e DarwinBoot."
+    elif "postload" in last or "enter_normal" in last:
+        stage = "kernel"
+        action = ("Bootloader terminou (uboot postload / enter mode normal) e "
+                  "passou ao kernel, sem ADB nem marcador UNIXNU. Investigar "
+                  "kernel/DTB/initramfs e ler pstore.")
     elif "boot_reject" in last:
         stage = "avb_reject"
         action = ("cboot rejeitou a imagem antes de entrar no shim. Conferir "
                   "estado real de unlock/AVB e assinatura; nao culpar o SEC.")
+    elif "avb_ok" in last or "root_of_trust" in last:
+        stage = "firmware"
+        action = ("Bootloader aceitou a imagem; instrumentar SEC/DXE para o "
+                  "primeiro marcador persistente.")
+    elif "vboot_a0_6" in last:
+        stage = "avb_metadata"
+        action = ("Secure world devolveu a0=6 (ERROR_INVALID_METADATA): imagem "
+                  "sem vbmeta/footer AVB valido. Assinar boot com "
+                  "SHA256_RSA4096, rollback 2 e salt stock; nao mexer em "
+                  "header/sechdr.")
+    elif "imgversion" in last or ("rpmb" in last and "img_ver" in last):
+        stage = "rpmb_imgversion"
+        action = ("Leu img_ver[] do RPMB; o proximo ponto e "
+                  "uboot_vboot_verify_img()/AVB. Verificar assinatura e footer "
+                  "antes de suspeitar do SEC.")
+    elif "scsi_error" in last:
+        stage = "rpmb_scsi"
+        action = ("SCSI/RPMB falhou apos cert_key e antes de img_ver[]/AVB: "
+                  "conferir metadados da imagem e o caminho de storage; nao "
+                  "repetir teste de header/sechdr.")
     elif "key_setup" in last or "cert_key" in last:
         stage = "key_setup"
         action = ("Parou em sprd_get_vboot_key()/cert_key, antes do AVB e do "
                   "shim. Investigar leitura do cabecalho de seguranca e o "
                   "sechdr_offset; nao culpar o SEC ainda.")
-    elif "avb_ok" in last or "root_of_trust" in last:
-        stage = "firmware"
-        action = ("Bootloader aceitou a imagem; instrumentar SEC/DXE para o "
-                  "primeiro marcador persistente.")
     elif "selector_b" in last and "selector_a" not in last:
         stage = "selector"
         action = ("Slot A nao foi selecionado: regenerar misc one-try a partir "

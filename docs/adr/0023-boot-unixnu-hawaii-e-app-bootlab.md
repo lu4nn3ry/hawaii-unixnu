@@ -180,3 +180,35 @@ avançar para kernel/payload/userland.
 
 A lógica do runner e a documentação do ciclo vivem neste repositório; os
 valores locais (serial, paths, hashes de referência) ficam em config fora dele.
+
+## Atualização 2026-11-28 — AVB self-signed e handoff ao kernel
+
+A imagem Halium de diagnóstico foi montada com kernel/DTB/cmdline stock de B e
+ramdisk initramfs Halium oficial, mas sem vbmeta/footer: 29.646.848 bytes, zero
+ocorrências de `AVB0`/`AVBf`. Isso reproduziu exatamente a falha documentada no
+tutorial de root: `uboot_vboot_verify_img() return error:param->a0=6`
+(ERROR_INVALID_METADATA) e bootloop. O logo parado não era, portanto, uma
+rejeição de assinatura, mas ausência de metadata para o TrustOS verificar.
+
+Após assinar com `avbtool add_hash_footer` (chave RSA-4096 descartável,
+`SHA256_RSA4096`, rollback 2, salt stock, `partition_name boot`, partição de
+64 MiB), a imagem passou a ter vbmeta em `0x1c46000` e footer em `0x3ffffc0`.
+Com `fastboot set_active a`, o `uboot_log` da sessão A mostrou:
+
+```
+avb slot verify OK!
+set_root_of_trust succeeded.
+merge_dtbo : offset = 0x20 size=0xc9d9
+uboot postload
+enter mode normal, consume time: 5544ms
+```
+
+Sem `a0=6`: o bootloader completou o fluxo e entregou ao kernel. O logo
+estático passou a significar parada em kernel/DTB/initramfs, estágio seguinte
+ao AVB. `/sys/fs/pstore` estava vazio após o boot, sem console do kernel.
+
+O `misc` one-try A do runner não reproduziu esse caminho: parou em `cert_key`
+com dois SCSI errors e sem `sprd_get_all_imgversion`. O `set_active a` produz
+`ab_slot_flag is 0` e segue para o AVB; o one-try não. O classificador foi
+ajustado para não confundir os dois caminhos e para escolher o slot A com mais
+marcadores, não apenas a geração mais alta.

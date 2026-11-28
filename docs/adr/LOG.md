@@ -47,3 +47,11 @@
 - `uboot_log` decipherado como 16 slots de 256 KiB: o runner escolhe o slot A mais novo por `bootup init log success on N times`, não por ordem física ou RTC.
 - Imagens `boot_hold0.img` e `boot_sec_stages.img` param em `sprd_get_vboot_key()`/`cert_key`, antes do AVB e do shim; `bootonce-a` não altera o resultado.
 - `boot_b` permaneceu `9af73f3d...` em todos os ciclos; `boot_a` gravado sempre conferido por bloco antes do reboot.
+
+### 2026-11-28 — assinatura AVB separa bootloop de handoff ao kernel
+- Imagem sem vbmeta/footer (`boot_halium_diag.img`, 29.646.848 bytes, zero `AVB0`/`AVBf`) provoca `uboot_vboot_verify_img() return error:param->a0=6` (ERROR_INVALID_METADATA) e reboot em loop. Não é falha do kernel Linux nem do shim.
+- Seguindo `motorola-moto-e32-root/docs/11-flash-gate.md`: assinar com `avbtool add_hash_footer`, `--partition_name boot`, `--partition_size 67108864`, `SHA256_RSA4096`, rollback index 2 e salt stock `f83b9936...`, com chave RSA-4096 descartável. `boot_halium_avb.img` (64 MiB, `55f9405e...`) tem vbmeta em `0x1c46000` e footer em `0x3ffffc0`.
+- Com `fastboot set_active a` (o caminho que reproduz o tutorial) a imagem assinada passou: `avb slot verify OK!`, `set_root_of_trust succeeded.`, `merge_dtbo`, `uboot postload`, `enter mode normal`, sem `a0=6`. O logo estático passou a significar handoff ao kernel, não rejeição.
+- O `misc` one-try A do runner parou em `cert_key` + SCSI errors, sem `sprd_get_all_imgversion`; o seletor `fastboot set_active a` produz `ab_slot_flag is 0` e segue para o AVB. Não são caminhos idênticos neste cboot.
+- Classificador atualizado: `rpmb_scsi`, `rpmb_imgversion`, `avb_metadata` (a0=6) e `kernel` (`uboot postload`/`enter mode normal`). A seleção do slot do `uboot_log` agora prioriza o bloco com marcadores avançados, não só a geração mais nova.
+- Após o handoff, `/sys/fs/pstore` está vazio: sem console do kernel. Próximo estágio é kernel/DTB/initramfs, sem culpar AVB/SEC.

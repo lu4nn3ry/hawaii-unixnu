@@ -92,9 +92,12 @@ no USB id, local path, partition name or reference hash is committed here):
 
 1. Check the device is online and rooted, verify the Android fallback slot is
    unchanged, back up the test slot and record all SHA-256 values.
-2. Write the test image with `dd` from Android and set the one-try slot marker
-   in `misc`. Do not use `fastboot set_active` and do not treat `bootonce-a` as
-   a sufficient selector.
+2. Sign the test image before the cycle: `avbtool add_hash_footer` with
+   `--partition_name boot`, `--partition_size 67108864`, `SHA256_RSA4096`,
+   rollback index 2, the stock salt and a throwaway RSA-4096 key. Write it with
+   `dd` from Android and set the one-try slot marker in `misc`. Do not use
+   `fastboot set_active` routinely and do not treat `bootonce-a` as a sufficient
+   selector. An unsigned image has no metadata and boot-loops at `a0=6`.
 3. Reboot, wait with a bounded timeout for ADB to return, pull the circular
    `uboot_log`, and write raw evidence plus `cycle.json` under a unique boot id.
 4. Classify the stage (selector / AVB / SEC / watchdog / DXE / payload /
@@ -105,12 +108,25 @@ no USB id, local path, partition name or reference hash is committed here):
 Classification rules for this board:
 
 - `uboot_log` is sixteen 256 KiB slots inside 4 MiB. Physical order and RTC
-  are unreliable; select the newest slot containing `Booting slot_a`, ranked by
-  `bootup init log success on N times`.
+  are unreliable. Among slots containing `Booting slot_a` in the newest
+  generation window, rank by the richest marker set (AVB/root-of-trust/abort)
+  before generation: a retried A slot is often truncated.
 - `sprd_get_vboot_key()` / `cert_key` without an AVB result is a **key setup**
   stop, before the shim. Do not attribute it to SEC yet.
+- `SCSI Command error, sense data=0x6` right after `cert_key` and before
+  `sprd_get_all_imgversion()`/`img_ver[]` is an **RPMB/storage** stop, not a
+  header or `sechdr` problem.
+- `sprd_get_all_imgversion()` plus `img_ver[]` without a following AVB result
+  is the **metadata** stage: check the vbmeta/footer before suspecting SEC.
+- `uboot_vboot_verify_img() return error:param->a0=6` is
+  **ERROR_INVALID_METADATA**: the boot image has no valid vbmeta/footer. Sign
+  it with the throwaway key, rollback index 2 and stock salt.
 - `avb_slot_verify OK!` together with a key mismatch is **not** a rejection:
   the bootloader is unlocked (`allow_verification_error is 1`).
+- `set_root_of_trust succeeded.` → `merge_dtbo` → `uboot postload` →
+  `enter mode normal` means the bootloader handed off to the kernel. A static
+  logo after that is a **kernel/initramfs** stop; read pstore and debug the
+  kernel, not AVB or SEC.
 - `Synchronous Abort` / `ELR:` inside `0x8080xxxx` points at SEC/FV handling,
   not at AVB.
 - `reset_mode: (8)-(cm4_watchdog_timeout)` within seconds means the shim or
@@ -130,6 +146,10 @@ Rules:
   implementations. Re-check the driver selection rule before any new driver.
 - Do not automate `fastboot boot` on this board: it reports `OKAY` but does not
   execute the image.
+- A `fastboot set_active a` boot is not equivalent to the one-try `misc` boot:
+  it sets `ab_slot_flag is 0` and reaches AVB, while one-try can stop at
+  `cert_key`/SCSI. Use it only for a controlled validation of AVB and recover
+  to B immediately; never leave slot A active after the experiment.
 - Keep board-specific USB ids, load addresses, boot flow and payload in this
   repository, not in `tools/board/` of the shared core tooling.
 
