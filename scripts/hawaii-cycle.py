@@ -74,6 +74,8 @@ MARKERS = (
     ("vboot_a0_6", "uboot_vboot_verify_img() return error:param->a0=6"),
     ("postload", "uboot postload"),
     ("enter_normal", "enter mode normal"),
+    ("dtb_error", "image is not a fdt"),
+    ("dtb_load", "load dt error"),
 )
 
 
@@ -310,7 +312,14 @@ def classify(lines: list[str], fallback_seen: bool) -> dict:
 
     stage = "unknown"
     action = "Instrumente o proximo estagio e rode outro ciclo."
-    if "abort" in last or "abort_elr" in last:
+    if "dtb_error" in last or "dtb_load" in last:
+        stage = "dtb"
+        action = ("Bootloader aceitou AVB/root-of-trust, mas falhou em "
+                  "load_fixup_dt_img(): o DTB do boot.img nao e um FDT para o "
+                  "cboot. Conferir dtb_size, offset e alinhamento do cabecalho; "
+                  "preservar o layout exato do boot_b. O abort seguinte e "
+                  "consequencia, nao SEC/FV.")
+    elif "abort" in last or "abort_elr" in last:
         stage = "sec_fv"
         action = ("Corrija SEC/FV e o handoff de HOB; nao mexa em AVB. "
                   "ELR em 0x8080xxxx indica o SEC/FD.")

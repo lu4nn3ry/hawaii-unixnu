@@ -62,7 +62,8 @@ cross-check.
 | `rpmb_imgversion` | `sprd_get_all_imgversion()` + `img_ver[]`, no AVB result | check vbmeta/footer before suspecting SEC |
 | `avb_metadata` | `uboot_vboot_verify_img() return error:param->a0=6` | sign boot with throwaway RSA-4096, rollback 2, stock salt |
 | `avb` | key setup reached, no `avb slot verify OK!` | inspect key flow; unlocked bootloader is not a rejection |
-| `sec_fv` | `Synchronous Abort` / `ELR: 8080xxxx` | fix SEC/FV handoff, not AVB |
+| `dtb` | `image is not a fdt` / `load dt error` after root of trust | keep the DTB at the stock offset; pad kernel/ramdisk, do not blame SEC |
+| `sec_fv` | `Synchronous Abort` / `ELR: 8080xxxx` without a DTB error | fix SEC/FV handoff, not AVB |
 | `watchdog` | `cm4_watchdog_timeout` | disarm `watchdog@644e0000` before paint |
 | `firmware` | `avb slot verify OK!` / root of trust, no handoff yet | instrument SEC/DXE markers |
 | `kernel` | `uboot postload` / `enter mode normal`, no ADB or `UNIXNU:` | bootloader handed off; debug kernel/DTB/initramfs and pstore |

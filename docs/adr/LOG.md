@@ -55,3 +55,9 @@
 - O `misc` one-try A do runner parou em `cert_key` + SCSI errors, sem `sprd_get_all_imgversion`; o seletor `fastboot set_active a` produz `ab_slot_flag is 0` e segue para o AVB. Não são caminhos idênticos neste cboot.
 - Classificador atualizado: `rpmb_scsi`, `rpmb_imgversion`, `avb_metadata` (a0=6) e `kernel` (`uboot postload`/`enter mode normal`). A seleção do slot do `uboot_log` agora prioriza o bloco com marcadores avançados, não só a geração mais nova.
 - Após o handoff, `/sys/fs/pstore` está vazio: sem console do kernel. Próximo estágio é kernel/DTB/initramfs, sem culpar AVB/SEC.
+
+### 2026-11-28 — shim assinado alcança o carregador de DTB do cboot
+- `boot_hold0.img` (12.763.136 bytes) assinado com a mesma chave descartável virou `boot_hold0_avb.img` (`02fe09cf...`), com payload idêntico e vbmeta em `0xc2a000`. Boot A com `fastboot set_active a` entrou em bootloop, mas o `uboot_log` (gen 1743, slot 1) mostrou avanço real: `avb slot verify OK!`, `set_root_of_trust succeeded.`, depois `Error!load_fixup_dt_img(): image is not a fdt` e `Error!_boot_load_kernel_ramdisk_image(): load dt error!`, seguidos de `Synchronous Abort`.
+- O abort é consequência da falha de DTB, não SEC/FV. O classificador antes reportava `sec_fv` só pelo `Synchronous Abort`; agora tem os marcadores `dtb_error`/`dtb_load` e o estágio `dtb`, priorizado antes do abort.
+- O DTB do shim é um FDT válido (magic `d00dfeed`, wrapper Unisoc `d7b7ab1e`, sizes coerentes), mas fica em `0xc01000` porque o kernel encolheu de `0x182f010` para `0x4001d0`. No stock B a DTB está em `0x2125800`. Hipótese: o cboot espera o DTB no offset do layout stock.
+- Preparado `boot_hold0_stocklayout_signed.img` (`73b44e86...`): mesmo shim e payload FAT do hold0, mas com o layout exato do stock B (kernel e ramdisk preenchidos até os tamanhos originais, DTB intacta em `0x2125800`) e assinado com a mesma chave. Próximo ciclo testa só essa variável.

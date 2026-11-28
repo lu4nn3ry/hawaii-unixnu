@@ -127,8 +127,13 @@ Classification rules for this board:
   `enter mode normal` means the bootloader handed off to the kernel. A static
   logo after that is a **kernel/initramfs** stop; read pstore and debug the
   kernel, not AVB or SEC.
+- `Error!load_fixup_dt_img(): image is not a fdt` after `set_root_of_trust`
+  is a **DTB/layout** stop inside cboot, before the shim. The following
+  `Synchronous Abort` is a consequence, not SEC/FV. Keep the DTB at the stock
+  offset (`0x2125800` on `boot_b`) by padding kernel/ramdisk to the stock
+  sizes instead of shifting the DTB.
 - `Synchronous Abort` / `ELR:` inside `0x8080xxxx` points at SEC/FV handling,
-  not at AVB.
+  not at AVB, unless `image is not a fdt` precedes it.
 - `reset_mode: (8)-(cm4_watchdog_timeout)` within seconds means the shim or
   payload did not disarm `watchdog@644e0000`.
 - `reset_mode: (2)-(normal)` is a normal boot; Android returning without any
