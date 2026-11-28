@@ -109,15 +109,25 @@ class Device:
         out = p.stdout + p.stderr
         if out:
             self.log(out.rstrip())
+        self.last_returncode = p.returncode
         if check and p.returncode != 0:
             raise CycleError(f"adb falhou ({p.returncode}): {' '.join(args)}")
         return out
 
     def shell(self, script: str, check: bool = True, rooted: bool = True) -> str:
         # mali_kroot is process-local: every adb shell must root itself again.
+        # The exploit is also flaky for a few seconds after boot_completed.
         if rooted and self.cfg["root_bin"] not in script:
             script = f"{self.cfg['root_bin']} >/dev/null 2>&1; {script}"
-        return self.run("shell", script, check=check)
+        for attempt in range(3):
+            out = self.run("shell", script, check=False)
+            if self.last_returncode == 0:
+                return out
+            if attempt < 2:
+                time.sleep(1)
+        if check:
+            raise CycleError(f"adb shell falhou 3x: {script}")
+        return out
 
     def wait_online(self, timeout: int) -> bool:
         deadline = time.monotonic() + timeout
@@ -133,7 +143,8 @@ class Device:
     def wait_android(self, timeout: int) -> bool:
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
-            out = self.shell("getprop sys.boot_completed", check=False).strip()
+            out = self.shell("getprop sys.boot_completed", check=False,
+                             rooted=False).strip()
             if out == "1":
                 return True
             time.sleep(2)
@@ -158,11 +169,16 @@ class Device:
         return out[0] if out else ""
 
     def root_check(self) -> int:
-        out = self.shell("id -u").strip()
-        m = re.search(r"uid=(\d+)\(root\)|^(\d+)$", out, re.M)
-        if not m:
-            raise CycleError(f"root nao obtido: {out!r}")
-        return int(m.group(1) or m.group(2))
+        for attempt in range(3):
+            out = self.shell("id -u").strip()
+            m = re.search(r"uid=(\d+)\(root\)|^(\d+)$", out, re.M)
+            if m:
+                uid = int(m.group(1) or m.group(2))
+                if uid == 0:
+                    return uid
+            if attempt < 2:
+                time.sleep(1)
+        raise CycleError(f"root nao obtido: {out!r}")
 
     def dd_to_remote(self, src: str, remote: str, count: int | None = None) -> None:
         n = f" count={count}" if count else ""
@@ -347,7 +363,7 @@ def main() -> int:
             cycle["steps"].append("reboot+wait")
         else:
             cycle["android_back"] = dev.shell(
-                "getprop sys.boot_completed", check=False
+                "getprop sys.boot_completed", check=False, rooted=False
             ).strip() == "1"
             cycle["steps"].append("classify-only")
 
