@@ -151,9 +151,19 @@ região do framebuffer/logobuffer como FV — não para AVB. A divergência entr
 `0x9D000000` no BootShim/cboot e `0x9E000000` em `Sec.c`/
 `HawaiiPlatformSec.c` precisa ser reconciliada antes de seguir para DXE.
 
-Decisão operacional: uma mudança por ciclo. Ordem de prioridade: (1) corrigir
-FV/HOB do SEC e o endereço único do framebuffer, (2) rodar o ciclo com
-`HOLD=0`, (3) só então avançar para kernel/payload/userland.
+Ciclos executados em 2026-11-28 com o runner mostraram que o `uboot_log` são
+16 slots de 256 KiB dentro de 4 MiB: a ordem física e o RTC não são confiáveis.
+O runner escolhe o slot mais novo que contém `ANDROID: Booting slot_a`,
+ranqueado por `bootup init log success on N times`. Com isso, a imagem
+`boot_hold0.img` e a imagem antiga `boot_sec_stages.img` são classificadas como
+`key_setup`: `sprd_get_vboot_key()` / `cert_key`, sem `allow_verification_error`,
+sem `avb slot verify OK!` e sem entrada no shim. A parada é anterior ao SEC.
+`misc` comandado por `bootonce-a` não mudou esse resultado.
+
+Decisão operacional: uma mudança por ciclo. Ordem de prioridade: (1) entender
+a parada em `sprd_get_vboot_key()`/`cert_key` e o estado real do marcador de
+unlock, (2) corrigir FV/HOB do SEC e unificar o framebuffer, (3) só então
+avançar para kernel/payload/userland.
 
 ## Consequências
 

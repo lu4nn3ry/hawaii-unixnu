@@ -104,6 +104,11 @@ no USB id, local path, partition name or reference hash is committed here):
 
 Classification rules for this board:
 
+- `uboot_log` is sixteen 256 KiB slots inside 4 MiB. Physical order and RTC
+  are unreliable; select the newest slot containing `Booting slot_a`, ranked by
+  `bootup init log success on N times`.
+- `sprd_get_vboot_key()` / `cert_key` without an AVB result is a **key setup**
+  stop, before the shim. Do not attribute it to SEC yet.
 - `avb_slot_verify OK!` together with a key mismatch is **not** a rejection:
   the bootloader is unlocked (`allow_verification_error is 1`).
 - `Synchronous Abort` / `ELR:` inside `0x8080xxxx` points at SEC/FV handling,

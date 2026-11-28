@@ -44,14 +44,18 @@ No serial, host path, account or reference hash is committed here.
 - `uboot_log.bin` and `uboot_log.strings.txt`: raw and decoded log;
 - `transcript.txt`: every command and result from the cycle.
 
-The log is circular. Classification uses the lines after the last boot
-timestamp; the screen paint remains a human cross-check only.
+`uboot_log` is 4 MiB split into sixteen 256 KiB slots, one boot per slot.
+Physical order and the RTC are unreliable; the runner selects the newest slot
+that contains `ANDROID: Booting slot_a`, ranked by the monotonic value
+`bootup init log success on N times`. The screen paint is only a cross-check.
 
 ## Stages
 
 | Stage | Evidence | Next action |
 |---|---|---|
 | `selector` | no `Booting slot_a` | rebuild one-try `misc` and CRC |
+| `avb_reject` | `Android boot failed, error -22` before the shim | check unlock state/signature |
+| `key_setup` | `sprd_get_vboot_key()` / `cert_key`, no AVB result | inspect security-header read and `sechdr_offset` |
 | `avb` | key setup reached, no `avb slot verify OK!` | inspect key flow; unlocked bootloader is not a rejection |
 | `sec_fv` | `Synchronous Abort` / `ELR: 8080xxxx` | fix SEC/FV handoff, not AVB |
 | `watchdog` | `cm4_watchdog_timeout` | disarm `watchdog@644e0000` before paint |

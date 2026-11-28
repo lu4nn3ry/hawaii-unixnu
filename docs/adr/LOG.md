@@ -41,3 +41,9 @@
 - Bootloader desbloqueado: `allow_verification_error is 1`; key mismatch seguido de `avb slot verify OK!` não é rejeição.
 - Sessão hold4 entrou em A mas caiu para B sem `Synchronous Abort`/`ELR:`; boots seguintes mostraram `reset_mode: (8)-(cm4_watchdog_timeout)`.
 - Abort anterior: `ELR: 8080201c`, `x0=0x9e000002` — SEC iterando FV sobre a região do framebuffer. Prioridade: corrigir FV/HOB e unificar `0x9D000000`/`0x9E000000` antes de mexer em assinatura AVB.
+
+### 2026-11-28 — ciclos reais com `hawaii-cycle.py`
+- Runner implementado, testado e commitado localmente; config sensível fica em `hawaii-cycle.conf.json` fora do repo, evidências em `artifacts/cycles/`.
+- `uboot_log` decipherado como 16 slots de 256 KiB: o runner escolhe o slot A mais novo por `bootup init log success on N times`, não por ordem física ou RTC.
+- Imagens `boot_hold0.img` e `boot_sec_stages.img` param em `sprd_get_vboot_key()`/`cert_key`, antes do AVB e do shim; `bootonce-a` não altera o resultado.
+- `boot_b` permaneceu `9af73f3d...` em todos os ciclos; `boot_a` gravado sempre conferido por bloco antes do reboot.
