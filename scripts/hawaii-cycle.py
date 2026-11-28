@@ -196,6 +196,20 @@ class Device:
         )
 
 
+def describe_misc(path: pathlib.Path) -> dict:
+    d = path.read_bytes()
+    cmd = bytes(d[CMD_OFF:CMD_OFF + CMD_LEN]).split(b"\0", 1)[0]
+    return {
+        "path": str(path),
+        "sha256": sha256_file(path),
+        "command": cmd.decode("ascii", "replace"),
+        "slot": bytes(d[SLOT_OFF:SLOT_OFF + 2]).decode("ascii", "replace"),
+        "a": f"0x{struct.unpack_from('<H', d, SLOT_A_OFF)[0]:04x}",
+        "b": f"0x{struct.unpack_from('<H', d, SLOT_B_OFF)[0]:04x}",
+        "crc": f"0x{struct.unpack_from('<I', d, CRC_OFF)[0]:08x}",
+    }
+
+
 def build_misc(base: pathlib.Path, out: pathlib.Path) -> dict:
     d = bytearray(base.read_bytes())
     d[CMD_OFF:CMD_OFF + CMD_LEN] = bytes(CMD_LEN)
@@ -322,6 +336,8 @@ def main() -> int:
                     help="a unica mudanca testada neste ciclo")
     ap.add_argument("--no-flash", action="store_true",
                     help="nao gravar/reiniciar; classificar o estado atual")
+    ap.add_argument("--misc", type=pathlib.Path,
+                    help="usar este arquivo de misc em vez do one-try padrao")
     ap.add_argument("--timeout", type=int, help="sobrescreve config.timeout")
     args = ap.parse_args()
 
@@ -374,10 +390,16 @@ def main() -> int:
         cycle["steps"].append("backup")
 
         if not args.no_flash:
-            misc = build_misc(cfg["misc_base"], evidence / "misc.one-try-a.bin")
-            cycle["misc"] = misc
+            misc_path = evidence / "misc.one-try-a.bin"
+            if args.misc:
+                if not args.misc.is_file():
+                    raise CycleError(f"misc nao encontrado: {args.misc}")
+                misc_path.write_bytes(args.misc.read_bytes())
+                cycle["misc"] = describe_misc(misc_path)
+            else:
+                cycle["misc"] = build_misc(cfg["misc_base"], misc_path)
             dev.push(args.image, f"{remote}/cycle.test.img")
-            dev.push(evidence / "misc.one-try-a.bin", f"{remote}/cycle.misc.bin")
+            dev.push(misc_path, f"{remote}/cycle.misc.bin")
             dev.dd_from_remote(f"{remote}/cycle.test.img", cfg["boot_part"])
             dev.dd_from_remote(f"{remote}/cycle.misc.bin", cfg["misc_part"])
             blocks = args.image.stat().st_size // 4096
