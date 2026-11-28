@@ -63,6 +63,8 @@ MARKERS = (
     ("unixnu", "UNIXNU:"),
     ("darwinboot", "DARWINBOOT:"),
     ("udf", "UDF #"),
+    ("boot_reject", "Android boot failed, error -22"),
+    ("download", "do_download:enter"),
 )
 
 
@@ -215,10 +217,16 @@ def build_misc(base: pathlib.Path, out: pathlib.Path) -> dict:
 
 def classify(lines: list[str], fallback_seen: bool) -> dict:
     """Return the stage reached and the single next action, based on evidence."""
-    tail_start = 0
+    # The 4 MiB log is circular: physical line order is not chronological.
+    # Pick the newest boot timestamp value, then read to the end of the buffer.
+    stamps = []
     for i, line in enumerate(lines):
-        if re.search(r"time is 20\d\d\.\d\d\.\d\d_\d\d:\d\d:\d\d", line):
-            tail_start = i
+        m = re.search(
+            r"time is (\d{4})\.(\d{2})\.(\d{2})_(\d{2}):(\d{2}):(\d{2})", line
+        )
+        if m:
+            stamps.append((tuple(int(x) for x in m.groups()), i))
+    tail_start = max(stamps)[1] if stamps else 0
     tail = lines[tail_start:]
     hits = []
     for name, needle in MARKERS:
@@ -248,10 +256,18 @@ def classify(lines: list[str], fallback_seen: bool) -> dict:
     elif "unixnu" in last:
         stage = "payload"
         action = "Payload iniciado: verificar menu/boot entry e DarwinBoot."
+    elif "boot_reject" in last:
+        stage = "avb_reject"
+        action = ("cboot rejeitou a imagem antes de entrar no shim. Conferir "
+                  "estado real de unlock/AVB e assinatura; nao culpar o SEC.")
     elif "avb_ok" in last or "root_of_trust" in last:
         stage = "firmware"
         action = ("Bootloader aceitou a imagem; instrumentar SEC/DXE para o "
                   "primeiro marcador persistente.")
+    elif "selector_b" in last and "selector_a" not in last:
+        stage = "selector"
+        action = ("Slot A nao foi selecionado: regenerar misc one-try a partir "
+                  "do estado atual e conferir CRC.")
     elif "selector_a" not in last:
         stage = "selector"
         action = ("Slot A nao foi selecionado: regenerar misc one-try a partir "
