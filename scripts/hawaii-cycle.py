@@ -1,0 +1,394 @@
+#!/usr/bin/env python3
+"""Verified boot cycle for the Moto E32 (hawaii / UMS9230) port.
+
+The guide's rule is "capture logs and automate boot tests": one image, one
+change, one cycle, one evidence directory. This script performs the whole loop
+-- backup, write, one-try slot marker, reboot, log capture, stage
+classification -- so bring-up never depends on the operator reporting a screen
+colour or pasting a log.
+
+All device-specific values (USB id, host paths, reference hashes, partition
+names) come from a JSON config selected with --config or HAWAII_CYCLE_CONFIG.
+Nothing board-local is hard-coded here.
+
+Usage:
+  hawaii-cycle.py --config /path/to/config.json --image boot.img \
+      --change "disable HOLD"
+  hawaii-cycle.py --config /path/to/config.json --no-flash \
+      --change "classify current state"
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import hashlib
+import json
+import os
+import pathlib
+import re
+import struct
+import subprocess
+import sys
+import time
+import zlib
+
+# Validated on hawaii: the slot selector lives in these two little-endian
+# uint16 fields of misc, not in the ASCII command or the 0x800 string.
+CMD_OFF, CMD_LEN = 0x00, 32
+SLOT_OFF = 0x800
+SLOT_A_OFF, SLOT_B_OFF = 0x80C, 0x80E
+CRC_OFF, CRC_LEN = 0x81C, 28
+SLOT_A_ONETRY = (0x001F, 0x009E)  # A prio 15/tries 1, B prio 14/success 1
+
+REQUIRED = (
+    "adb", "device", "root_bin", "artifacts", "remote_dir", "boot_part",
+    "fallback_part", "misc_part", "uboot_log_part", "fallback_sha256",
+    "misc_base",
+)
+
+MARKERS = (
+    ("selector_a", "ANDROID: Booting slot_a"),
+    ("selector_b", "ANDROID: Booting slot_b"),
+    ("allow_error", "allow_verification_error is 1"),
+    ("avb_ok", "avb slot verify OK!"),
+    ("avb_key_mismatch", "Public key used to sign data does not match"),
+    ("root_of_trust", "set_root_of_trust succeeded."),
+    ("vboot_key", "sprd_get_vboot_key"),
+    ("abort", "Synchronous Abort"),
+    ("abort_elr", "ELR:"),
+    ("abort_lr", "LR:"),
+    ("watchdog", "cm4_watchdog_timeout"),
+    ("normal_reset", "reset_mode: (2)"),
+    ("unixnu", "UNIXNU:"),
+    ("darwinboot", "DARWINBOOT:"),
+    ("udf", "UDF #"),
+)
+
+
+class CycleError(RuntimeError):
+    pass
+
+
+def sha256_file(path: pathlib.Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def load_config(path: pathlib.Path) -> dict:
+    cfg = json.loads(path.read_text(encoding="utf-8"))
+    missing = [k for k in REQUIRED if not cfg.get(k)]
+    if missing:
+        raise CycleError("config incompleta: " + ", ".join(missing))
+    cfg["artifacts"] = pathlib.Path(cfg["artifacts"]).expanduser()
+    cfg["misc_base"] = pathlib.Path(cfg["misc_base"]).expanduser()
+    cfg["artifacts"].mkdir(parents=True, exist_ok=True)
+    cfg["timeout"] = int(cfg.get("timeout", 90))
+    cfg["remote_dir"] = cfg["remote_dir"].rstrip("/")
+    return cfg
+
+
+class Device:
+    def __init__(self, cfg: dict, log):
+        self.cfg = cfg
+        self.adb = str(cfg["adb"])
+        self.serial = str(cfg["device"])
+        self.log = log
+
+    def run(self, *args: str, check: bool = True, timeout: int = 120) -> str:
+        cmd = [self.adb, "-s", self.serial, *args]
+        self.log(f"$ {' '.join(cmd)}")
+        try:
+            p = subprocess.run(cmd, capture_output=True, text=True,
+                               timeout=timeout)
+        except subprocess.TimeoutExpired as exc:
+            raise CycleError(f"adb timeout: {' '.join(args)}") from exc
+        out = p.stdout + p.stderr
+        if out:
+            self.log(out.rstrip())
+        if check and p.returncode != 0:
+            raise CycleError(f"adb falhou ({p.returncode}): {' '.join(args)}")
+        return out
+
+    def shell(self, script: str, check: bool = True, rooted: bool = True) -> str:
+        # mali_kroot is process-local: every adb shell must root itself again.
+        if rooted and self.cfg["root_bin"] not in script:
+            script = f"{self.cfg['root_bin']} >/dev/null 2>&1; {script}"
+        return self.run("shell", script, check=check)
+
+    def wait_online(self, timeout: int) -> bool:
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            out = self.run("devices", check=False)
+            for line in out.splitlines():
+                parts = line.split()
+                if len(parts) >= 2 and parts[0] == self.serial and parts[1] == "device":
+                    return True
+            time.sleep(1)
+        return False
+
+    def wait_android(self, timeout: int) -> bool:
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            out = self.shell("getprop sys.boot_completed", check=False).strip()
+            if out == "1":
+                return True
+            time.sleep(2)
+        return False
+
+    def pull(self, remote: str, local: pathlib.Path) -> None:
+        local.parent.mkdir(parents=True, exist_ok=True)
+        self.run("pull", remote, str(local))
+
+    def push(self, local: pathlib.Path, remote: str) -> None:
+        self.run("push", str(local), remote)
+
+    def sha_device(self, part: str) -> str:
+        out = self.shell(f"sha256sum {part}").split()
+        return out[0] if out else ""
+
+    def root_check(self) -> int:
+        out = self.shell("id -u").strip()
+        m = re.search(r"uid=(\d+)\(root\)|^(\d+)$", out, re.M)
+        if not m:
+            raise CycleError(f"root nao obtido: {out!r}")
+        return int(m.group(1) or m.group(2))
+
+    def dd_to_remote(self, src: str, remote: str, count: int | None = None) -> None:
+        n = f" count={count}" if count else ""
+        self.shell(
+            f"dd if={src} of={remote} bs=4096{n} conv=notrunc,fsync 2>/dev/null"
+        )
+
+    def dd_from_remote(self, remote: str, dst: str) -> None:
+        self.shell(
+            f"dd if={remote} of={dst} bs=4096 conv=notrunc,fsync 2>/dev/null"
+        )
+
+
+def build_misc(base: pathlib.Path, out: pathlib.Path) -> dict:
+    d = bytearray(base.read_bytes())
+    d[CMD_OFF:CMD_OFF + CMD_LEN] = bytes(CMD_LEN)
+    d[SLOT_OFF:SLOT_OFF + 2] = b"_a"
+    d[SLOT_A_OFF:SLOT_A_OFF + 2] = struct.pack("<H", SLOT_A_ONETRY[0])
+    d[SLOT_B_OFF:SLOT_B_OFF + 2] = struct.pack("<H", SLOT_A_ONETRY[1])
+    d[CRC_OFF:CRC_OFF + 4] = struct.pack(
+        "<I", zlib.crc32(d[SLOT_OFF:SLOT_OFF + CRC_LEN]) & 0xFFFFFFFF
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(d)
+    cmd = bytes(d[CMD_OFF:CMD_OFF + CMD_LEN]).split(b"\0", 1)[0]
+    return {
+        "path": str(out),
+        "sha256": sha256_file(out),
+        "command": cmd.decode("ascii", "replace"),
+        "slot": bytes(d[SLOT_OFF:SLOT_OFF + 2]).decode("ascii", "replace"),
+        "crc": f"0x{struct.unpack('<I', d[CRC_OFF:CRC_OFF+4])[0]:08x}",
+    }
+
+
+def classify(lines: list[str], fallback_seen: bool) -> dict:
+    """Return the stage reached and the single next action, based on evidence."""
+    tail_start = 0
+    for i, line in enumerate(lines):
+        if re.search(r"time is 20\d\d\.\d\d\.\d\d_\d\d:\d\d:\d\d", line):
+            tail_start = i
+    tail = lines[tail_start:]
+    hits = []
+    for name, needle in MARKERS:
+        for i, line in enumerate(tail):
+            if needle in line:
+                hits.append((i, name, line.strip()))
+    hits.sort()
+    last = {name: line for _, name, line in hits}
+    elr = ""
+    for line in tail:
+        if "ELR:" in line:
+            elr = line.strip()
+
+    stage = "unknown"
+    action = "Instrumente o proximo estagio e rode outro ciclo."
+    if "abort" in last or "abort_elr" in last:
+        stage = "sec_fv"
+        action = ("Corrija SEC/FV e o handoff de HOB; nao mexa em AVB. "
+                  "ELR em 0x8080xxxx indica o SEC/FD.")
+    elif "watchdog" in last:
+        stage = "watchdog"
+        action = ("Desarme watchdog@644e0000 antes do primeiro paint ou "
+                  "verifique se o payload volta a habilita-lo.")
+    elif "darwinboot" in last:
+        stage = "darwinboot"
+        action = "DarwinBoot alcancado: seguir para boot arguments e kernel."
+    elif "unixnu" in last:
+        stage = "payload"
+        action = "Payload iniciado: verificar menu/boot entry e DarwinBoot."
+    elif "avb_ok" in last or "root_of_trust" in last:
+        stage = "firmware"
+        action = ("Bootloader aceitou a imagem; instrumentar SEC/DXE para o "
+                  "primeiro marcador persistente.")
+    elif "selector_a" not in last:
+        stage = "selector"
+        action = ("Slot A nao foi selecionado: regenerar misc one-try a partir "
+                  "do estado atual e conferir CRC.")
+    elif "vboot_key" in last or "allow_error" in last:
+        stage = "avb"
+        action = ("Chegou ao AVB/key setup; verificar se a sessao termina em "
+                  "avb slot verify OK! antes de suspeitar de assinatura.")
+    elif fallback_seen and not hits:
+        stage = "early"
+        action = ("Sem marcador apos selecionar A: shim parou antes do primeiro "
+                  "paint; conferir cabecalho ARM64 e .ltorg.")
+
+    return {
+        "stage": stage,
+        "next_action": action,
+        "elr": elr,
+        "markers": sorted(set(name for _, name, _ in hits)),
+        "tail_lines": len(tail),
+        "evidence": [line for _, _, line in hits[-12:]],
+    }
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--config", default=os.environ.get("HAWAII_CYCLE_CONFIG"),
+                    help="JSON com identidade do aparelho e caminhos locais")
+    ap.add_argument("--image", type=pathlib.Path,
+                    help="boot.img a gravar (obrigatorio salvo --no-flash)")
+    ap.add_argument("--change", required=True,
+                    help="a unica mudanca testada neste ciclo")
+    ap.add_argument("--no-flash", action="store_true",
+                    help="nao gravar/reiniciar; classificar o estado atual")
+    ap.add_argument("--timeout", type=int, help="sobrescreve config.timeout")
+    args = ap.parse_args()
+
+    if not args.config:
+        ap.error("informe --config ou HAWAII_CYCLE_CONFIG")
+    cfg = load_config(pathlib.Path(args.config))
+    if args.timeout:
+        cfg["timeout"] = args.timeout
+    if not args.no_flash:
+        if not args.image or not args.image.is_file():
+            ap.error("--image deve apontar para um boot.img existente")
+        if not cfg["misc_base"].is_file():
+            ap.error(f"misc base ausente: {cfg['misc_base']}")
+
+    boot_id = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+    evidence = cfg["artifacts"] / "cycles" / f"{boot_id}-{args.change[:24]}"
+    evidence.mkdir(parents=True, exist_ok=False)
+    transcript: list[str] = []
+
+    def log(line: str = "") -> None:
+        print(line, flush=True)
+        transcript.append(line)
+
+    cycle = {
+        "boot_id": boot_id,
+        "change": args.change,
+        "image": str(args.image) if args.image else None,
+        "image_sha256": sha256_file(args.image) if args.image else None,
+        "started_at": dt.datetime.now().isoformat(timespec="seconds"),
+        "evidence_dir": str(evidence),
+        "steps": [],
+    }
+    dev = Device(cfg, log)
+    remote = cfg["remote_dir"]
+    ok = True
+    try:
+        log(f"== ciclo {boot_id}: {args.change}")
+        if not dev.wait_online(20):
+            raise CycleError("aparelho nao esta em ADB device")
+        cycle["uid"] = dev.root_check()
+        cycle["fallback_sha256_before"] = dev.sha_device(cfg["fallback_part"])
+        if cycle["fallback_sha256_before"] != cfg["fallback_sha256"]:
+            raise CycleError("particao fallback mudou; abortando")
+        cycle["boot_a_sha256_before"] = dev.sha_device(cfg["boot_part"])
+
+        # Backup legivel pelo host antes de qualquer gravacao.
+        dev.dd_to_remote(cfg["boot_part"], f"{remote}/cycle.boot_a.bin")
+        dev.pull(f"{remote}/cycle.boot_a.bin", evidence / "boot_a.before.img")
+        cycle["backup_sha256"] = sha256_file(evidence / "boot_a.before.img")
+        cycle["steps"].append("backup")
+
+        if not args.no_flash:
+            misc = build_misc(cfg["misc_base"], evidence / "misc.one-try-a.bin")
+            cycle["misc"] = misc
+            dev.push(args.image, f"{remote}/cycle.test.img")
+            dev.push(evidence / "misc.one-try-a.bin", f"{remote}/cycle.misc.bin")
+            dev.dd_from_remote(f"{remote}/cycle.test.img", cfg["boot_part"])
+            dev.dd_from_remote(f"{remote}/cycle.misc.bin", cfg["misc_part"])
+            cycle["boot_a_sha256_after_write"] = dev.sha_device(cfg["boot_part"])
+            if cycle["boot_a_sha256_after_write"] != cycle["image_sha256"]:
+                raise CycleError("boot_a gravado nao confere com a imagem")
+            cycle["fallback_sha256_after_write"] = dev.sha_device(cfg["fallback_part"])
+            if cycle["fallback_sha256_after_write"] != cfg["fallback_sha256"]:
+                raise CycleError("fallback foi alterado pela gravacao")
+            cycle["steps"].append("flash+slot-a")
+            log("Reiniciando no slot A (one-try)...")
+            dev.run("reboot", check=False)
+            dev.wait_online(cfg["timeout"])
+            android = dev.wait_android(min(30, cfg["timeout"]))
+            cycle["android_back"] = android
+            cycle["steps"].append("reboot+wait")
+        else:
+            cycle["android_back"] = dev.shell(
+                "getprop sys.boot_completed", check=False
+            ).strip() == "1"
+            cycle["steps"].append("classify-only")
+
+        # O log e circular: puxar assim que o Android volta.
+        if dev.wait_online(15):
+            dev.dd_to_remote(cfg["uboot_log_part"],
+                             f"{remote}/cycle.uboot.bin", count=1024)
+            dev.pull(f"{remote}/cycle.uboot.bin", evidence / "uboot_log.bin")
+            cycle["uboot_log_sha256"] = sha256_file(evidence / "uboot_log.bin")
+            cycle["steps"].append("log")
+        else:
+            log("AVISO: aparelho offline; sem uboot_log deste ciclo")
+
+        cycle["fallback_sha256_final"] = dev.sha_device(
+            cfg["fallback_part"]
+        ) if dev.wait_online(5) else None
+        if cycle["fallback_sha256_final"] not in (None, cfg["fallback_sha256"]):
+            raise CycleError("fallback mudou apos o boot")
+    except CycleError as exc:
+        ok = False
+        cycle["error"] = str(exc)
+        log(f"ERRO: {exc}")
+    finally:
+        (evidence / "transcript.txt").write_text("\n".join(transcript) + "\n",
+                                                 encoding="utf-8")
+
+    log_path = evidence / "uboot_log.bin"
+    lines = []
+    if log_path.is_file():
+        try:
+            lines = subprocess.run(
+                ["strings", str(log_path)], capture_output=True, text=True,
+                check=True,
+            ).stdout.splitlines()
+        except (OSError, subprocess.CalledProcessError):
+            lines = []
+        (evidence / "uboot_log.strings.txt").write_text("\n".join(lines) + "\n",
+                                                        encoding="utf-8")
+    fallback_seen = any("ANDROID: Booting slot_b" in line for line in lines)
+    cycle["classification"] = classify(lines, fallback_seen) if lines else {
+        "stage": "no_log", "next_action": "Verificar conexao e capturar o log.",
+        "markers": [], "evidence": [],
+    }
+    cycle["finished_at"] = dt.datetime.now().isoformat(timespec="seconds")
+    cycle["ok"] = ok
+    (evidence / "cycle.json").write_text(
+        json.dumps(cycle, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    log(f"ESTAGIO: {cycle['classification']['stage']}")
+    log(f"PROXIMO: {cycle['classification']['next_action']}")
+    log(f"EVIDENCIA: {evidence / 'cycle.json'}")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

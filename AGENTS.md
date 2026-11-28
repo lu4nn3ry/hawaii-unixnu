@@ -13,6 +13,13 @@ Read these UniXNU pages before editing:
 4. [Device trees](https://unixnu.com/porting/device-tree)
 5. [Driver matching](https://unixnu.com/drivers/device-tree-matching)
 6. [Develop a driver](https://unixnu.com/porting/driver-development)
+7. [Firmware integration](https://unixnu.com/porting/uefi-firmware)
+8. [Dual-system partition](https://unixnu.com/porting/dual-system-partition)
+9. [Build and boot](https://unixnu.com/building)
+10. [Bring-up](https://unixnu.com/porting/bring-up)
+11. [Log capture](https://unixnu.com/porting/log-capture)
+12. [Logs and checkpoints](https://unixnu.com/guide/debugging)
+13. [Command line](https://unixnu.com/reference/cli)
 
 Rules specific to this repository:
 
@@ -72,6 +79,55 @@ Linux kernel mainline for UMS9230/T606 (source for drivers):
 Report commands, results, required local inputs, and hardware checkpoints.
 Write concise English describing current behavior.
 
+## Bring-up automation (learned 2026-11-28 from the official guide)
+
+The current bottleneck is not a missing driver: it is the boot-test loop.
+Follow the guide's "Capture logs and automate boot tests" rule: configure the
+device identity, test image, evidence directory and timeout once, then run a
+**verified boot cycle** per change. Never ask the operator to report a screen
+colour or paste a log when the cycle can capture and classify it.
+
+Canonical cycle (`scripts/hawaii-cycle.py`, configured from the environment so
+no USB id, local path, partition name or reference hash is committed here):
+
+1. Check the device is online and rooted, verify the Android fallback slot is
+   unchanged, back up the test slot and record all SHA-256 values.
+2. Write the test image with `dd` from Android and set the one-try slot marker
+   in `misc`. Do not use `fastboot set_active` and do not treat `bootonce-a` as
+   a sufficient selector.
+3. Reboot, wait with a bounded timeout for ADB to return, pull the circular
+   `uboot_log`, and write raw evidence plus `cycle.json` under a unique boot id.
+4. Classify the stage (selector / AVB / SEC / watchdog / DXE / payload /
+   DarwinBoot / kernel / userland) and emit the single next action.
+5. Keep the image and the last log before changing anything, including after a
+   failure or a timeout. Restore the safe state at the end of every cycle.
+
+Classification rules for this board:
+
+- `avb_slot_verify OK!` together with a key mismatch is **not** a rejection:
+  the bootloader is unlocked (`allow_verification_error is 1`).
+- `Synchronous Abort` / `ELR:` inside `0x8080xxxx` points at SEC/FV handling,
+  not at AVB.
+- `reset_mode: (8)-(cm4_watchdog_timeout)` within seconds means the shim or
+  payload did not disarm `watchdog@644e0000`.
+- `reset_mode: (2)-(normal)` is a normal boot; Android returning without any
+  UniXNU marker means execution stopped before the first persistent marker.
+- `UNIXNU:` / `DARWINBOOT:` markers are required before touching kernel or
+  userland work.
+
+Rules:
+
+- Change **one stage at a time**; a cycle must name the change it tested.
+- Prefer a small machine-readable stage marker in a reserved region, written
+  by BootShim/SEC and read by root after reboot, over panel paints. Keep panel
+  paints only as a human cross-check.
+- Do not implement new drivers yet: storage and display already have reference
+  implementations. Re-check the driver selection rule before any new driver.
+- Do not automate `fastboot boot` on this board: it reports `OKAY` but does not
+  execute the image.
+- Keep board-specific USB ids, load addresses, boot flow and payload in this
+  repository, not in `tools/board/` of the shared core tooling.
+
 ## Boot flow and debugging (learned 2026-11-17)
 
 ### Boot chain
@@ -109,7 +165,10 @@ Write concise English describing current behavior.
 - **BringupDxe**: resets to Android (PSCI SYSTEM_RESET) at EndOfDxe so every test ends
   with a readable ramoops log instead of a black screen hang.
 
-### Flash procedure (dd + slot switch)
+### Flash procedure (historical, 2026-11-17 — superseded by the verified cycle above)
+Do not use `fastboot set_active` on this device; use the one-try `misc` marker
+and `scripts/hawaii-cycle.py`. The old sequence is kept only as context:
+
 1. `adb reboot bootloader` → `fastboot set_active b` → `fastboot reboot` (Android slot b)
 2. Root via mali_kroot (CVE-2021-28663) in /data/local/tmp/
 3. `adb push boot_unixnu_signed.img /data/local/tmp/`
