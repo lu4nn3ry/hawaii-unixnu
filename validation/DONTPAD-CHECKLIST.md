@@ -115,6 +115,10 @@ Still open before hardware:
 - [x] Forks under `lu4nn3ry` hold `backup/20261129` for all three repos.
 - [x] Device re-checked 2026-11-29: slot `_b`, `boot_completed=1`,
       `fallback_ok=true`, `boot_b=9af73f3d…` unchanged; no new writes.
+- [x] Gate 12 turns this status into a read-only regression: 12 checks PASS,
+      including `boot_a` = gate-6 image, no cycle after
+      `20261129-020842` and Dontpad artifact hashes. See
+      `STATUS-SNAPSHOT-REGRESSION.md`.
 
 ## Current order of work
 
@@ -126,3 +130,5 @@ Still open before hardware:
    checked by gate 11 (PASS, 17 checks); mounting on the board unproven.
 4. Section 5: retry hardware gate 8, one cycle at a time, only after item 2
    closes. Item 3 is host-side only — no flash without `RUN-CYCLE`.
+5. ~~Status snapshot as a regression test.~~ Gate 12 PASS (12 checks),
+   documenting exactly what is on the device and what the note changed.

@@ -72,4 +72,10 @@ PASS: geometria/AVB identicas ao gate 6, DTB bite-a-bite, config/EFIs/kernel/ADT
 no ESP). Nao e gravado no aparelho e nao prova montagem da particao externa;
 ver `EXTERNAL-PAYLOAD-REGRESSION.md`.
 
-Estado: gates 1-7, 9, 10 e 11 PASS; gate 8 FAIL (sem markers no aparelho).
+Gate 12 (snapshot read-only): 12 checks PASS. Confirma no aparelho slot `_b`,
+Android pronto, root, `boot_b=9af73f3d…` intacto, `boot_a` igual ao imagem
+canonica do gate 6 e nenhum ciclo novo desde `20261129-020842`; cruza com os
+hashes da nota (ADT, kernel QEMU, manifesto do payload externo). Nao grava
+nada; ver `STATUS-SNAPSHOT-REGRESSION.md`.
+
+Estado: gates 1-7, 9, 10, 11 e 12 PASS; gate 8 FAIL (sem markers no aparelho).
