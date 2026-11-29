@@ -67,3 +67,7 @@ mesmo unsigned com `halium/avbtool.py`: `boot_gate6_avbtool.img` sha
 `003fc9b3…`, footer 1.0, vbmeta 0x2151000/0x840. Novo teste de regressão
 `validation/test_avb_layout.py` integrado à gate 6 (controle negativo: imagem
 antiga falha 12 checks). Detalhes em `AVB-FOOTER-REGRESSION.md`.
+
+Resultado `AVBTOOL-FOOTER` (02:08): imagem `003fc9b3…` com footer correto
+voltou ao Android, `boot_b` intacto, mas classificou `rpmb_read` sem markers.
+Metadados AVB corretos não bastam; gate 8 segue fechada.

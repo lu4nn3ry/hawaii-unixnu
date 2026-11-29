@@ -44,3 +44,13 @@ Controls:
 
 The test is called from gate 6 in `validate.py`, so `run_regression.py` covers
 it. Current regression: gates 1–7 PASS, gate 8 FAIL (no `UNIXNU:`/`DARWINBOOT:`).
+
+## Hardware cycle
+
+Cycle `20261129-020842-AVBTOOL-FOOTER` wrote `boot_gate6_avbtool.img` to
+`boot_a` with the one-try `misc` marker. Android returned on slot B with
+`boot_completed=1`, `boot_b` unchanged (`9af73f3d…`) and `fallback_ok=true`.
+The classified stage is still `rpmb_read`: `cert_key` runs but
+`sprd_get_all_imgversion()`/`img_ver[]` and AVB never appear, with no
+`UNIXNU:`/`DARWINBOOT:` markers. Correct AVB metadata is necessary but not
+sufficient to clear this board's current key/RPMB stop.
