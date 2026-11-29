@@ -10,8 +10,9 @@ porque o endpoint `.body.json` devolve 429) recomenda dividir o problema:
 3. contornar `cert_key`/`rpmb_read` com `boot.img` enxuto (so stub UEFI) e
    payload pesado em FAT32/ESP externa.
 
-Os testes abaixo cobrem os itens 2 e 3 sem gravar no aparelho (o item 1 depende
-de `qemu-system-aarch64`, que nao esta instalado — so `qemu-img` existe).
+Os testes abaixo cobrem os tres itens sem gravar no aparelho. O item 1 entrou
+na gate 10 (`test_qemu_boot.py`) depois da instalacao de
+`qemu-system-arm`/`qemu-efi-aarch64`; ver `QEMU-REGRESSION.md`.
 
 ## Artefatos protegidos
 
@@ -60,6 +61,7 @@ voltando para 28/11. O fix agora vive no repo, nao no checkout.
 
 ## Integracao
 
-`validate.py` registra `gate_step9`, `run_regression.py` inclui o step 9.
-Resultado atual (`REGRESSION-20261129-022516.md`): gates 1-7 PASS, gate 8 FAIL
-(sem markers `UNIXNU:`/`DARWINBOOT:`), gate 9 PASS.
+`validate.py` registra `gate_step9` e `gate_step10`; `run_regression.py`
+inclui os steps 9 e 10. Gate 10 valida em QEMU os markers e a execução do
+entry do XNU com o mesmo kernel/ADT, sem provar drivers de hardware.
+Resultado atual: gates 1-7, 9 e 10 PASS; gate 8 FAIL (sem markers no aparelho).

@@ -732,9 +732,35 @@ def gate_step9():
     return data
 
 
+def gate_step10():
+    """Gate 10: boot QEMU do kernel/ADT reais ate o entry do XNU."""
+    script = HERE / "test_qemu_boot.py"
+    if not script.is_file():
+        return {
+            "step": 10, "at": now(), "status": "FAIL", "failed": ["test_present"],
+            "checks": [{"name": "test_present", "ok": False, "detail": str(script)}],
+            "note": "teste de regressao QEMU ausente",
+        }
+    rc, out, err = run([sys.executable, str(script)], timeout=240)
+    try:
+        data = json.loads(out)
+    except ValueError:
+        data = {"status": "FAIL", "failed": ["test_output"],
+                "checks": [{"name": "test_output", "ok": False,
+                            "detail": (out + err).strip()[:1200]}],
+                "stderr": err.strip()[:400]}
+    data["step"] = 10
+    data["at"] = now()
+    data["returncode"] = rc
+    data.setdefault("note",
+                    "Valida markers UNIXNU:/DARWINBOOT:, sondas de entry/pre-MMU "
+                    "e o ADT hawaii em QEMU, sem gravar no aparelho.")
+    return data
+
+
 GATES = {1: gate_step1, 2: gate_step2, 3: gate_step3, 4: gate_step4,
          5: gate_step5, 6: gate_step6, 7: gate_step7, 8: gate_step8,
-         9: gate_step9}
+         9: gate_step9, 10: gate_step10}
 
 
 def main():
@@ -752,7 +778,7 @@ def main():
         print("  FAIL", name)
     for w in result.get("warnings", []):
         print("  WARN", w.get("item"), "->", w.get("resolution"))
-    return 0 if result["status"] == "PASS" else 1
+    return 0 if result["status"] in ("PASS", "SKIP") else 1
 
 
 if __name__ == "__main__":

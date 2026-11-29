@@ -21,6 +21,8 @@ Entradas consolidadas (não refazer investigação): `HISTORY-FINDINGS.md` e
 | 6 | Kernel, payload, bootimg | toolchain instalado, `kernel.macho` buildado, payload com ADT, `boot.img` assinado com AVB; self-test de pack (kernel/ramdisk byte-idênticos, DTB em `0x2125800`). | **PASS** — kernel real `efab719a…`, payload FAT 30 MiB, imagem assinada `a00b0258…`, DTB stock preservado; ver `STEP-06.md` |
 | 7 | Bring-up estágio UEFI | 1 ciclo verificado por mudança: backup, `dd`, marker one-try, `uboot_log`, classificador. Classificação mínima: `sec_fv` ou melhor. | **PASS** — ciclo `20261128-204554`, `sec_fv`, fallback intacto (imagem hold0; FD atual ainda sem ciclo) |
 | 8 | Menu UniXNU → DarwinBoot → kernel | markers `UNIXNU:` e `DARWINBOOT:` obrigatórios antes de mexer em driver/kernel. | **FECHADA** — nenhum marker em nenhum log |
+| 9 | Conversão DTB→ADT e payload enxuto (nota dontpad) | `test_adt_payload.py`, 28 checks + controle negativo. | **PASS** — `91f33e2`, ADT 13356 B, DTB byte-idêntico ao `boot_b` |
+| 10 | XNU/ADT reais em QEMU (antes do hardware) | `test_qemu_boot.py`, 17 checks: markers, handoff, sondas azul/magenta. | **PASS** — QEMU 10.2.1, kernel `efab719a…`, ADT `7598840e…`; ver `QEMU-REGRESSION.md` |
 
 Regras de regressão entre etapas:
 1. Uma mudança por ciclo; guardar imagem e log anterior antes de mudar.
@@ -78,5 +80,15 @@ Adicionada gate 9 com 28 checks cobrindo conversao DTB->ADT (RAM/8 CPUs/PSCI/
 timebase/chips), patch versionado do gerador (upstream e re-materializado pelas
 gates 2/4), regeneracao deterministica e layout shim+payload enxuto. Controle
 negativo com timebase corrompido falha como esperado. Commit `91f33e2`.
-Regressao atual: gates 1-7 e 9 PASS; gate 8 FAIL (sem markers). QEMU pendente
-(`qemu-system-aarch64` nao instalado; so `qemu-img`).
+Regressao atual: gates 1-7, 9 e 10 PASS; gate 8 FAIL (sem markers).
+
+### Gate 10 — QEMU com kernel/ADT reais (29/11)
+`qemu-system-arm`/`qemu-efi-aarch64` instalados (QEMU 10.2.1). O FE hawaii
+deu `Synchronous Exception` no QEMU virt; por isso o teste usa o EFI upstream
+buildado com `UNIXNU_EDK2=.../mu_basecore-8f10084c` e o `DarwinBoot.efi`
+buildado à parte. Smoke test upstream PASS. O ESP temporário leva o kernel
+real e o ADT hawaii; o `UnixNU.efi` imprime os markers e o DarwinBoot entrega
+o kernel. Sondas no entry e pré-MMU desenham azul/magenta no framebuffer
+(verificado por pixel, 37 linhas cada), provando execução do XNU sem UART
+hawaii. Limite observado: sonda em `_bsd_init` não disparou em 35 s; estágio
+de userland/kernel tardio não é reivindicado. Ver `QEMU-REGRESSION.md`.
