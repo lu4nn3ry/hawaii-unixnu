@@ -81,12 +81,29 @@ def u64(value: bytes) -> int:
 def children_by_name(reader, blob: bytes):
     """Retorna (root_props, {name: (props_dict, children_list)}, end)."""
     (root_props, root_children), end = reader.read_node(blob, 0)
+    named = child_map(root_children)
+    return {name: value for name, value, _ in root_props}, named, end
+
+
+def child_map(children):
     named = {}
-    for props, children in root_children:
+    for props, kids in children:
         data = {name: value for name, value, _ in props}
         name = data.get("name", b"").rstrip(b"\0").decode("ascii", "replace")
-        named[name] = (data, children)
-    return {name: value for name, value, _ in root_props}, named, end
+        named[name] = (data, kids)
+    return named
+
+
+def has_forbidden_property(children) -> bool:
+    """Repo rule: never emit cluster-type or virtual-timer-intid."""
+    forbidden = {"cluster-type", "virtual-timer-intid"}
+    for props, kids in children:
+        names = props.keys() if isinstance(props, dict) else [name for name, _v, _o in props]
+        if any(name in forbidden for name in names):
+            return True
+        if has_forbidden_property(kids):
+            return True
+    return False
 
 
 def main() -> int:
@@ -177,6 +194,42 @@ def main() -> int:
               f"compat={psci.get('compatible', b'')!r} "
               f"method={psci.get('method', b'')!r}")
 
+        # --- hardware nodes the real kernel looks up ----------------------
+        # `strings kernel.macho` contains `/arm-io/intc` and `/arm-io/wdt`.
+        arm_props, arm_children = named.get("arm-io", ({}, []))
+        arm_nodes = child_map(arm_children)
+        intc = arm_nodes.get("intc", ({}, []))[0]
+        wdt = arm_nodes.get("wdt", ({}, []))[0]
+        check("adt_intc_gic_v3",
+              b"arm,gic-v3" in intc.get("compatible", b"")
+              and "interrupt-controller" in intc
+              and u32(intc.get("#interrupt-cells", b"")) == 3,
+              f"compatible={intc.get('compatible', b'')!r} "
+              f"cells={u32(intc.get('#interrupt-cells', b''))}")
+        intc_regs = struct.unpack(f"<{len(intc.get('reg', b'')) // 8}Q",
+                                  intc.get("reg", b"")) if intc.get("reg") else ()
+        check("adt_intc_gic_registers",
+              intc_regs == (0, 0x20000, 0x40000, 0x100000),
+              str([hex(value) for value in intc_regs]))
+        check("adt_wdt_present",
+              b"sprd,wdt-r2p0-fiq" in wdt.get("compatible", b""),
+              f"compatible={wdt.get('compatible', b'')!r}")
+        wdt_regs = struct.unpack("<QQ", wdt["reg"]) if len(wdt.get("reg", b"")) == 16 else ()
+        check("adt_wdt_register",
+              wdt_regs == (0x544E0000, 0x10000),
+              str([hex(value) for value in wdt_regs]))
+        check("adt_wdt_interrupt_parent",
+              u32(wdt.get("interrupt-parent", b"")) == 1,
+              hex(u32(wdt.get("interrupt-parent", b""))))
+        arm_ranges = struct.unpack("<3Q", arm_props["ranges"]) if len(arm_props.get("ranges", b"")) == 24 else ()
+        check("adt_arm_io_window",
+              bool(arm_ranges) and arm_ranges[1] == 0x10000000
+              and arm_ranges[2] > 0x544E0000,
+              str([hex(value) for value in arm_ranges]))
+        check("adt_no_forbidden_props",
+              not has_forbidden_property(list(named.values())),
+              "no cluster-type / virtual-timer-intid")
+
     # --- gerador: patch versionado + regeneracao deterministica ----------
     # O checkout do UniXNU e re-materializado por `unixnu tree/fetch` (gates
     # 2/4), entao checar o arquivo do upstream e fragil. O fix vive aqui.
@@ -191,8 +244,14 @@ def main() -> int:
                               capture_output=True, text=True, timeout=300)
         check("adt_reproducible", proc.returncode == 0,
               (proc.stdout + proc.stderr).strip().splitlines()[-2:])
+        regen_text = regen.read_text()
+        check("regen_exports_hw_nodes",
+              'unixnu,adt-name = \\"intc\\"' in regen_text
+              and 'unixnu,adt-name = \\"wdt\\"' in regen_text,
+              "/arm-io/intc and /arm-io/wdt injected from stock DTB")
     else:
         check("adt_reproducible", False, "regen_adt.py ausente")
+        check("regen_exports_hw_nodes", False, "regen_adt.py ausente")
 
     board = BOARD.read_text() if BOARD.is_file() else ""
     check("board_toml_params",

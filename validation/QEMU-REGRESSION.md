@@ -19,7 +19,8 @@ hand-off and early kernel execution.
 - `DarwinBoot.efi` from the upstream driver build;
 - the unmodified hawaii `kernel.macho` (sha `efab719a…`), patched **in a copy**
   with `qemu/patch-xnu-entry-probe.py`;
-- the validated `adt/hawaii.adt` (sha `7598840e…`) as the `.adt` sidecar.
+- the validated `adt/hawaii.adt` (sha `88789cb8…`, with exported `/arm-io/intc`
+  and `/arm-io/wdt`) as the `.adt` sidecar.
 
 It then runs `package/Scripts/qemu-run.py` with bounded timeout and requires:
 
@@ -60,6 +61,8 @@ Point `UNIXNU_KERNEL` at a kernel with a modified entry word (file offset
 not just replaying a stored screenshot.
 
 Observed limit: a stage-4 reset probe placed before the first `_printf` call in
-`_bsd_init` did not fire within 35 s in QEMU virt. The kernel reaches entry and
-pre-MMU with the hawaii ADT, but later boot stages still require the real
-board. Do not report `bsd_init` as validated.
+`_bsd_init` did not fire within 35 s in QEMU virt. It was retried after the ADT
+gained `/arm-io/intc` and `/arm-io/wdt`: still a timeout, with one
+`UNIXNU: menu: shown` and no second boot. The kernel reaches entry and pre-MMU,
+but later boot stages still require the real board. Do not report `bsd_init` as
+validated; this is the note's explicit blocker for another hardware flash.

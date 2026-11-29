@@ -86,6 +86,46 @@ def sha(path: Path) -> str:
     return hashlib.sha256(normalized(path)).hexdigest()
 
 
+def _node_block(lines: list[str], header: str) -> tuple[int, int]:
+    """Localiza um bloco DTS pelo cabecalho e devolve (inicio, fim)."""
+    start = next((i for i, line in enumerate(lines) if line.strip() == header), None)
+    if start is None:
+        raise SystemExit(f"no DTS node: {header}")
+    depth = 0
+    for index in range(start, len(lines)):
+        depth += lines[index].count("{") - lines[index].count("}")
+        if depth == 0 and index > start:
+            return start, index
+    raise SystemExit(f"unterminated DTS node: {header}")
+
+
+def inject_hardware_nodes(text: str) -> str:
+    """Exporta /arm-io/intc e /arm-io/wdt, os unicos nos hardware que o kernel procura.
+
+    O kernel hawaii contem as strings `/arm-io/intc` e `/arm-io/wdt`; sem esses
+    nos o ADT nao tem controlador de interrupcao nem watchdog e o hand-off
+    termina em watchdog timeout. O conversor so exporta nos com
+    `unixnu,adt-name` e `status` habilitado (nunca `unixnu,cluster-type`).
+    """
+    lines = text.splitlines(keepends=True)
+
+    start, end = _node_block(lines, "interrupt-controller@10000000 {")
+    block = [line for line in lines[start:end + 1]
+             if not line.strip().startswith("interrupts =")]
+    block[1:1] = ["\t\t\tunixnu,adt-name = \"intc\";\n",
+                  "\t\t\tstatus = \"okay\";\n"]
+    lines[start:end + 1] = block
+
+    start, end = _node_block(lines, "watchdog@644e0000 {")
+    block = [line for line in lines[start:end + 1]
+             if not line.strip().startswith(("clocks =", "clock-names ="))]
+    block[1:1] = ["\t\t\t\tunixnu,adt-name = \"wdt\";\n",
+                  "\t\t\t\tstatus = \"okay\";\n",
+                  "\t\t\t\tinterrupt-parent = <0x01>;\n"]
+    lines[start:end + 1] = block
+    return "".join(lines)
+
+
 def extract_and_inject(root: Path) -> Path:
     raw = REFERENCE.read_bytes()
     if raw[:8] != b"ANDROID!":
@@ -104,7 +144,6 @@ def extract_and_inject(root: Path) -> Path:
         raise SystemExit(f"dtc -I dtb falhou: {proc.stderr.strip()[-800:]}")
 
     text = dts.read_text()
-    marker = "\tcpus {\n\t\t#address-cells = <0x02>;"
     if "timebase-frequency" not in text.split("\tcpus {", 1)[1].split("\t};", 1)[0]:
         needle = "\tcpus {\n\t\t#address-cells = <0x02>;"
         if needle not in text:
@@ -114,7 +153,8 @@ def extract_and_inject(root: Path) -> Path:
             f"\tcpus {{\n\t\ttimebase-frequency = <0x{TIMEBASE:08x}>;\n\t\t#address-cells = <0x02>;",
             1,
         )
-        dts.write_text(text)
+    text = inject_hardware_nodes(text)
+    dts.write_text(text)
 
     fixed = root / "timebase.dtb"
     proc = subprocess.run(["dtc", "-I", "dts", "-O", "dtb", str(dts), "-o", str(fixed)],
