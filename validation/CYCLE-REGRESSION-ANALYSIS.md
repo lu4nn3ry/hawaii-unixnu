@@ -203,3 +203,50 @@ Se o controle bom passar (falha é dependente de imagem), a ordem de maior infor
 | `boot_clangdwarf_avb.img` | `6bdcb803ecdd44f650bd604d0f2296b48120d95b07a7d086a1b1951c369b50e3` |
 | `boot_oldshim_newfd_avb.img` | `66898807406a35e2dd4fd997c8764440e9c01381f8fa1c42962f92604639ae73` |
 | dump local de `boot_b` | `9af73f3d536c148a32ac56c4c8ccd764e3ff43efcb5ed3be50da98fd8b24bbce` |
+
+---
+
+## 7. Correlação com o modo de reboot (achado em 29/11, via adb direto)
+
+Lendo o `uboot_log` circular direto do aparelho com `adb shell` + root
+(`dd if=/dev/block/by-name/uboot_log | strings`), as 10 tentativas de
+`ANDROID: Booting slot_a` registradas se dividem assim:
+
+| Boot A | `enter boot mode` | `sprd_get_all_imgversion()` | `rpmb read blk` | `avb slot verify OK!` |
+|---|---|---|---|---|
+| #01,#02,#03,#05,#06,#08 | 4 | não | não | não |
+| #04,#07 | **12** | **sim** | **sim (65534)** | **sim** |
+| #09,#10 | 2 (sysrq `b`) | não | não | não |
+
+Nos boots B: modo 2 passa (`img_ver[]`, `rpmb read blk 65532`, AVB OK),
+modo 4 não passa. Ou seja, **o slot A só completa a leitura RPMB quando o
+reboot anterior foi um kernel crash (`reset_mode (c)`, boot mode 12)**.
+Com reboot normal (`reset_mode (2)`, modo 2, gerado por `sysrq b` no
+`hawaii-cycle.py`), o U-Boot imprime `cert_key` e a chave, emite dois
+`SCSI sense=0x6` e reinicia — sem jamais chamar `sprd_get_all_imgversion()`.
+
+Isso explica por que o controle `HOLD0-CTRL` (imagem histórica “boa”)
+também parou em `rpmb_read`: a variável não é a imagem, é o gatilho de
+reboot usado pelo ciclo. O script padrão usa `echo b > /proc/sysrq-trigger`;
+os ciclos históricos que passaram vieram de `reset_mode (c)`.
+
+Experimento `20261129-015306-SYSRQ-C-REBOOT`: cópia do ciclo com
+`echo c > /proc/sysrq-trigger` (`SYSRQ-C-REBOOT`), mesma imagem da gate 6.
+O `sysrq c` de fato produziu `reset_mode (c)-(kernel_crash)` e
+`enter boot mode 12`, **mas o boot A ainda parou em `cert_key`**, sem
+`img_ver[]`/AVB. Portanto o modo de reboot é necessário, mas não suficiente:
+falta testar a outra variável da combinação histórica.
+
+Ciclo `20261129-015552-HOLD0-SYSRQ-C`: **mesma imagem histórica
+`02fe09cf…` + `sysrq c`** também parou em `rpmb_read` (geração 1796),
+com `cert_key`, dois `SCSI sense=0x6`, sem `img_ver[]`, sem AVB e sem
+markers. `boot_b` intacto. Portanto **nem a imagem/geometria, nem o
+gatilho de reboot explicam a parada**: a combinação que passava em 28/11
+(holds + kernel_crash) não passa mais. O estado de RPMB/rollback do
+aparelho mudou desde então, e não há via segura de leitura/escrita dele
+a partir do Android.
+
+Conclusão para o port: a gate 8 continua **FECHADA**. A regra do plano
+veta avançar para driver/kernel/userland sem `UNIXNU:`/`DARWINBOOT:`;
+a ação correta é parar as gravações em `boot_a`, manter o fallback B e
+registrar o bloqueio. Não mexer em header/sechdr/RPMB às cegas.

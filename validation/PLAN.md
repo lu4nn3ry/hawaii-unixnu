@@ -47,3 +47,15 @@ Regras de regressão entre etapas:
   melhor ciclo histórico) também parou em `rpmb_read`, sem `img_ver[]`/AVB,
   sem abort/ELR e sem markers. `boot_b` intacto. Isso reforça que a parada
   não é causada apenas pelo FD novo; ver `CYCLE-REGRESSION-ANALYSIS.md`.
+
+### Hipótese do reboot (29/11, via adb direto)
+Todos os boots A que passaram de `rpmb_read` tiveram `enter boot mode 12`
+(`reset_mode (c)-(kernel_crash)`); os ciclos atuais usam `sysrq b` → modo 2
+e param em `cert_key` sem `img_ver[]`. A imagem histórica “boa” também falha
+quando rebootada com `sysrq b`, então a causa não é a imagem da gate 6.
+`SYSRQ-C-REBOOT` (01:53) confirmou `boot mode 12`, e `HOLD0-SYSRQ-C`
+(01:55) repetiu a imagem histórica `02fe09cf…` com o mesmo `sysrq c`:
+ambos pararam em `rpmb_read`. Imagem e reboot descartados; bloqueio é
+estado de RPMB/rollback do aparelho. Gate 8 permanece FECHADA e o port
+veta avançar para drivers sem markers. Ver
+`CYCLE-REGRESSION-ANALYSIS.md` §7.
