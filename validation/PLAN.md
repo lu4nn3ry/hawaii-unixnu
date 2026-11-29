@@ -71,3 +71,12 @@ antiga falha 12 checks). Detalhes em `AVB-FOOTER-REGRESSION.md`.
 Resultado `AVBTOOL-FOOTER` (02:08): imagem `003fc9b3…` com footer correto
 voltou ao Android, `boot_b` intacto, mas classificou `rpmb_read` sem markers.
 Metadados AVB corretos não bastam; gate 8 segue fechada.
+
+### Gate 9 — regressao da missao dontpad (29/11)
+Nota lida via `api.dontpad.com/hawaii-unixnu.zip` (endpoint `.body.json` 429).
+Adicionada gate 9 com 28 checks cobrindo conversao DTB->ADT (RAM/8 CPUs/PSCI/
+timebase/chips), patch versionado do gerador (upstream e re-materializado pelas
+gates 2/4), regeneracao deterministica e layout shim+payload enxuto. Controle
+negativo com timebase corrompido falha como esperado. Commit `91f33e2`.
+Regressao atual: gates 1-7 e 9 PASS; gate 8 FAIL (sem markers). QEMU pendente
+(`qemu-system-aarch64` nao instalado; so `qemu-img`).
