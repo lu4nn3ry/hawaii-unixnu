@@ -32,7 +32,13 @@ AVB OK podia ser escolhido no lugar do boot atual.
 
 ## Teste
 
-`validation/test_cycle_classifier.py` (9 checks):
+`validation/test_cycle_classifier.py` (9 checks com `HAWAII_CYCLE_LOG` apontando
+para o `uboot_log.bin` capturado; 3 checks sem ele). O caminho do evidência é
+configurável por ambiente e nunca fica versionado:
+
+```sh
+HAWAII_CYCLE_LOG=/caminho/para/uboot_log.bin python3 validation/validate.py 14
+```
 
 1. anel sintético com slot antigo AVB OK (gen 1796) e slot novo em `cert_key`
    (gen 1797): a seleção deve escolher o slot novo;

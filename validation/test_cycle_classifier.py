@@ -11,15 +11,18 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import pathlib
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 SCRIPT = ROOT / "scripts" / "hawaii-cycle.py"
-CYCLE = pathlib.Path(
-    "/home/luan/unixnu/artifacts/cycles/20261129-020842-AVBTOOL-FOOTER/uboot_log.bin"
-)
+# Local evidence stays outside the repository. Point this at a captured log
+# when validating a real cycle; the synthetic ring below runs without it.
+CYCLE = pathlib.Path(os.environ.get(
+    "HAWAII_CYCLE_LOG",
+    "artifacts/cycles/20261129-020842-AVBTOOL-FOOTER/uboot_log.bin"))
 SLOT = 0x40000
 
 

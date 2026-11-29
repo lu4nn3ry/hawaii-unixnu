@@ -108,9 +108,12 @@ no USB id, local path, partition name or reference hash is committed here):
 Classification rules for this board:
 
 - `uboot_log` is sixteen 256 KiB slots inside 4 MiB. Physical order and RTC
-  are unreliable. Among slots containing `Booting slot_a` in the newest
-  generation window, rank by the richest marker set (AVB/root-of-trust/abort)
-  before generation: a retried A slot is often truncated.
+  are unreliable. Select by the highest `bootup init log success on N times`
+  generation first, then the newest timestamp; rank by marker richness only to
+  break ties **within the same generation**. In the
+  `20261129-020842-AVBTOOL-FOOTER` cycle this selects slot 8 / generation 1797
+  (`cert_key` only); `avb slot verify OK!` / `set_root_of_trust` in older slots
+  (generations 1784/1786) are earlier boots and are not evidence for this cycle.
 - `sprd_get_vboot_key()` / `cert_key` without an AVB result is a **key setup**
   stop, before the shim. Do not attribute it to SEC yet.
 - `SCSI Command error, sense data=0x6` right after `cert_key` and before
