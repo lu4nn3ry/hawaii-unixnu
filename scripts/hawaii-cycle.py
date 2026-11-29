@@ -290,8 +290,12 @@ def session_lines(data: bytes, now: dt.datetime | None = None
                   if s["generation"] >= newest_gen - 2
                   and (freshest is None or s["stamp"] is None
                        or (freshest - s["stamp"]).total_seconds() < 86400)]
+    # The ring mixes boots from several cycles. An older boot that reached AVB
+    # must never outrank the newest A boot: its markers are not evidence of the
+    # cycle being classified. Generation is the primary key; `advanced` only
+    # breaks ties inside the same generation (retry of the same attempt).
     chosen = max(candidates or tried_a or slots,
-                 key=lambda s: (s["advanced"], s["generation"], s["index"]))
+                 key=lambda s: (s["generation"], s["advanced"], s["index"]))
     return chosen["lines"], chosen["index"], chosen["generation"], chosen["a"]
 
 
@@ -357,11 +361,18 @@ def classify(lines: list[str], fallback_seen: bool) -> dict:
         action = ("Leu img_ver[] do RPMB; o proximo ponto e "
                   "uboot_vboot_verify_img()/AVB. Verificar assinatura e footer "
                   "antes de suspeitar do SEC.")
-    elif "scsi_error" in last:
-        stage = "rpmb_scsi"
-        action = ("SCSI/RPMB falhou apos cert_key e antes de img_ver[]/AVB: "
-                  "conferir metadados da imagem e o caminho de storage; nao "
-                  "repetir teste de header/sechdr.")
+    elif "scsi_error" in last and "imgversion" not in last:
+        # sense=0x6 also appears on healthy boots at the autoboot prompt;
+        # the real signal is the absence of img_ver[] after cert_key in the
+        # selected session. AVB OK in older slots of the circular log is NOT
+        # evidence about this cycle.
+        stage = "rpmb_read"
+        action = ("Nesta sessao A cert_key executou e parou antes de "
+                  "sprd_get_all_imgversion()/img_ver[]/AVB; SCSI sense=0x6 e "
+                  "ruido. AVB OK em slots antigos do log circular NAO e "
+                  "evidencia deste ciclo. Nao regravar antes de provar "
+                  "arm_init/bsd_init em QEMU; depois instrumentar a leitura "
+                  "RPMB, sem mexer em header/sechdr.")
     elif "key_setup" in last or "cert_key" in last:
         stage = "key_setup"
         action = ("Parou em sprd_get_vboot_key()/cert_key, antes do AVB e do "
