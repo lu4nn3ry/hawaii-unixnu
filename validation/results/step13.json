@@ -50,7 +50,7 @@
     {
       "name": "reached_arm_init_entry",
       "ok": true,
-      "detail": "0xfffffff007a16e14: entrou em _arm_init; elapsed=17.4s"
+      "detail": "0xfffffff007a16e14: entrou em _arm_init; elapsed=17.2s"
     },
     {
       "name": "reached_machine_startup",
@@ -60,12 +60,12 @@
     {
       "name": "reached_bsd_init_entry",
       "ok": true,
-      "detail": "0xfffffff0076f41b8: entrou em _bsd_init; elapsed=17.2s"
+      "detail": "0xfffffff0076f41b8: entrou em _bsd_init; elapsed=17.3s"
     },
     {
       "name": "reached_bsd_init_printf",
       "ok": true,
-      "detail": "0xfffffff0076f420c: chegou ao primeiro _printf de _bsd_init; elapsed=17.3s"
+      "detail": "0xfffffff0076f420c: chegou ao primeiro _printf de _bsd_init; elapsed=17.2s"
     }
   ],
   "milestones": [
@@ -100,6 +100,6 @@
   ],
   "note": "Semihosting HLT #0xf000 prova execucao da cave; PC fisico no dump do QEMU. Nenhum acesso ao aparelho, nenhuma gravacao de boot_a/boot_b. Os tres boot args (cpus=1, kt_fixed_zones=120, fips_mode=320) tambem estao em board.toml e no config do payload; a emulacao usa a mesma ADT de producao sem o no wdt.",
   "step": 13,
-  "at": "2026-11-29T05:59:19+00:00",
+  "at": "2026-11-29T13:05:04+00:00",
   "returncode": 0
 }

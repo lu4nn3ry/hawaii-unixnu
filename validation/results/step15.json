@@ -1,0 +1,155 @@
+{
+  "step": 15,
+  "status": "PASS",
+  "failed": [],
+  "checks": [
+    {
+      "name": "kernel_sha",
+      "ok": true,
+      "detail": "ee598f17aaf14c9404d894629c3ec310ca7ec84a257924d0663d8a71acfe9892"
+    },
+    {
+      "name": "adt_sha",
+      "ok": true,
+      "detail": "88789cb89b1d3522df9fae5a8c9afc5860683908e7beb5b5f6a7212337f12f03"
+    },
+    {
+      "name": "gate13_pass",
+      "ok": true,
+      "detail": "PASS ['arm_init_entry', 'machine_startup', 'bsd_init_entry', 'bsd_init_printf']"
+    },
+    {
+      "name": "semihosting_tooling",
+      "ok": true,
+      "detail": "patcher --semihosting/--site-va, runner -semihosting-config, probe --only"
+    },
+    {
+      "name": "qemu_adt_derivation",
+      "ok": true,
+      "detail": "276e1aa8afa08b0b996976d04022cdab7c00d86984dfce65ac48fc717c4f6e56"
+    },
+    {
+      "name": "native_patches",
+      "ok": true,
+      "detail": "faltando: []"
+    },
+    {
+      "name": "defconfig_flags",
+      "ok": true,
+      "detail": "('CONFIG_XNU_NATIVE_AES=n', 'CONFIG_XNU_CRYPTO_BOOTSTRAP=\"source\"', 'CONFIG_XNU_TRUST_CACHE_RUNTIME=n')"
+    },
+    {
+      "name": "board_args",
+      "ok": true,
+      "detail": "('cpus=1', 'kt_fixed_zones=120', 'fips_mode=320')"
+    },
+    {
+      "name": "payload_args_unixnu_gate6.toml",
+      "ok": true,
+      "detail": "/home/luan/unixnu/hawaii-unixnu/.local/work/xnu-build/unixnu_gate6.toml"
+    },
+    {
+      "name": "payload_args_unixnu_external.toml",
+      "ok": true,
+      "detail": "/home/luan/unixnu/hawaii-unixnu/.local/work/xnu-build/unixnu_external.toml"
+    },
+    {
+      "name": "pack_preserves_stock_slots",
+      "ok": true,
+      "detail": "pack_unixnu_boot.py preserva os slots stock e o DTB em 0x2125800"
+    },
+    {
+      "name": "avbtool_signer",
+      "ok": true,
+      "detail": "build_gate6_payload.py usa halium/avbtool.py add_hash_footer"
+    },
+    {
+      "name": "dtb_offset_stock",
+      "ok": true,
+      "detail": "dtb=0x2125800"
+    },
+    {
+      "name": "sechdr_preserved",
+      "ok": true,
+      "detail": "file offset 0x11f060 bytes 0x4000"
+    },
+    {
+      "name": "avb_layout",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "embedded_kernel",
+      "ok": true,
+      "detail": "ee598f17aaf14c9404d894629c3ec310ca7ec84a257924d0663d8a71acfe9892"
+    },
+    {
+      "name": "classifier_generation_first",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "cycle_generation_1799",
+      "ok": true,
+      "detail": "slot=10 generation=1799 a=True stage=rpmb_read"
+    },
+    {
+      "name": "cycle_hashes_selfconsistent",
+      "ok": true,
+      "detail": "image=43da732d570c09ebc9eb7740c2fab726f9a16cf9fb9ecb01d2addf722b6d0092 fallback=9af73f3d536c148a32ac56c4c8ccd764e3ff43efcb5ed3be50da98fd8b24bbce"
+    },
+    {
+      "name": "harness_paths",
+      "ok": true,
+      "detail": "validate.py/test_avb_layout.py/test_device_state.py/test_cycle_classifier.py"
+    },
+    {
+      "name": "gate10_pass",
+      "ok": true,
+      "detail": "PASS"
+    },
+    {
+      "name": "gate11_pass",
+      "ok": true,
+      "detail": "PASS"
+    },
+    {
+      "name": "gate12_pass",
+      "ok": true,
+      "detail": "PASS"
+    },
+    {
+      "name": "gate14_pass",
+      "ok": true,
+      "detail": "PASS"
+    },
+    {
+      "name": "fallback_sacred",
+      "ok": true,
+      "detail": "9af73f3d536c148a32ac56c4c8ccd764e3ff43efcb5ed3be50da98fd8b24bbce"
+    },
+    {
+      "name": "gate13_commit",
+      "ok": true,
+      "detail": "commit"
+    },
+    {
+      "name": "agents_table",
+      "ok": true,
+      "detail": "tabela de gates, workaround git e hash do candidato"
+    },
+    {
+      "name": "regression_report",
+      "ok": true,
+      "detail": "/home/luan/unixnu/hawaii-unixnu/.local/work/restart-hawaii/validation/REGRESSION-20261129-055919.md"
+    },
+    {
+      "name": "dontpad_rule",
+      "ok": true,
+      "detail": "/tmp/opencode/dontpad/hawaii-unixnu.txt"
+    }
+  ],
+  "note": "Regressao de todo o trabalho anterior: kernel/ADT, gate 13, patches nativos, AVB add_hash_footer, DTB stock, sechdr, classificador generation-first, harness, snapshot e commits. Nenhum acesso de escrita ao aparelho.",
+  "at": "2026-11-29T13:05:05+00:00",
+  "returncode": 0
+}

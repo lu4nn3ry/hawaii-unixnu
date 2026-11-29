@@ -65,9 +65,15 @@ Artefatos regenerados com o kernel validado:
 
 | Artefato | sha256 |
 |---|---|
-| `boot_kernel_payload_avb.img` | `43da732d570c09ebc9eb7740c2fab726f9a16cf9fb9ecb01d2addf722b6d0092` |
+| `boot_kernel_payload_avb.img` | `b122a30fbc31e39edaf89d097aa61c7ea2146cf13586d42b337c657785d33987` |
 | `boot_stub_external_avb.img` | ver `stub_external.json` |
 | `unixnu-external-esp.img` | ver `stub_external.json` |
+
+O ciclo `20261129-060214-GATE13-FULLBOOT` com o candidato anterior
+(`43da732d…`) parou em `cert_key`: o `sechdr`/cert stock em `0x11f060`
+(offset `0x11e860` relativo ao kernel) estava `0xff` no shim+FD. O build agora
+preserva `0x4000` bytes do `boot_b` stock nesse buraco não usado; ver
+`PRIOR-WORK-REGRESSION.md`.
 
 `test_avb_layout.py` PASS no `boot_kernel_payload_avb.img`: footer 1.0, DTB
 byte-idêntico ao stock em `0x2125800`, vbmeta SHA256_RSA4096/rollback 2/salt

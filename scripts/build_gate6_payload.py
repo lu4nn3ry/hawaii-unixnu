@@ -31,6 +31,12 @@ SOURCE_FAT = WORK / "xnu-prep/payload_fat.img"
 OUT = WORK / "xnu-build"
 KEY = WORK / "halium/avb-test-key.pem"
 SALT = "f83b993601311bca149a573c1e737666ff011f6cf2aa2a5ae822f91b97af0991"
+# cboot reads the security header at kernel-relative offset 0x11e860 before
+# AVB. The kernel field starts at file offset 0x800, so the file offset is
+# 0x11f060. The shim+FD has unused FF there; the stock boot_b has the real
+# header and cert. Preserve it, otherwise cert_key aborts before img_ver[].
+SECHDR_OFFSET = 0x800 + 0x11e860
+SECHDR_SIZE = 0x4000
 
 
 def sha(path: pathlib.Path) -> str:
@@ -123,6 +129,19 @@ def main() -> None:
     run([sys.executable, str(ROOT / "scripts/pack_unixnu_boot.py"),
          "--base", mod_base, "--bootshim", SHIM, "--payload", fat,
          "--output", unsigned, "--no-sign"])
+
+    # One deliberate change: put the stock sechdr/cert back into the unused FF
+    # hole of our shim+FD. Without it the A boot stops at cert_key and never
+    # reaches sprd_get_all_imgversion()/AVB. Refuse to overwrite real bytes.
+    image = bytearray(unsigned.read_bytes())
+    stock = BASE.read_bytes()
+    hole = bytes(image[SECHDR_OFFSET:SECHDR_OFFSET + SECHDR_SIZE])
+    if any(b != 0xff for b in hole):
+        sys.exit("sechdr hole is no longer FF; refusing to overwrite firmware")
+    image[SECHDR_OFFSET:SECHDR_OFFSET + SECHDR_SIZE] = \
+        stock[SECHDR_OFFSET:SECHDR_OFFSET + SECHDR_SIZE]
+    unsigned.write_bytes(image)
+
     # The stock U-Boot parser expects avbtool's hash footer (major 1, BE64
     # offsets, hash descriptor in vbmeta). scripts/avb_sign.py writes the old
     # proprietary format and must not be used for a boot candidate.
