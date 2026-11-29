@@ -39,7 +39,7 @@
     {
       "name": "fallback_untouched_across_cycle",
       "ok": true,
-      "detail": "before=9af73f3d536c final=9af73f3d536c android_back=True cycle=20261129-131031"
+      "detail": "before=9af73f3d536c final=9af73f3d536c android_back=True cycle=20261129-134800"
     },
     {
       "name": "dontpad_adt_hash",
@@ -68,11 +68,11 @@
     "slot": "_b",
     "boot_a": "b122a30fbc31e39edaf89d097aa61c7ea2146cf13586d42b337c657785d33987",
     "boot_b": "9af73f3d536c148a32ac56c4c8ccd764e3ff43efcb5ed3be50da98fd8b24bbce",
-    "last_cycle": "20261129-131031",
-    "last_cycle_finished_at": "2026-11-29T13:12:29"
+    "last_cycle": "20261129-134800",
+    "last_cycle_finished_at": "2026-11-29T13:48:00"
   },
   "note": "Snapshot read-only: estado real do aparelho + invariantes da nota Dontpad. Nenhuma escrita, flash ou RUN-CYCLE neste teste.",
   "step": 12,
-  "at": "2026-11-29T13:39:49+00:00",
+  "at": "2026-11-29T14:01:07+00:00",
   "returncode": 0
 }

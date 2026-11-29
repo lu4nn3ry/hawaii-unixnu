@@ -6,7 +6,7 @@
     {
       "name": "cycle_evidence_present",
       "ok": true,
-      "detail": "39 ciclos com cycle.json em /home/luan/unixnu/artifacts/cycles"
+      "detail": "40 ciclos com cycle.json em /home/luan/unixnu/artifacts/cycles"
     },
     {
       "name": "rpmb_read_repeated",
@@ -61,7 +61,12 @@
     {
       "name": "no_integrated_cycle_after_pivot",
       "ok": true,
-      "detail": "ciclos integrados depois de 20261129-131031: []"
+      "detail": "ciclos integrados nao controlados depois de 20261129-131031: []"
+    },
+    {
+      "name": "controlled_set_active_is_documented",
+      "ok": true,
+      "detail": "1 ciclo de controle documentado, boot_b preservado"
     },
     {
       "name": "gate11_artifacts_pass",
@@ -87,14 +92,14 @@
   "artifacts": {
     "work": "/home/luan/unixnu/hawaii-unixnu/.local/work",
     "artifacts": "/home/luan/unixnu/artifacts",
-    "cycles": 39,
+    "cycles": 40,
     "rpmb_read_cycles": 11,
-    "last_cycle": "20261129-131031",
+    "last_cycle": "20261129-134800",
     "next_image": "boot_stub_external_avb.img",
     "next_image_sha256": "7d55d87c9a55a163c515d680e574022541c3b31fa3c96a49e43a8889c159c8a0",
     "external_esp_sha256": "7998f2e253c1e48c289966df71a57a7d71db6f0ce3237997291a950eabaffc7b"
   },
   "note": "Regressao de decisao: o dump do cert_key vem do OTP, o controle com imagem boa falhou e a copia do sechdr nao mudou o estagio. Nenhum ciclo integrado novo e permitido; proximo mecanismo e o stub externo, com prova da ESP em QEMU antes de qualquer flash. Nenhum acesso de escrita ao aparelho.",
-  "at": "2026-11-29T13:41:03+00:00",
+  "at": "2026-11-29T14:02:20+00:00",
   "returncode": 0
 }

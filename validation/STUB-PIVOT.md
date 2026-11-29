@@ -82,6 +82,13 @@ input. O gate 17 cobre essa prova.
    nova do `uboot_log`, nunca com `avb slot verify OK!`.
 5. O gate 16 (`test_no_repeat_cycle.py`) tem que estar PASS; se um novo ciclo
    integrado aparecer no histórico, ele FAIL e o ciclo é considerado inválido.
+   A única exceção é o ciclo de controle `20261129-134800-SETCACTIVE-A`, feito
+   a pedido para validar o caminho com `successful_boot=1`. Ele **não** gravou
+   imagem (a mesma `b122a30f…` já estava em `boot_a`), provou que `set_active a`
+   chega a `ab_slot_flag is 0` → `img_ver[]` → AVB → `set_root_of_trust`, e
+   terminou no abort do BootShim (`ELR 800800c0`, `esr 0x96000021`, gate 19).
+   Foi recuperado para B no mesmo ciclo. Não é uma nova tentativa de conteúdo e
+   não autoriza repetir o mesmo caminho com a imagem antiga.
 
 ## 4. Tentativas encerradas — não repetir
 

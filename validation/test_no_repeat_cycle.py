@@ -29,6 +29,10 @@ PIVOT_BOOT_ID = "20261129-131031"
 INTEGRATED = "boot_kernel_payload_avb.img"
 STUB = "boot_stub_external_avb.img"
 CLOSED = ("20261129-013052", "20261129-060214", "20261129-131031")
+# One controlled set_active validation was requested to prove that the
+# successful_boot=1 path reaches AVB/BootShim.  It must be documented in
+# STUB-PIVOT.md and must not be repeated with the same integrated image.
+CONTROLLED_SET_ACTIVE = {"20261129-134800"}
 
 
 def detect_work() -> pathlib.Path:
@@ -143,11 +147,27 @@ def main() -> int:
           "sem flash antes de provar a ESP externa em QEMU")
     check("pivot_closes_old_attempts", all(boot_id in text for boot_id in CLOSED),
           ", ".join(CLOSED))
-    later_integrated = [c.get("boot_id") for c in cycles
+    later_integrated = [c for c in cycles
                         if str(c.get("boot_id") or "") > PIVOT_BOOT_ID
                         and INTEGRATED in str(c.get("image") or "")]
-    check("no_integrated_cycle_after_pivot", not later_integrated,
-          f"ciclos integrados depois de {PIVOT_BOOT_ID}: {later_integrated}")
+    uncontrolled = [c.get("boot_id") for c in later_integrated
+                    if str(c.get("boot_id")) not in CONTROLLED_SET_ACTIVE
+                    or "SETCACTIVE" not in str(c.get("change") or "")
+                    or c.get("image_sha256") != SECHDR_SHA]
+    check("no_integrated_cycle_after_pivot", not uncontrolled,
+          f"ciclos integrados nao controlados depois de {PIVOT_BOOT_ID}: "
+          f"{uncontrolled}")
+    controlled = [c for c in later_integrated
+                  if str(c.get("boot_id")) in CONTROLLED_SET_ACTIVE]
+    check("controlled_set_active_is_documented", bool(controlled)
+          and all("SETCACTIVE" in str(c.get("change") or "")
+                  and "sem flash" in str(c.get("change") or "")
+                  and c.get("image_sha256") == SECHDR_SHA
+                  and c.get("android_back") is True
+                  and c.get("fallback_sha256_final") == BOOT_B_SHA
+                  and "20261129-134800" in text
+                  for c in controlled),
+          f"{len(controlled)} ciclo de controle documentado, boot_b preservado")
 
     step11 = read_json(HERE / "results/step11.json")
     step12 = read_json(HERE / "results/step12.json")

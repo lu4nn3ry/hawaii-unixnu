@@ -16,17 +16,22 @@
     {
       "name": "old_a_reached_rpmb_and_avb",
       "ok": true,
-      "detail": "1 sessao A gen 1786 com ab_slot_flag is 0 + AVB"
+      "detail": "9 sessao A gen 1786 com ab_slot_flag is 0 + AVB"
     },
     {
       "name": "recent_a_skips_rpmb_version",
       "ok": true,
-      "detail": "3/3 boots A sem ab_slot_flag/img_ver"
+      "detail": "25/25 boots A sem ab_slot_flag/img_ver"
+    },
+    {
+      "name": "controlled_set_active_reaches_avb",
+      "ok": true,
+      "detail": "4 sessoes A gen [1804, 1805] com AVB/root_of_trust, sem marker UNIXNU:/DARWINBOOT:"
     },
     {
       "name": "current_b_has_success_bit_path",
       "ok": true,
-      "detail": "3 sessao B com ab_slot_flag is 1 + img_ver[]"
+      "detail": "83 sessao B com ab_slot_flag is 1 + img_ver[]"
     },
     {
       "name": "no_runner_cycle_reached_shim",
@@ -64,10 +69,10 @@
     "artifacts": "/home/luan/unixnu/artifacts",
     "runner_cycles": 9,
     "images_tested": 6,
-    "recent_a_stops": 3,
-    "log": "/home/luan/unixnu/artifacts/cycles/20261129-131031-GATE15-SECHDR/uboot_log.bin"
+    "recent_a_stops": 25,
+    "log": "/home/luan/unixnu/artifacts/cycles/20261129-134800-SETCACTIVE-A/uboot_log.bin"
   },
   "note": "O one-try do runner escreve A com successful_boot=0; nesses boots o cboot nao chama sprd_get_all_imgversion() e termina em cert_key, antes do AVB e do shim. O caminho set_active (successful_boot=1) chegou a ab_slot_flag is 0 + AVB. Nenhum ciclo runner provou o shim. Nao repetir one-try esperando avanco; validacao controlada so com successful_boot=1 em A e recuperacao imediata para B. Nenhum acesso de escrita ao aparelho.",
-  "at": "2026-11-29T13:41:23+00:00",
+  "at": "2026-11-29T14:02:40+00:00",
   "returncode": 0
 }

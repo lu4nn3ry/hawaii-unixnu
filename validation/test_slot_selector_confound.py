@@ -36,6 +36,10 @@ SLOT_A_OFF = 0x80C
 SLOT_B_OFF = 0x80E
 RUNNER_START = "20261129-011445"  # primeiro ciclo com o runner one-try
 OLD_GOOD_GEN = 1786  # ultimo boot A com ab_slot_flag is 0 (caminho set_active)
+# One documented set_active control cycle (20261129-134800) later confirmed the
+# same path; it is not a one-try runner cycle and is checked separately.
+CONTROLLED_A_GENS = {1804, 1805}
+CONTROLLED_BOOT_ID = "20261129-134800"
 
 
 def detect_work() -> pathlib.Path:
@@ -133,21 +137,38 @@ def main() -> int:
         misc_detail = f"{misc[-1].parent.name}: A={a_bytes:#06x} B={b_bytes:#06x}"
     check("misc_artifact_matches_runner", misc_ok, misc_detail)
 
-    # 3. Evidence from the circular log: old A (set_active) took the RPMB path.
+    # 3. Evidence from all saved circular logs.  A new cycle overwrites the
+    # "last log" but does not erase older generations inside earlier logs.
     logs = sorted(cycles_dir.glob("*/uboot_log.bin"))
+    sess = []
+    for path in logs:
+        sess.extend(sessions(path.read_bytes()))
     newest = logs[-1] if logs else None
-    sess = sessions(newest.read_bytes()) if newest else []
     old_good = [s for s in sess if s["a"] and s["generation"] == OLD_GOOD_GEN
                 and s["flag"] == "0" and s["imgver"] and s["avb"]]
     check("old_a_reached_rpmb_and_avb", bool(old_good),
           f"{len(old_good)} sessao A gen {OLD_GOOD_GEN} com ab_slot_flag is 0 + AVB")
 
-    # 4. Every later A boot stops after cert_key, before spd_get_all_imgversion.
-    recent_a = [s for s in sess if s["a"] and s["generation"] > OLD_GOOD_GEN and s["cert_key"]]
+    # 4. Every later one-try A boot stops after cert_key, before
+    # spd_get_all_imgversion().  The single documented set_active control is
+    # handled below, not counted here.
+    recent_a = [s for s in sess if s["a"] and s["generation"] > OLD_GOOD_GEN
+                and s["generation"] not in CONTROLLED_A_GENS and s["cert_key"]]
     recent_a_skipped = [s for s in recent_a if not s["flag"] and not s["imgver"]]
     check("recent_a_skips_rpmb_version", len(recent_a_skipped) >= 3 and
           len(recent_a_skipped) == len(recent_a),
           f"{len(recent_a_skipped)}/{len(recent_a)} boots A sem ab_slot_flag/img_ver")
+
+    # 4b. The documented control boot took the successful_boot=1 path and
+    # stopped at the BootShim, not at the RPMB selector.
+    control = [s for s in sess if s["a"] and s["generation"] in CONTROLLED_A_GENS
+               and s["flag"] == "0"]
+    check("controlled_set_active_reaches_avb", bool(control)
+          and all(s["imgver"] and s["avb"] and s["root_of_trust"]
+                  for s in control)
+          and not any(s["marker"] for s in control),
+          f"{len(control)} sessoes A gen {sorted(CONTROLLED_A_GENS)} com "
+          "AVB/root_of_trust, sem marker UNIXNU:/DARWINBOOT:")
 
     # 5. B keeps successful_boot=1 and takes the RPMB path in the same log.
     b_good = [s for s in sess if s["b"] and s["flag"] == "1" and s["imgver"]]
@@ -155,7 +176,9 @@ def main() -> int:
           f"{len(b_good)} sessao B com ab_slot_flag is 1 + img_ver[]")
 
     # 6. Not one runner cycle reached the shim on slot A, for any image.
-    runner_cycles = [c for c in cycles if str(c.get("boot_id") or "") >= RUNNER_START]
+    runner_cycles = [c for c in cycles
+                     if str(c.get("boot_id") or "") >= RUNNER_START
+                     and str(c.get("boot_id") or "") != CONTROLLED_BOOT_ID]
     reached = []
     manifest = sorted(cycles_dir.glob("*/uboot_log.bin"))
     for cycle in runner_cycles:

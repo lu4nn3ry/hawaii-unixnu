@@ -976,11 +976,38 @@ def gate_step18():
     return data
 
 
+def gate_step19():
+    """Gate 19: BootShim ADRs nao linkados explicam o abort em 0x800800c0."""
+    script = HERE / "test_shim_adr_relocations.py"
+    if not script.is_file():
+        return {
+            "step": 19, "at": now(), "status": "FAIL", "failed": ["test_present"],
+            "checks": [{"name": "test_present", "ok": False, "detail": str(script)}],
+            "note": "teste de regressao das relocacoes do BootShim ausente",
+        }
+    rc, out, err = run([sys.executable, str(script)], timeout=600)
+    try:
+        data = json.loads(out)
+    except ValueError:
+        data = {"status": "FAIL", "failed": ["test_output"],
+                "checks": [{"name": "test_output", "ok": False,
+                            "detail": (out + err).strip()[:1200]}],
+                "stderr": err.strip()[:400]}
+    data["step"] = 19
+    data["at"] = now()
+    data["returncode"] = rc
+    data.setdefault("note",
+                    "objcopy sem link deixou seis ADRs em zero; o ldp em "
+                    "0x800800c0 abortou com esr 0x96000021. Imagem corrigida "
+                    "com ld.lld e reassinada, sem flash.")
+    return data
+
+
 GATES = {1: gate_step1, 2: gate_step2, 3: gate_step3, 4: gate_step4,
          5: gate_step5, 6: gate_step6, 7: gate_step7, 8: gate_step8,
          9: gate_step9, 10: gate_step10, 11: gate_step11, 12: gate_step12,
          13: gate_step13, 14: gate_step14, 15: gate_step15, 16: gate_step16,
-         17: gate_step17, 18: gate_step18}
+         17: gate_step17, 18: gate_step18, 19: gate_step19}
 
 
 def main():
