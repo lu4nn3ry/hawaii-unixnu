@@ -95,6 +95,6 @@
     "external_esp_sha256": "7998f2e253c1e48c289966df71a57a7d71db6f0ce3237997291a950eabaffc7b"
   },
   "note": "Regressao de decisao: o dump do cert_key vem do OTP, o controle com imagem boa falhou e a copia do sechdr nao mudou o estagio. Nenhum ciclo integrado novo e permitido; proximo mecanismo e o stub externo, com prova da ESP em QEMU antes de qualquer flash. Nenhum acesso de escrita ao aparelho.",
-  "at": "2026-11-29T13:21:32+00:00",
+  "at": "2026-11-29T13:41:03+00:00",
   "returncode": 0
 }

@@ -1,6 +1,6 @@
 {
   "step": 4,
-  "at": "2026-11-29T13:19:44+00:00",
+  "at": "2026-11-29T13:39:15+00:00",
   "status": "PASS",
   "failed": [],
   "checks": [
@@ -97,6 +97,6 @@
   ],
   "tree": "/home/luan/unixnu/hawaii-unixnu/.local/work/restart-hawaii",
   "lock_sha256": "0bbf113d5be71b4c7141f67a82ffeee03ce03e578d03802d5fcca5ecfe0da1a9",
-  "status_sha256": "013f7ba264c3c6722c2307001bf4467e4c0d098ed5b73dfce33a19d4ea903713",
+  "status_sha256": "ecdfba3049e65b6a9a26a4f1bbc87acd2eb21be503c98ad0c87f6d7ef8e8b254",
   "note": "Baseline de status e' a worktree limpa; a arvore principal suja usa CLANGPDB e nao serve como referencia."
 }

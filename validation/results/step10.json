@@ -9,7 +9,7 @@
     {
       "name": "esp_staged",
       "ok": true,
-      "detail": "/tmp/hawaii-qemu-gate10-kmt_sucl/esp/EFI/UniXNU/Payloads"
+      "detail": "/tmp/hawaii-qemu-gate10-6_fyooqx/esp/EFI/UniXNU/Payloads"
     },
     {
       "name": "adt_staged_hash",
@@ -24,7 +24,7 @@
     {
       "name": "qemu_runner_returncode",
       "ok": true,
-      "detail": "/hawaii-qemu-gate10-kmt_sucl/qemu.log -qmp unix:/tmp/unixnu-qemu-ywabr7ij/qmp.sock,server=on,wait=off\nscreenshot: /tmp/hawaii-qemu-gate10-kmt_sucl/handoff.png\nexpectations complete: stopping QEMU\nPASS  expect  UNIXNU: config: loaded \\\\EFI\\\\UniXNU\\\\unixnu\\.toml\nPASS  expect  UNIXNU: menu: shown\nPASS  expect  DARWINBOOT: loader v2 installed EL1\nPASS  expect  DARWINBOOT: ARM64 va=0x\nPASS  expect  DAR"
+      "detail": "/hawaii-qemu-gate10-6_fyooqx/qemu.log -qmp unix:/tmp/unixnu-qemu-ldyes3hu/qmp.sock,server=on,wait=off\nscreenshot: /tmp/hawaii-qemu-gate10-6_fyooqx/handoff.png\nexpectations complete: stopping QEMU\nPASS  expect  UNIXNU: config: loaded \\\\EFI\\\\UniXNU\\\\unixnu\\.toml\nPASS  expect  UNIXNU: menu: shown\nPASS  expect  DARWINBOOT: loader v2 installed EL1\nPASS  expect  DARWINBOOT: ARM64 va=0x\nPASS  expect  DAR"
     },
     {
       "name": "marker_config_loaded",
@@ -64,7 +64,7 @@
     {
       "name": "screenshot_present",
       "ok": true,
-      "detail": "/tmp/hawaii-qemu-gate10-kmt_sucl/handoff.png"
+      "detail": "/tmp/hawaii-qemu-gate10-6_fyooqx/handoff.png"
     },
     {
       "name": "screenshot_geometry",
@@ -94,10 +94,10 @@
     "unixnu_root": "/home/luan/unixnu/UniXNU",
     "runner": "/home/luan/unixnu/UniXNU/package/Scripts/qemu-run.py",
     "probe": "/home/luan/unixnu/hawaii-unixnu/.local/work/restart-hawaii/validation/qemu/patch-xnu-entry-probe.py",
-    "runner_output": "  expect  UNIXNU: config: loaded \\\\EFI\\\\UniXNU\\\\unixnu\\.toml\nPASS  expect  UNIXNU: menu: shown\nPASS  expect  DARWINBOOT: loader v2 installed EL1\nPASS  expect  DARWINBOOT: ARM64 va=0x\nPASS  expect  DARWINBOOT: inputs validated; exiting boot services\nPASS  expect  DARWINBOOT: hand-off to the kernel\nPASS  reject  DARWINBOOT: boot refused\nlog: /tmp/hawaii-qemu-gate10-kmt_sucl/qemu.clean.log\nSMOKE PASS"
+    "runner_output": "  expect  UNIXNU: config: loaded \\\\EFI\\\\UniXNU\\\\unixnu\\.toml\nPASS  expect  UNIXNU: menu: shown\nPASS  expect  DARWINBOOT: loader v2 installed EL1\nPASS  expect  DARWINBOOT: ARM64 va=0x\nPASS  expect  DARWINBOOT: inputs validated; exiting boot services\nPASS  expect  DARWINBOOT: hand-off to the kernel\nPASS  reject  DARWINBOOT: boot refused\nlog: /tmp/hawaii-qemu-gate10-6_fyooqx/qemu.clean.log\nSMOKE PASS"
   },
   "note": "QEMU valida firmware/loader/entry/pre-MMU com o kernel e o ADT reais. Nao prova drivers de hardware: a sonda de stage 4 em _bsd_init nao disparou em 35 s no QEMU virt (UART/ADT sao do hawaii).",
   "step": 10,
-  "at": "2026-11-29T13:20:06+00:00",
+  "at": "2026-11-29T13:39:37+00:00",
   "returncode": 0
 }

@@ -73,6 +73,6 @@
   },
   "note": "Snapshot read-only: estado real do aparelho + invariantes da nota Dontpad. Nenhuma escrita, flash ou RUN-CYCLE neste teste.",
   "step": 12,
-  "at": "2026-11-29T13:20:18+00:00",
+  "at": "2026-11-29T13:39:49+00:00",
   "returncode": 0
 }

@@ -50,12 +50,29 @@ Artefatos já gerados e cobertos pelo gate 11:
   `7998f2e253c1e48c289966df71a57a7d71db6f0ce3237997291a950eabaffc7b`;
   ESP FAT32 com `unixnu.toml`, `BOOTAA64.EFI`, `UniXNU.efi`,
   `DarwinBoot.efi`, `kernel.macho` e `.adt`.
+- `unixnu-external-esp-autoboot.img` — sha
+  `bccadbd935541b5e1174121e90d005155858d6618a23ebd8ba7757c34dc2e176`;
+  **mesmo ESP**, só `unixnu.toml` com `timeout = -1` → `timeout = 10`.
+
+### Descoberta do autoboot
+
+O `unixnu.toml` de produção diz `timeout = -1` porque a placa não tem driver
+de teclado; o menu fica esperando para sempre. Em QEMU, com a ESP externa
+ligada como disco e o `BOOTAA64.EFI` interno, o log mostra
+`UNIXNU: config: loaded …`, o driver `DarwinBoot.efi` externo iniciado e
+`UNIXNU: menu: shown … timeout -1 ms` — mas **nenhum** `hand-off to the kernel`.
+Com o `timeout = 10` o menu faz `menu: timeout, booting default 0`, entra em
+`iOS 16.7.16 (payload externo)` e completa o hand-off. Ou seja: mesmo depois de
+chegar ao UEFI, o config de produção não inicializa o iOS sem uma fonte de
+input. O gate 17 cobre essa prova.
 
 ## 3. Pré-requisitos antes de qualquer novo flash
 
 1. O ESP externo precisa ser estagiado (userdata/SD) e o FD precisa provar que
    **monta a ESP externa em QEMU antes do hardware**, porque o gate 11 só prova
-   a estrutura dos artefatos, não o acesso ao payload pelo firmware.
+   a estrutura dos artefatos, não o acesso ao payload pelo firmware. A prova do
+   gate 17 usa `unixnu-external-esp-autoboot.img`; o hardware deve usar a mesma
+   config de autoboot (com `timeout` positivo), não a de `timeout = -1`.
 2. O ciclo seguinte deve ser explicitamente `change=STUB-EXTERNAL` e usar
    **somente** `boot_stub_external_avb.img`. Nunca regravar
    `boot_kernel_payload_avb.img` enquanto o gargalo RPMB não mudar de estágio.
