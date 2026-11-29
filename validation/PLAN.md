@@ -65,4 +65,11 @@ PASS. Limite: sonda em `_bsd_init` nao disparou em 35 s, mesmo apos exportar
 Gate 9 agora cobre os nos exportados (36 checks PASS). Checklist completo da
 nota em `validation/DONTPAD-CHECKLIST.md`.
 
-Estado: gates 1-7, 9 e 10 PASS; gate 8 FAIL (sem markers no aparelho).
+Gate 11 (dica 3 da nota): `boot.img` so com o stub UEFI, FAT interno vazio e
+payload pesado em ESP externo de 64 MiB. Gerado por
+`build_stub_external.py`, verificado por `test_external_payload.py` (17 checks
+PASS: geometria/AVB identicas ao gate 6, DTB bite-a-bite, config/EFIs/kernel/ADT
+no ESP). Nao e gravado no aparelho e nao prova montagem da particao externa;
+ver `EXTERNAL-PAYLOAD-REGRESSION.md`.
+
+Estado: gates 1-7, 9, 10 e 11 PASS; gate 8 FAIL (sem markers no aparelho).

@@ -758,9 +758,36 @@ def gate_step10():
     return data
 
 
+def gate_step11():
+    """Gate 11: boot.img so com o stub UEFI e payload em ESP externo (dica 3)."""
+    script = HERE / "test_external_payload.py"
+    if not script.is_file():
+        return {
+            "step": 11, "at": now(), "status": "FAIL", "failed": ["test_present"],
+            "checks": [{"name": "test_present", "ok": False, "detail": str(script)}],
+            "note": "teste de regressao do payload externo ausente",
+        }
+    rc, out, err = run([sys.executable, str(script)], timeout=180)
+    try:
+        data = json.loads(out)
+    except ValueError:
+        data = {"status": "FAIL", "failed": ["test_output"],
+                "checks": [{"name": "test_output", "ok": False,
+                            "detail": (out + err).strip()[:1200]}],
+                "stderr": err.strip()[:400]}
+    data["step"] = 11
+    data["at"] = now()
+    data["returncode"] = rc
+    data.setdefault("note",
+                    "Valida boot.img com FAT interno vazio, geometria/AVB do gate 6 "
+                    "e ESP externo com config, EFIs, kernel e ADT. Nao prova que o "
+                    "FD hawaii monta a particao externa.")
+    return data
+
+
 GATES = {1: gate_step1, 2: gate_step2, 3: gate_step3, 4: gate_step4,
          5: gate_step5, 6: gate_step6, 7: gate_step7, 8: gate_step8,
-         9: gate_step9, 10: gate_step10}
+         9: gate_step9, 10: gate_step10, 11: gate_step11}
 
 
 def main():

@@ -88,17 +88,21 @@ Still open before hardware:
 
 ## 4. Minimal shim + external payload (note tip 3)
 
-- [~] Lean `boot.img` exists (`kernel_size=4198400`, DTB at stock
-      `0x2125800`, gate 6/9 PASS) but still embeds the kernel — not yet
-      **only** the UEFI stub.
-- [~] FAT payload exists (`payload_gate6.img`) with `kernel.macho` and
-      `unixnu.toml` (`default = "ios"`), but is still packed inside the
-      boot image, not external.
-- [ ] `boot.img` carrying only the UEFI stub (edk2/Mu).
-- [ ] Heavy payload (`UniXNU.efi`, `DarwinBoot.efi`, `kernel.macho`, `.adt`)
-      on external FAT32/ESP in `userdata` or SD card.
-- [ ] Image size stays inside the U-Boot parser's expected size.
-- [ ] Kernel iterations no longer require reflashing `boot_a`.
+- [x] Lean `boot.img` geometry (`kernel_size=4198400`, DTB at stock
+      `0x2125800`, gates 6/9 PASS) preserved in the stub-only image (gate 11).
+- [x] `boot.img` carrying **only** the UEFI stub: internal FAT is empty — no
+      `unixnu.toml`, no `kernel.macho`, no `.efi` (gate 11 verified with
+      `mdir`).
+- [x] Heavy payload (`UniXNU.efi`/`BOOTAA64.EFI`, `DarwinBoot.efi`,
+      `kernel.macho`, `.adt`) on a separate 64 MiB FAT32/ESP image,
+      `unixnu-external-esp.img`, with `default = "ios"` and a `[driver]`
+      entry for DarwinBoot. Hashes verified against the source files.
+- [x] Image size stays inside the U-Boot parser's expected size: signed image
+      is 64 MiB with `AVBf` at `0x3ffffc0`, exact gate-6 slot geometry and
+      identical DTB bytes (gate 11 PASS, 17 checks).
+- [~] Kernel iterations no longer require reflashing `boot_a` — **artifacts
+      only**. The hawaii FD must still prove it can mount the external ESP;
+      no hardware cycle has been run (note precondition still unmet).
 - [!] `cert_key` / `rpmb_read` bottleneck removed (hardware gate 8).
 
 ## 5. Validation discipline (enforced — keep it)
@@ -118,6 +122,7 @@ Still open before hardware:
    Done: gate 9 PASS (36 checks), ADT `88789cb89b1d3522…`.
 2. ~~Section 2: re-run gate 10 with the new ADT; retry `bsd_init`.~~ Gate 10
    PASS (17 checks); `bsd_init` still does not fire in emulation — blocker.
-3. Section 4: stub-only `boot.img` + external ESP — **current item**.
+3. ~~Section 4: stub-only `boot.img` + external ESP.~~ Artifacts built and
+   checked by gate 11 (PASS, 17 checks); mounting on the board unproven.
 4. Section 5: retry hardware gate 8, one cycle at a time, only after item 2
-   closes.
+   closes. Item 3 is host-side only — no flash without `RUN-CYCLE`.
