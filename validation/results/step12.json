@@ -1,0 +1,83 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "device_online",
+      "ok": true,
+      "detail": "ADB respondeu"
+    },
+    {
+      "name": "device_rooted",
+      "ok": true,
+      "detail": "root via mali_kroot"
+    },
+    {
+      "name": "slot_b",
+      "ok": true,
+      "detail": "_b"
+    },
+    {
+      "name": "android_ready",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "fallback_ok",
+      "ok": true,
+      "detail": "verify_fallback=True"
+    },
+    {
+      "name": "fallback_boot_b_hash",
+      "ok": true,
+      "detail": "9af73f3d536c148a vs 9af73f3d536c148a"
+    },
+    {
+      "name": "boot_a_is_gate6_image",
+      "ok": true,
+      "detail": "device=003fc9b3401c0f51 host=003fc9b3401c0f51"
+    },
+    {
+      "name": "no_new_hardware_cycle",
+      "ok": true,
+      "detail": "ultimo=20261129-020842/2026-11-29T02:10:49"
+    },
+    {
+      "name": "latest_cycle_matches_boot_a",
+      "ok": true,
+      "detail": "003fc9b3401c0f51"
+    },
+    {
+      "name": "dontpad_adt_hash",
+      "ok": true,
+      "detail": "88789cb89b1d3522"
+    },
+    {
+      "name": "dontpad_qemu_kernel_hash",
+      "ok": true,
+      "detail": "ee598f17aaf14c94"
+    },
+    {
+      "name": "dontpad_external_manifest",
+      "ok": true,
+      "detail": "boot/esp/kernel/adt conferem com o host"
+    },
+    {
+      "name": "gate8_blocker_recorded",
+      "ok": true,
+      "detail": "sem markers UNIXNU:/DARWINBOOT: no aparelho"
+    }
+  ],
+  "failed": [],
+  "artifacts": {
+    "work": "/home/luan/unixnu/hawaii-unixnu/.local/work",
+    "slot": "_b",
+    "boot_a": "003fc9b3401c0f5193fa9e0a1d05ed1281578f647af09a581541af214629e846",
+    "boot_b": "9af73f3d536c148a32ac56c4c8ccd764e3ff43efcb5ed3be50da98fd8b24bbce",
+    "last_cycle": "20261129-020842",
+    "last_cycle_finished_at": "2026-11-29T02:10:49"
+  },
+  "note": "Snapshot read-only: estado real do aparelho + invariantes da nota Dontpad. Nenhuma escrita, flash ou RUN-CYCLE neste teste.",
+  "step": 12,
+  "at": "2026-11-29T05:58:07+00:00",
+  "returncode": 0
+}

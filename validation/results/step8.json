@@ -1,0 +1,37 @@
+{
+  "step": 8,
+  "at": "2026-11-29T05:57:34+00:00",
+  "status": "FAIL",
+  "failed": [
+    "unixnu_marker",
+    "darwinboot_marker",
+    "both_markers"
+  ],
+  "checks": [
+    {
+      "name": "marker_reader_selftest",
+      "ok": true,
+      "detail": "selftest OK"
+    },
+    {
+      "name": "unixnu_marker",
+      "ok": false,
+      "detail": "[]"
+    },
+    {
+      "name": "darwinboot_marker",
+      "ok": false,
+      "detail": "[]"
+    },
+    {
+      "name": "both_markers",
+      "ok": false,
+      "detail": "UNIXNU: e DARWINBOOT: devem aparecer antes de mexer em kernel/userland"
+    }
+  ],
+  "markers": {
+    "UNIXNU:": [],
+    "DARWINBOOT:": []
+  },
+  "note": "Sem markers persistents UNIXNU:/DARWINBOOT: em nenhum log. Gate 8 permanece fechada ate o payload com kernel.macho chegar ao BDS e gravar os marcadores."
+}

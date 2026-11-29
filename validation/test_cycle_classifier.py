@@ -22,7 +22,7 @@ SCRIPT = ROOT / "scripts" / "hawaii-cycle.py"
 # when validating a real cycle; the synthetic ring below runs without it.
 CYCLE = pathlib.Path(os.environ.get(
     "HAWAII_CYCLE_LOG",
-    "artifacts/cycles/20261129-020842-AVBTOOL-FOOTER/uboot_log.bin"))
+    "/home/luan/unixnu/artifacts/cycles/20261129-020842-AVBTOOL-FOOTER/uboot_log.bin"))
 SLOT = 0x40000
 
 

@@ -1,0 +1,45 @@
+{
+  "step": 2,
+  "at": "2026-11-29T05:57:30+00:00",
+  "status": "PASS",
+  "failed": [],
+  "checks": [
+    {
+      "name": "unixnu_status_exit0",
+      "ok": true,
+      "detail": "unixnu: on Linux the kernel step uses the toolchain of scripts/linux/setup-toolchain.py; --skip-setup and seed-data-grow need macOS hdiutil"
+    },
+    {
+      "name": "status_no_missing",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "device_name",
+      "ok": true,
+      "detail": "hawaii"
+    },
+    {
+      "name": "os_profile_baseline",
+      "ok": true,
+      "detail": "/home/luan/unixnu/UniXNU/profiles/os/ipados-17.7.11-21H461"
+    },
+    {
+      "name": "configuration",
+      "ok": true,
+      "detail": "hawaii_defconfig"
+    },
+    {
+      "name": "porting_record_check",
+      "ok": true,
+      "detail": "hawaii: 14 structured areas checked"
+    },
+    {
+      "name": "unixnu_tree_exit0",
+      "ok": true,
+      "detail": "== submodules /home/luan/unixnu/UniXNU\n== submodules: drivers/Adreno740 has local changes, not updated\n== submodules: drivers/GopFramebuffer has local changes, not updated\n== submodules: kits/XnuPrelink has local changes, not updated\n== tree /home/luan/unixnu/UniXNU/out/hawaii/ipados-17.7.11-21H461/hawaii/tree\nunixnu: on Linux the kernel step uses the toolchain of scripts/linux/setup-toolchain.py; --skip-setup and seed-data-grow need macOS hdiutil"
+    }
+  ],
+  "tree": "/home/luan/unixnu/hawaii-unixnu/.local/work/restart-hawaii",
+  "note": "porting.toml completo em 64f0f84; bloqueio publico do site (cpu: procedure requires concrete entries) resolvido no repo. Perfil atual e' o baseline temporario 21H461; alvo real ios-16.7.16-20H392 conforme PROFILE-DECISION.md."
+}

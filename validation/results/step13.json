@@ -1,0 +1,105 @@
+{
+  "status": "PASS",
+  "failed": [],
+  "checks": [
+    {
+      "name": "probe_present",
+      "ok": true,
+      "detail": "/home/luan/unixnu/hawaii-unixnu/.local/work/restart-hawaii/validation/probe_qemu_progress.py"
+    },
+    {
+      "name": "adt_script_present",
+      "ok": true,
+      "detail": "/home/luan/unixnu/hawaii-unixnu/.local/work/restart-hawaii/validation/qemu/make-qemu-adt.py"
+    },
+    {
+      "name": "kernel_sha256",
+      "ok": true,
+      "detail": "ee598f17aaf14c9404d894629c3ec310ca7ec84a257924d0663d8a71acfe9892"
+    },
+    {
+      "name": "adt_sha256",
+      "ok": true,
+      "detail": "88789cb89b1d3522df9fae5a8c9afc5860683908e7beb5b5f6a7212337f12f03"
+    },
+    {
+      "name": "symbol_arm_init_entry",
+      "ok": true,
+      "detail": "0xfffffff007a16e14"
+    },
+    {
+      "name": "symbol_machine_startup",
+      "ok": true,
+      "detail": "0xfffffff007427d38"
+    },
+    {
+      "name": "symbol_bsd_init_entry",
+      "ok": true,
+      "detail": "0xfffffff0076f41b8"
+    },
+    {
+      "name": "symbol_bsd_init_printf",
+      "ok": true,
+      "detail": "0xfffffff0076f420c"
+    },
+    {
+      "name": "qemu_adt_generated",
+      "ok": true,
+      "detail": "276e1aa8afa08b0b996976d04022cdab7c00d86984dfce65ac48fc717c4f6e56"
+    },
+    {
+      "name": "reached_arm_init_entry",
+      "ok": true,
+      "detail": "0xfffffff007a16e14: entrou em _arm_init; elapsed=17.4s"
+    },
+    {
+      "name": "reached_machine_startup",
+      "ok": true,
+      "detail": "0xfffffff007427d38: chegou a _machine_startup em _arm_init; elapsed=17.2s"
+    },
+    {
+      "name": "reached_bsd_init_entry",
+      "ok": true,
+      "detail": "0xfffffff0076f41b8: entrou em _bsd_init; elapsed=17.2s"
+    },
+    {
+      "name": "reached_bsd_init_printf",
+      "ok": true,
+      "detail": "0xfffffff0076f420c: chegou ao primeiro _printf de _bsd_init; elapsed=17.3s"
+    }
+  ],
+  "milestones": [
+    {
+      "label": "arm_init_entry",
+      "va": "0xfffffff007a16e14",
+      "meaning": "entrou em _arm_init",
+      "ok": true,
+      "semi_hit": true
+    },
+    {
+      "label": "machine_startup",
+      "va": "0xfffffff007427d38",
+      "meaning": "chegou a _machine_startup em _arm_init",
+      "ok": true,
+      "semi_hit": true
+    },
+    {
+      "label": "bsd_init_entry",
+      "va": "0xfffffff0076f41b8",
+      "meaning": "entrou em _bsd_init",
+      "ok": true,
+      "semi_hit": true
+    },
+    {
+      "label": "bsd_init_printf",
+      "va": "0xfffffff0076f420c",
+      "meaning": "chegou ao primeiro _printf de _bsd_init",
+      "ok": true,
+      "semi_hit": true
+    }
+  ],
+  "note": "Semihosting HLT #0xf000 prova execucao da cave; PC fisico no dump do QEMU. Nenhum acesso ao aparelho, nenhuma gravacao de boot_a/boot_b. Os tres boot args (cpus=1, kt_fixed_zones=120, fips_mode=320) tambem estao em board.toml e no config do payload; a emulacao usa a mesma ADT de producao sem o no wdt.",
+  "step": 13,
+  "at": "2026-11-29T05:59:19+00:00",
+  "returncode": 0
+}

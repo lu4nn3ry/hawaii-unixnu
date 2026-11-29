@@ -99,7 +99,7 @@ skip_setup_tool = "scripts/seed-data-skip-setup.py"
 timeout = 3
 tools = true
 
-kernel_args = ["-v", "serial=3", "boot-progress=1", "build-tag=hawaii-001"]
+kernel_args = ["-v", "serial=3", "boot-progress=1", "build-tag=hawaii-001", "cpus=1", "kt_fixed_zones=120", "fips_mode=320"]
 
 [payload.adt]
 chip_id = "0"

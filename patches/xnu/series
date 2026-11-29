@@ -1,0 +1,4 @@
+platform-sleep-hook-storage.patch
+source-crypto-early-bootstrap.patch
+disable-trust-cache-runtime.patch
+native-dt-max-cpus.patch

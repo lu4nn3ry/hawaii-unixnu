@@ -1,0 +1,42 @@
+{
+  "step": 7,
+  "at": "2026-11-29T05:57:33+00:00",
+  "status": "PASS",
+  "failed": [],
+  "checks": [
+    {
+      "name": "cycles_present",
+      "ok": true,
+      "detail": "37 ciclos encontrados"
+    },
+    {
+      "name": "classified_cycles",
+      "ok": true,
+      "detail": "31 ciclos classificados"
+    },
+    {
+      "name": "stage_sec_fv_or_better",
+      "ok": true,
+      "detail": "melhor estágio: sec_fv em 20261128-204554-classificar boot shim ho"
+    },
+    {
+      "name": "fallback_untouched",
+      "ok": true,
+      "detail": "hashes divergentes: []"
+    },
+    {
+      "name": "cycle_recorded_image",
+      "ok": true,
+      "detail": "02fe09cf4e0f037bd7fe60b463eb6445e6415860af278e84c910c1fdf07f463d"
+    }
+  ],
+  "cycles_total": 37,
+  "best": {
+    "boot_id": "20261128-204554",
+    "stage": "sec_fv",
+    "change": "classificar boot shim hold0 assinado",
+    "image_sha256": "02fe09cf4e0f037bd7fe60b463eb6445e6415860af278e84c910c1fdf07f463d",
+    "evidence_dir": "/home/luan/unixnu/artifacts/cycles/20261128-204554-classificar boot shim ho"
+  },
+  "note": "O melhor ciclo historico alcancou sec_fv com fallback intacto, mas usou a imagem hold0. O FD CLANGDWARF da gate 5 ainda nao teve ciclo proprio; proxima mudanca e empacotar o payload com kernel.macho e repetir o ciclo."
+}

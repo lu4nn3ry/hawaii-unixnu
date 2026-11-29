@@ -1,0 +1,102 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "stub_header_geometry",
+      "ok": true,
+      "detail": "kernel=4198400 ramdisk=30556160 page=2048"
+    },
+    {
+      "name": "stub_dtb_offset",
+      "ok": true,
+      "detail": "dtb=0x2125800 esperado=0x2125800"
+    },
+    {
+      "name": "stub_dtb_identical",
+      "ok": true,
+      "detail": "dtb_size=175466"
+    },
+    {
+      "name": "stub_signed_prefix",
+      "ok": true,
+      "detail": "unsigned=34932736 signed=67108864"
+    },
+    {
+      "name": "stub_avb_footer",
+      "ok": true,
+      "detail": "AVBf @ 0x3ffffc0"
+    },
+    {
+      "name": "stub_partition_size",
+      "ok": true,
+      "detail": "67108864 <= 67108864"
+    },
+    {
+      "name": "stub_fat_no_config_or_kernel",
+      "ok": true,
+      "detail": "FAT interno sem config, kernel ou EFI"
+    },
+    {
+      "name": "esp_has_config",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "name": "esp_config_default_ios",
+      "ok": true,
+      "detail": "default = \"ios\""
+    },
+    {
+      "name": "esp_config_external_darwinboot",
+      "ok": true,
+      "detail": "DarwinBoot e kernel referenciados"
+    },
+    {
+      "name": "esp_kernel_macho_hash",
+      "ok": true,
+      "detail": "ee598f17aaf14c94 vs ee598f17aaf14c94"
+    },
+    {
+      "name": "esp_hawaii_adt_hash",
+      "ok": true,
+      "detail": "88789cb89b1d3522 vs 88789cb89b1d3522"
+    },
+    {
+      "name": "esp_has_bootaa64.efi",
+      "ok": true,
+      "detail": "/EFI/BOOT/BOOTAA64.EFI"
+    },
+    {
+      "name": "esp_has_darwinboot.efi",
+      "ok": true,
+      "detail": "/EFI/UniXNU/Payloads/DarwinBoot.efi"
+    },
+    {
+      "name": "esp_has_unixnu.efi",
+      "ok": true,
+      "detail": "/EFI/UniXNU/Payloads/UniXNU.efi"
+    },
+    {
+      "name": "manifest_matches",
+      "ok": true,
+      "detail": "hashes do manifesto conferem com os artefatos"
+    },
+    {
+      "name": "builder_source_versioned",
+      "ok": true,
+      "detail": "gerador dos artefatos presente"
+    }
+  ],
+  "failed": [],
+  "artifacts": {
+    "work": "/home/luan/unixnu/hawaii-unixnu/.local/work",
+    "boot_signed_sha256": "7d55d87c9a55a163c515d680e574022541c3b31fa3c96a49e43a8889c159c8a0",
+    "external_esp_sha256": "7998f2e253c1e48c289966df71a57a7d71db6f0ce3237997291a950eabaffc7b",
+    "kernel_sha256": "ee598f17aaf14c9404d894629c3ec310ca7ec84a257924d0663d8a71acfe9892",
+    "adt_sha256": "88789cb89b1d3522df9fae5a8c9afc5860683908e7beb5b5f6a7212337f12f03"
+  },
+  "note": "Artefatos da dica 3 da nota: boot.img sem kernel/config no FAT interno e payload completo em ESP externo. Nao prova que o FD hawaii consegue montar a particao externa.",
+  "step": 11,
+  "at": "2026-11-29T05:57:56+00:00",
+  "returncode": 0
+}

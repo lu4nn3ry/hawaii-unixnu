@@ -118,6 +118,19 @@ _start:
 """ + ".ltorg\n",
 }
 
+# Semihosting SYS_EXIT with a magic code. QEMU launched with
+# -semihosting-config enable=on,target=native terminates on HLT #0xf000,
+# which gives an unambiguous "this cave was executed" signal without
+# depending on PSCI SMC (unimplemented under the EDK II QEMU firmware).
+SEMIHOSTING_EXIT = """.text
+.global _start
+_start:
+  movz w0, #0x0026
+  movk w0, #0x0002, lsl #16
+  movz w1, #0x4244
+  hlt #0xf000
+"""
+
 RESET_BEFORE = """.text
 .global _start
 _start:
@@ -376,6 +389,10 @@ def main():
     parser.add_argument('--reset-before', action='store_true', help='reset at the call site before invoking SYMBOL (requires --reset-after)')
     parser.add_argument('--panic-screen', action='store_true', help='draw panic() messages on the screen')
     parser.add_argument('--no-reset', action='store_true', help='no reset probe at all')
+    parser.add_argument('--semihosting', action='store_true',
+                        help='exit QEMU with semihosting SYS_EXIT instead of PSCI reset')
+    parser.add_argument('--site-va', type=lambda value: int(value, 0),
+                        help='probe a single absolute VA (requires --semihosting)')
     parser.add_argument('--occurrence', type=int, default=1, help='which call to SYMBOL (1 = first)')
     parser.add_argument('--in', dest='function', default='_arm_init', help='function that makes the call (default _arm_init)')
     args = parser.parse_args()
@@ -405,20 +422,35 @@ def main():
     # (site, cave stage, symbols the cave is linked with)
     sites = [(ENTRY_VA, 1, {'target': START_FIRST_CPU}),
              (MMU_ENABLE_VA, 2, {'target': MMU_ENABLE_VA + 4})]
-    if args.no_reset:
+    if args.site_va is not None:
+        if not args.semihosting:
+            raise SystemExit('--site-va requires --semihosting')
+        if not (0 <= args.site_va < (1 << 64)):
+            raise SystemExit('invalid --site-va')
+        file_offset(args.site_va)  # refuse a VA outside a file-backed segment
+        sites = [(args.site_va, 3, {})]
+        description = f'site probe at {args.site_va:#x}'
+    elif args.no_reset:
         description = 'no reset probe'
     elif args.reset_after:
         symbols = kernel_symbols(args.kernel)
         call_va, callee = find_call(data, symbols, args.function, args.reset_after, args.occurrence)
         sites.append((call_va, 4, {'callee': callee, 'target': call_va + 4}))
-        description = f'stage 4 reset {"before" if args.reset_before else "after"} call #{args.occurrence} to {args.reset_after} in {args.function} (at {call_va:#x})'
+        description = (f'stage 4 reset {"before" if args.reset_before else "after"} '
+                       f'call #{args.occurrence} to {args.reset_after} in {args.function} '
+                       f'(at {call_va:#x}, cave {CAVES[4]:#x})')
     else:
         sites.append((AFTER_MMU_VA, 3, {'target': AFTER_MMU_VA + 4}))
-        description = f'stage 3 reset {args.reset_delay} s after the MMU is on'
+        description = ('stage 3 semihosting exit right after the MMU is on' if args.semihosting
+                       else f'stage 3 reset {args.reset_delay} s after the MMU is on')
+        description += f' (cave {CAVES[3]:#x})'
 
     with tempfile.TemporaryDirectory() as tmp:
         for site, stage, symbols in sites:
-            source = RESET_BEFORE if (stage == 4 and args.reset_before) else SOURCES[stage].format(ticks=TIMEBASE * args.reset_delay)
+            if args.semihosting and stage in (3, 4):
+                source = SEMIHOSTING_EXIT
+            else:
+                source = RESET_BEFORE if (stage == 4 and args.reset_before) else SOURCES[stage].format(ticks=TIMEBASE * args.reset_delay)
             code = assemble(source, CAVES[stage], symbols, Path(tmp))
             if len(code) > CAVE_SIZE:
                 raise SystemExit(f'Stage {stage} code is too large')

@@ -91,6 +91,19 @@ def main() -> None:
     assert old, text
     text = text.replace(old, 'default = "ios"', 1)
     text = text.replace("(kernel not packaged yet)", "(kernel integrado)", 1)
+    # Ship the exact boot args proven by gate 13.  fips_mode=320 is required by
+    # corecrypto_kext_start() (NOINTEG|NOPANIC); the production ADT has only
+    # cpu0 in state=running, so cpus=1 is needed to leave the topology parser,
+    # and kt_fixed_zones=120 avoids the kalloc.c assert.  These are not QEMU
+    # workarounds: the same ADT and kernel run on the device.
+    required = ("cpus=1", "kt_fixed_zones=120", "fips_mode=320")
+    args_line = next((line for line in text.splitlines()
+                      if line.startswith("args = ")), "")
+    if args_line:
+        value = args_line.partition("=")[2].strip().strip('"').strip("'").strip()
+        words = value.split()
+        words += [arg for arg in required if not any(w.startswith(arg.split("=")[0] + "=") for w in words)]
+        text = text.replace(args_line, 'args = "' + " ".join(words) + '"', 1)
     toml.write_text(text)
 
     for directory in ("::/EFI", "::/EFI/UniXNU", "::/EFI/UniXNU/Payloads"):
@@ -110,9 +123,16 @@ def main() -> None:
     run([sys.executable, str(ROOT / "scripts/pack_unixnu_boot.py"),
          "--base", mod_base, "--bootshim", SHIM, "--payload", fat,
          "--output", unsigned, "--no-sign"])
-    avb = subprocess.run([sys.executable, str(ROOT / "scripts/avb_sign.py"),
-                          str(unsigned), "--key", KEY, "--salt", SALT,
-                          "--rollback-index", "2", "--output", signed],
+    # The stock U-Boot parser expects avbtool's hash footer (major 1, BE64
+    # offsets, hash descriptor in vbmeta). scripts/avb_sign.py writes the old
+    # proprietary format and must not be used for a boot candidate.
+    shutil.copyfile(unsigned, signed)
+    avb = subprocess.run([sys.executable, str(WORK / "halium/avbtool.py"),
+                          "add_hash_footer", "--image", str(signed),
+                          "--partition_name", "boot", "--partition_size",
+                          str(64 * 1024 * 1024), "--key", str(KEY),
+                          "--algorithm", "SHA256_RSA4096",
+                          "--rollback_index", "2", "--salt", SALT],
                          check=True, capture_output=True, text=True)
     print(avb.stdout.strip()[-600:])
 

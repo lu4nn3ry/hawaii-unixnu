@@ -26,7 +26,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE / "results"
 CORE = Path("/home/luan/unixnu/UniXNU")
-TREE = HERE.parent / "restart-hawaii"
+TREE = HERE.parent          # repositorio versionado (worktree restart-hawaii)
+WORK = HERE.parent.parent   # artefatos locais fora do repo (.local/work)
 ADB = Path("/home/luan/Android/Sdk/platform-tools/adb")
 EXPECTED_BOOT_B = "9af73f3d536c148a32ac56c4c8ccd764e3ff43efcb5ed3be50da98fd8b24bbce"
 
@@ -106,7 +107,7 @@ def live_probe():
 
 
 def gate_step1(live=False):
-    inv = json.loads((HERE / "step1_inventory.json").read_text())
+    inv = json.loads((WORK / "validation/step1_inventory.json").read_text())
     checks = []
 
     def check(name, ok, detail=""):
@@ -122,7 +123,7 @@ def gate_step1(live=False):
     for key, expect in (("ro.product.board", "hawaii"), ("ro.board.platform", "ums9230")):
         check(key, inv["android"][key] == expect, inv["android"][key])
 
-    boot = parse_boot_header(HERE.parent / "boot_b.full.bin")
+    boot = parse_boot_header(WORK / "boot_b.full.bin")
     invboot = inv["boot_image"]
     expected_header = {
         "page_size": invboot["page_size"],
@@ -167,7 +168,7 @@ def gate_step1(live=False):
         "missing_inputs": inv["missing_inputs"],
         "checks": checks,
         "live_probe": probe,
-        "evidence": str(HERE / "step1_inventory.json"),
+        "evidence": str(WORK / "validation/step1_inventory.json"),
     }
     return result
 
@@ -371,7 +372,7 @@ def gate_step5():
         for mod in required:
             check(f"fv_module_{mod}", False, mod)
 
-    build_log = HERE / "gate5-firmware-clangdwarf.log"
+    build_log = WORK / "validation/gate5-firmware-clangdwarf.log"
     check("firmware_build_log", build_log.is_file(), str(build_log))
     log_text = build_log.read_text(errors="replace") if build_log.is_file() else ""
     check("firmware_build_clangdwarf", "-t CLANGDWARF" in log_text,
@@ -381,7 +382,7 @@ def gate_step5():
           log_text.strip()[-400:])
 
     fd_hash = sha256_file(fd) if fd.is_file() else None
-    tested = HERE.parent / "xnu-prep/fd_tested.bin"
+    tested = WORK / "xnu-prep/fd_tested.bin"
     tested_hash = sha256_file(tested) if tested.is_file() else None
     check("fd_hash_recorded", fd_hash is not None, fd_hash)
 
@@ -413,8 +414,8 @@ def gate_step6():
     def check(name, ok, detail=""):
         checks.append({"name": name, "ok": bool(ok), "detail": str(detail)[:1200]})
 
-    work = HERE.parent
-    repo = HERE.parents[2]
+    work = WORK
+    repo = TREE
     base = work / "boot_b.full.bin"
     check("base_boot_b_present", base.is_file(), str(base))
     base_hash = sha256_file(base) if base.is_file() else None
@@ -664,7 +665,7 @@ def gate_step8():
         checks.append({"name": name, "ok": bool(ok), "detail": str(detail)[:1200]})
 
     roots = [Path("/home/luan/unixnu/artifacts/cycles"),
-             HERE.parent / "xnu-prep"]
+             WORK / "xnu-prep"]
     found = {"UNIXNU:": [], "DARWINBOOT:": []}
     for root in roots:
         if not root.exists():
@@ -839,10 +840,38 @@ def gate_step14():
     return data
 
 
+def gate_step13():
+    """Gate 13: arm_init/bsd_init provados em QEMU com kernel/ADT reais."""
+    script = HERE / "test_qemu_kernel_progress.py"
+    if not script.is_file():
+        return {
+            "step": 13, "at": now(), "status": "FAIL", "failed": ["test_present"],
+            "checks": [{"name": "test_present", "ok": False, "detail": str(script)}],
+            "note": "teste de progresso do kernel em QEMU ausente",
+        }
+    rc, out, err = run([sys.executable, str(script)], timeout=1200)
+    try:
+        data = json.loads(out)
+    except ValueError:
+        data = {"status": "FAIL", "failed": ["test_output"],
+                "checks": [{"name": "test_output", "ok": False,
+                            "detail": (out + err).strip()[:1200]}],
+                "stderr": err.strip()[:400]}
+    data["step"] = 13
+    data["at"] = now()
+    data["returncode"] = rc
+    data.setdefault("note",
+                    "Sondas de semihosting em copia do kernel provam a chegada a "
+                    "arm_init e ao primeiro _printf de bsd_init. Boot arg cpus=1 e "
+                    "-cpu cortex-a76 sao exclusivos da emulacao. Nada e gravado "
+                    "no aparelho.")
+    return data
+
+
 GATES = {1: gate_step1, 2: gate_step2, 3: gate_step3, 4: gate_step4,
          5: gate_step5, 6: gate_step6, 7: gate_step7, 8: gate_step8,
          9: gate_step9, 10: gate_step10, 11: gate_step11, 12: gate_step12,
-         14: gate_step14}
+         13: gate_step13, 14: gate_step14}
 
 
 def main():

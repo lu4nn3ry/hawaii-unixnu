@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-WORK = HERE.parent
+WORK = HERE.parent.parent  # artefatos locais em .local/work, fora do repo
 AVBTOOL = WORK / "halium/avbtool.py"
 REFERENCE = WORK / "boot_b.full.bin"
 PARTITION_SIZE = 67108864

@@ -1,0 +1,32 @@
+diff --git a/osfmk/prng/prng_random.c b/osfmk/prng/prng_random.c
+--- a/osfmk/prng/prng_random.c
++++ b/osfmk/prng/prng_random.c
+@@ -441,8 +441,14 @@
+ 	};
+ 	uint32_t mode = 0;
+ 
+-	if (PE_parse_boot_argn("fips_mode", &mode, sizeof(mode)) && mode != 0) {
+-		panic("source corecrypto verification requires complete default POST");
++	/*
++	 * The native-only kernel has no Apple corecrypto kext whose Mach-O can
++	 * satisfy the module-integrity POST.  Permit exactly the two flags that
++	 * skip that check and consume KAT failures; refuse every other override.
++	 */
++	if (PE_parse_boot_argn("fips_mode", &mode, sizeof(mode)) &&
++	    mode != (0x040 | 0x100)) {
++		panic("source corecrypto requires NOINTEG|NOPANIC on this port");
+ 	}
+ 	info.address = (vm_address_t)&_mh_execute_header;
+ 	source_corecrypto14_status = corecrypto_kext_start(&info, NULL);
+@@ -450,5 +456,10 @@
+ 		panic("source corecrypto initialization failed: %d", source_corecrypto14_status);
+ 	}
+ }
+-STARTUP(EARLY_BOOT, STARTUP_RANK_FIRST, source_corecrypto14_bootstrap);
++/*
++ * IOKit C++ constructors call digest helpers (for example sha1_init) before
++ * kernel_bootstrap() reaches STARTUP_SUB_EARLY_BOOT.  Register the in-tree
++ * corecrypto provider as soon as zalloc is available.
++ */
++STARTUP(ZALLOC, STARTUP_RANK_LAST, source_corecrypto14_bootstrap);
+ #endif

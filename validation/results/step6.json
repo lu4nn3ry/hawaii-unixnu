@@ -1,0 +1,117 @@
+{
+  "step": 6,
+  "at": "2026-11-29T05:57:33+00:00",
+  "status": "PASS",
+  "failed": [],
+  "checks": [
+    {
+      "name": "base_boot_b_present",
+      "ok": true,
+      "detail": "/home/luan/unixnu/hawaii-unixnu/.local/work/boot_b.full.bin"
+    },
+    {
+      "name": "base_boot_b_sacred",
+      "ok": true,
+      "detail": "9af73f3d536c148a32ac56c4c8ccd764e3ff43efcb5ed3be50da98fd8b24bbce vs 9af73f3d536c148a32ac56c4c8ccd764e3ff43efcb5ed3be50da98fd8b24bbce"
+    },
+    {
+      "name": "bootshim_present",
+      "ok": true,
+      "detail": "/home/luan/unixnu/hawaii-unixnu/.local/work/xnu-prep/bootshim_fd.bin"
+    },
+    {
+      "name": "payload_present",
+      "ok": true,
+      "detail": "/home/luan/unixnu/hawaii-unixnu/.local/work/xnu-prep/payload_fat.img"
+    },
+    {
+      "name": "pack_selftest",
+      "ok": true,
+      "detail": "Boot base: /home/luan/unixnu/hawaii-unixnu/.local/work/boot_b.full.bin (67108864 bytes)\n  kernel_size: 25358352\n  ramdisk_size: 9393149\n  page_size: 2048\n  header_version: 2\n\nBootShim + UEFI FD: /home/luan/unixnu/hawaii-unixnu/.local/work/xnu-prep/bootshim_fd.bin (4194768 bytes)\nPayload FAT: /home/luan/unixnu/hawaii-unixnu/.local/work/xnu-prep/payload_fat.img (8388608 bytes)\n  DTB: 175466 bytes de 0x2125800\n  kernel: 4194768 bytes em slot de 25360384\n  ramdisk: 8388608 bytes em slot de 9394176\n\nImagem não-assinada: /tmp/opencode/gate6-selftest.img (34932736 bytes)\n  kernel_size: 4194768 (0x4001d0)\n  page_size: 2048\n  header_version: 2\n  cmdline: console=ttyS1,115200n8 buildvariant=user\n\nEscrito: /tmp/opencode/gate6-selftest.img | ARMd=b'ARMd' DTB=0x2125800"
+    },
+    {
+      "name": "avb_algorithm",
+      "ok": true,
+      "detail": "SHA256_RSA4096"
+    },
+    {
+      "name": "avb_rollback_2",
+      "ok": true,
+      "detail": "rollback index 2"
+    },
+    {
+      "name": "avb_salt_stock",
+      "ok": true,
+      "detail": "salt stock"
+    },
+    {
+      "name": "toolchain_installed",
+      "ok": true,
+      "detail": "toolchain completa"
+    },
+    {
+      "name": "lzfse_available",
+      "ok": true,
+      "detail": "/opt/unixnu-linux/bin/lzfse"
+    },
+    {
+      "name": "kernel_macho_present",
+      "ok": true,
+      "detail": "/home/luan/unixnu/hawaii-unixnu/.local/work/kernel.macho"
+    },
+    {
+      "name": "signed_image_present",
+      "ok": true,
+      "detail": "/home/luan/unixnu/hawaii-unixnu/.local/work/xnu-build/boot_gate6_avbtool.img"
+    },
+    {
+      "name": "signed_image_footer",
+      "ok": true,
+      "detail": "size=67108864 magic=b'AVBf' version=1.0 image=0x2150800 vbmeta=0x2151000/0x840"
+    },
+    {
+      "name": "signed_image_digest",
+      "ok": true,
+      "detail": "541b968b26629244d636fce86b4d91b6eacfa4893aa2c913e2b74f1091d73dc1 vs 541b968b26629244d636fce86b4d91b6eacfa4893aa2c913e2b74f1091d73dc1"
+    },
+    {
+      "name": "signed_image_salt_rollback",
+      "ok": true,
+      "detail": "salt stock + rollback 2 no vbmeta via avbtool"
+    },
+    {
+      "name": "signed_image_dtb_offset",
+      "ok": true,
+      "detail": "DTB em 0x2125800 byte-idêntico ao stock"
+    },
+    {
+      "name": "signed_image_armd",
+      "ok": true,
+      "detail": "ARMd em 0x838"
+    },
+    {
+      "name": "signed_image_avb_layout",
+      "ok": true,
+      "detail": ",\n      \"ok\": true,\n      \"detail\": \"1\"\n    },\n    {\n      \"name\": \"avbtool_info\",\n      \"ok\": true,\n      \"detail\": \"footer 1.0\"\n    },\n    {\n      \"name\": \"avbtool_algorithm\",\n      \"ok\": true,\n      \"detail\": \"SHA256_RSA4096\"\n    },\n    {\n      \"name\": \"avbtool_rollback\",\n      \"ok\": true,\n      \"detail\": \"2\"\n    },\n    {\n      \"name\": \"avbtool_salt\",\n      \"ok\": true,\n      \"detail\": \"f83b993601311bca149a573c1e737666ff011f6cf2aa2a5ae822f91b97af0991\"\n    },\n    {\n      \"name\": \"avbtool_digest\",\n      \"ok\": true,\n      \"detail\": \"541b968b26629244d636fce86b4d91b6eacfa4893aa2c913e2b74f1091d73dc1 vs 541b968b26629244d636fce86b4d91b6eacfa4893aa2c913e2b74f1091d73dc1\"\n    },\n    {\n      \"name\": \"avbtool_sizes\",\n      \"ok\": true,\n      \"detail\": \"info=34932736/34932736/34934784/2112\"\n    }\n  ]\n}"
+    },
+    {
+      "name": "final_payload_present",
+      "ok": true,
+      "detail": "/home/luan/unixnu/hawaii-unixnu/.local/work/xnu-build/payload_gate6.img"
+    },
+    {
+      "name": "final_payload_kernel",
+      "ok": true,
+      "detail": "ee598f17aaf14c9404d894629c3ec310ca7ec84a257924d0663d8a71acfe9892 vs ee598f17aaf14c9404d894629c3ec310ca7ec84a257924d0663d8a71acfe9892"
+    },
+    {
+      "name": "final_payload_default_ios",
+      "ok": true,
+      "detail": "default=ios e entry com kernel integrado"
+    }
+  ],
+  "base_boot_b_sha256": "9af73f3d536c148a32ac56c4c8ccd764e3ff43efcb5ed3be50da98fd8b24bbce",
+  "pack_selftest_output": "/tmp/opencode/gate6-selftest.img",
+  "blocked_by": null,
+  "note": "Self-test de pack validado com BootShim+FD e payload FAT ja existentes: cabecalho stock preservado, DTB em 0x2125800, ARMd presente. Kernel.macho depende do toolchain em instalacao (/opt/unixnu-linux) e de lzfse; sem esses, gate permanece BLOQUEADO para o build do kernel."
+}

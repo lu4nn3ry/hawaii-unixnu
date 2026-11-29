@@ -1,0 +1,95 @@
+{
+  "step": 5,
+  "at": "2026-11-29T05:57:32+00:00",
+  "status": "PASS",
+  "failed": [],
+  "checks": [
+    {
+      "name": "dts_exists",
+      "ok": true,
+      "detail": "/home/luan/unixnu/hawaii-unixnu/.local/work/restart-hawaii/dts/hawaii.dts"
+    },
+    {
+      "name": "dts_compiles",
+      "ok": true,
+      "detail": "soc/power-controller@0x1800: simple-bus unit address format error, expected \"1800\"\n/home/luan/unixnu/hawaii-unixnu/.local/work/restart-hawaii/dts/hawaii.dts:409.19-415.5: Warning (simple_bus_reg): /soc/charger-manager: missing or empty reg/ranges property\n/home/luan/unixnu/hawaii-unixnu/.local/work/restart-hawaii/dts/hawaii.dts:417.20-421.5: Warning (simple_bus_reg): /soc/battery: missing or empty reg/ranges property\n/home/luan/unixnu/hawaii-unixnu/.local/work/restart-hawaii/dts/hawaii.dts:131.4-27: Warning (interrupts_property): /pmu-a75:#interrupt-cells: size is (16), expected multiple of 12"
+    },
+    {
+      "name": "dtb_nonempty",
+      "ok": true,
+      "detail": "7902"
+    },
+    {
+      "name": "fd_clangdwarf_exists",
+      "ok": true,
+      "detail": "/home/luan/unixnu/uefi-hawaii/Build/hawaiiPkg/DEBUG_CLANGDWARF/FV/SILICIUM_UEFI.fd"
+    },
+    {
+      "name": "fd_size_4mib",
+      "ok": true,
+      "detail": "4194304"
+    },
+    {
+      "name": "fvmain_inf_exists",
+      "ok": true,
+      "detail": "/home/luan/unixnu/uefi-hawaii/Build/hawaiiPkg/DEBUG_CLANGDWARF/FV/FVMAIN.inf"
+    },
+    {
+      "name": "fv_module_UniXNUDxe",
+      "ok": true,
+      "detail": "UniXNUDxe"
+    },
+    {
+      "name": "fv_module_DarwinBoot",
+      "ok": true,
+      "detail": "DarwinBoot"
+    },
+    {
+      "name": "fv_module_UniXNURamDiskDxe",
+      "ok": true,
+      "detail": "UniXNURamDiskDxe"
+    },
+    {
+      "name": "fv_module_DiskIoDxe",
+      "ok": true,
+      "detail": "DiskIoDxe"
+    },
+    {
+      "name": "fv_module_Fat",
+      "ok": true,
+      "detail": "Fat"
+    },
+    {
+      "name": "fv_module_SimpleFbDxe",
+      "ok": true,
+      "detail": "SimpleFbDxe"
+    },
+    {
+      "name": "firmware_build_log",
+      "ok": true,
+      "detail": "/home/luan/unixnu/hawaii-unixnu/.local/work/validation/gate5-firmware-clangdwarf.log"
+    },
+    {
+      "name": "firmware_build_clangdwarf",
+      "ok": true,
+      "detail": "linha de build com -t CLANGDWARF"
+    },
+    {
+      "name": "firmware_build_completed",
+      "ok": true,
+      "detail": "e: building BaseTools\n+ make -C /home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/BaseTools/Source/C -j4\n+ build -p Platforms/Unisoc/hawaiiPkg/hawaii.dsc -a AARCH64 -b DEBUG -t CLANGDWARF -n 4 -D FD_BASE=0x80800000 -D FD_SIZE=0x400000 -D FD_BLOCKS=1024 -D DEVICE_MODEL=hawaii -D ENABLE_SECUREBOOT=0\n== firmware: /home/luan/unixnu/uefi-hawaii/Build/hawaiiPkg/DEBUG_CLANGDWARF/FV/SILICIUM_UEFI.fd"
+    },
+    {
+      "name": "fd_hash_recorded",
+      "ok": true,
+      "detail": "e7ef52e2fa2a293e448c6c6b281064544e1d88db9fab070f60f6e76269e4f119"
+    }
+  ],
+  "dts": "/home/luan/unixnu/hawaii-unixnu/.local/work/restart-hawaii/dts/hawaii.dts",
+  "dtb_sha256": "8772db285750bf398fcfd72bd843c44f6ade735787fcf3528e2f17b95112137d",
+  "fd": "/home/luan/unixnu/uefi-hawaii/Build/hawaiiPkg/DEBUG_CLANGDWARF/FV/SILICIUM_UEFI.fd",
+  "fd_sha256": "e7ef52e2fa2a293e448c6c6b281064544e1d88db9fab070f60f6e76269e4f119",
+  "fd_size": 4194304,
+  "fd_tested_sha256": "e1881e0fbc7d5e09209eb42647494d487091fae4a82192a31ec89d5564ee582b",
+  "note": "FD e' LZMA-comprimido (FVMAIN_COMPACT), por isso as strings dos modulos nao aparecem no binario bruto; a presenca e' validada via FVMAIN.inf e os .efi compilados. fd_tested.bin e' o candidato de 17/11 que chegou ao BDS; rodada atual usa CLANGDWARF e difere byte-a-byte, sem boot de hardware ainda."
+}

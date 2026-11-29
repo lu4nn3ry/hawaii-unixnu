@@ -2,7 +2,15 @@ CONFIG_XNU_ARM_DT_PLATFORM=y
 CONFIG_XNU_ARMCPU=y
 CONFIG_XNU_NATIVE_ARCH_TIMER=y
 CONFIG_XNU_NATIVE_PAN=y
-CONFIG_XNU_CRYPTO_BOOTSTRAP="prelinked"
+# Native AES binds N_ABS symbols to the retained Apple kernelcache AES kext.
+# This port has no Apple kernelcache (native-only --skip-prelink), so those
+# addresses are unmapped and OSMetaClass::postModLoad faults before bsd_init.
+# Use the in-tree crypto provider instead.
+CONFIG_XNU_NATIVE_AES=n
+CONFIG_XNU_CRYPTO_BOOTSTRAP="source"
 CONFIG_XNU_OWNER_DATA_VOLUME_UUID="00000000-0000-0000-0000-000000000000"
 CONFIG_XNU_OWNER_CACHE_VOLUME_UUID="00000000-0000-0000-0000-000000000000"
 # CONFIG_XNU_ARMVIRT_PLATFORM is not set
+
+# No Apple image4/AMFI interfaces on UMS9230: keep the trust-cache runtime compiled out.
+CONFIG_XNU_TRUST_CACHE_RUNTIME=n

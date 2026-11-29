@@ -1,0 +1,197 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "dtb_present",
+      "ok": true,
+      "detail": "/home/luan/unixnu/hawaii-unixnu/.local/work/adt/hawaii.dtb"
+    },
+    {
+      "name": "dtb_magic",
+      "ok": true,
+      "detail": "d0 0d fe ed 00 02 ad 2a"
+    },
+    {
+      "name": "dtb_totalsize",
+      "ok": true,
+      "detail": "header=0x2ad2a file=175402 expected=175402"
+    },
+    {
+      "name": "dtb_matches_boot_b",
+      "ok": true,
+      "detail": "slice @0x2125840 (175402B)"
+    },
+    {
+      "name": "dtb_has_dram_node",
+      "ok": true,
+      "detail": "memory@80000000"
+    },
+    {
+      "name": "dtb_has_psci",
+      "ok": true,
+      "detail": "psci compat 0.2"
+    },
+    {
+      "name": "dtb_cpu_topology",
+      "ok": true,
+      "detail": "6x cortex-a55 + 2x cortex-a75"
+    },
+    {
+      "name": "adt_present",
+      "ok": true,
+      "detail": "/home/luan/unixnu/hawaii-unixnu/.local/work/adt/hawaii.adt"
+    },
+    {
+      "name": "adt_parses_whole",
+      "ok": true,
+      "detail": "end=13928 len=13928"
+    },
+    {
+      "name": "adt_board_identity",
+      "ok": true,
+      "detail": "J120AP,sprd,ums9230"
+    },
+    {
+      "name": "adt_chosen_window",
+      "ok": true,
+      "detail": "0x10000000"
+    },
+    {
+      "name": "adt_dram_matches_dtb",
+      "ok": true,
+      "detail": "base=0x80000000 size=0x200000000"
+    },
+    {
+      "name": "adt_unique_chip_id",
+      "ok": true,
+      "detail": "0x80423209"
+    },
+    {
+      "name": "adt_chip_id",
+      "ok": true,
+      "detail": "0x9230"
+    },
+    {
+      "name": "adt_cpu_count",
+      "ok": true,
+      "detail": "8 cpus"
+    },
+    {
+      "name": "adt_cpu_regs",
+      "ok": true,
+      "detail": "['0x0', '0x100', '0x200', '0x300', '0x400', '0x500', '0x600', '0x700']"
+    },
+    {
+      "name": "adt_cpu_timebase",
+      "ok": true,
+      "detail": "[19200000, 19200000, 19200000, 19200000, 19200000, 19200000, 19200000, 19200000]"
+    },
+    {
+      "name": "adt_cpu_compat",
+      "ok": true,
+      "detail": "a55=6 a75=2"
+    },
+    {
+      "name": "adt_cpu_state",
+      "ok": true,
+      "detail": "cpu0=b'running\\x00' others={b'waiting\\x00'}"
+    },
+    {
+      "name": "adt_psci_smc",
+      "ok": true,
+      "detail": "compat=b'arm,psci-0.2\\x00' method=b'smc\\x00'"
+    },
+    {
+      "name": "adt_intc_gic_v3",
+      "ok": true,
+      "detail": "compatible=b'arm,gic-v3\\x00' cells=3"
+    },
+    {
+      "name": "adt_intc_gic_registers",
+      "ok": true,
+      "detail": "['0x0', '0x20000', '0x40000', '0x100000']"
+    },
+    {
+      "name": "adt_wdt_present",
+      "ok": true,
+      "detail": "compatible=b'sprd,wdt-r2p0-fiq\\x00'"
+    },
+    {
+      "name": "adt_wdt_register",
+      "ok": true,
+      "detail": "['0x544e0000', '0x10000']"
+    },
+    {
+      "name": "adt_wdt_interrupt_parent",
+      "ok": true,
+      "detail": "0x1"
+    },
+    {
+      "name": "adt_arm_io_window",
+      "ok": true,
+      "detail": "['0x0', '0x10000000', '0x55000000']"
+    },
+    {
+      "name": "adt_no_forbidden_props",
+      "ok": true,
+      "detail": "no cluster-type / virtual-timer-intid"
+    },
+    {
+      "name": "generator_patch_versioned",
+      "ok": true,
+      "detail": "patches/unixnu/devicetree.py: skip cpu-map children"
+    },
+    {
+      "name": "adt_reproducible",
+      "ok": true,
+      "detail": "['generated 4f39d259037d587aef8c2d715368eabe2d7259b2b507d0c6e35aaad5cbb4ba9e', 'committed 4f39d259037d587aef8c2d715368eabe2d7259b2b507d0c6e35aaad5cbb4ba9e']"
+    },
+    {
+      "name": "regen_exports_hw_nodes",
+      "ok": true,
+      "detail": "/arm-io/intc and /arm-io/wdt injected from stock DTB"
+    },
+    {
+      "name": "board_toml_params",
+      "ok": true,
+      "detail": "dram/chip_id/uuid corrigidos no board gerado"
+    },
+    {
+      "name": "bootimg_lean_shim",
+      "ok": true,
+      "detail": "kernel_size=4198400 (shim+FD, esperado 4198400)"
+    },
+    {
+      "name": "bootimg_dtb_offset",
+      "ok": true,
+      "detail": "dt_off=0x2125800 esperado=0x2125800"
+    },
+    {
+      "name": "payload_has_kernel",
+      "ok": true,
+      "detail": "kernel.macho no FAT"
+    },
+    {
+      "name": "payload_has_toml",
+      "ok": true,
+      "detail": "unixnu.toml no FAT"
+    },
+    {
+      "name": "payload_default_ios",
+      "ok": true,
+      "detail": "menu default=ios"
+    }
+  ],
+  "failed": [],
+  "artifacts": {
+    "dtb": "/home/luan/unixnu/hawaii-unixnu/.local/work/adt/hawaii.dtb",
+    "adt": "/home/luan/unixnu/hawaii-unixnu/.local/work/adt/hawaii.adt",
+    "adt_bytes": 13928,
+    "unsigned": "/home/luan/unixnu/hawaii-unixnu/.local/work/xnu-build/boot_gate6_unsigned.img",
+    "payload": "/home/luan/unixnu/hawaii-unixnu/.local/work/xnu-build/payload_gate6.img"
+  },
+  "step": 9,
+  "at": "2026-11-29T05:57:35+00:00",
+  "returncode": 0,
+  "note": "Valida DTB extraido do boot_b, ADT (RAM/CPUs/PSCI/timebase/chips), gerador sem cpu-map como CPU, boot.img enxuto e payload FAT separado."
+}
