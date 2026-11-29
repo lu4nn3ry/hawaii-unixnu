@@ -97,6 +97,6 @@
   },
   "note": "Artefatos da dica 3 da nota: boot.img sem kernel/config no FAT interno e payload completo em ESP externo. Nao prova que o FD hawaii consegue montar a particao externa.",
   "step": 11,
-  "at": "2026-11-29T13:03:39+00:00",
+  "at": "2026-11-29T13:20:07+00:00",
   "returncode": 0
 }

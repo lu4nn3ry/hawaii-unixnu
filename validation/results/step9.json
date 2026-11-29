@@ -191,7 +191,7 @@
     "payload": "/home/luan/unixnu/hawaii-unixnu/.local/work/xnu-build/payload_gate6.img"
   },
   "step": 9,
-  "at": "2026-11-29T13:03:19+00:00",
+  "at": "2026-11-29T13:19:47+00:00",
   "returncode": 0,
   "note": "Valida DTB extraido do boot_b, ADT (RAM/CPUs/PSCI/timebase/chips), gerador sem cpu-map como CPU, boot.img enxuto e payload FAT separado."
 }

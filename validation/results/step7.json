@@ -1,18 +1,18 @@
 {
   "step": 7,
-  "at": "2026-11-29T13:03:17+00:00",
+  "at": "2026-11-29T13:19:45+00:00",
   "status": "PASS",
   "failed": [],
   "checks": [
     {
       "name": "cycles_present",
       "ok": true,
-      "detail": "38 ciclos encontrados"
+      "detail": "39 ciclos encontrados"
     },
     {
       "name": "classified_cycles",
       "ok": true,
-      "detail": "32 ciclos classificados"
+      "detail": "33 ciclos classificados"
     },
     {
       "name": "stage_sec_fv_or_better",
@@ -30,7 +30,7 @@
       "detail": "02fe09cf4e0f037bd7fe60b463eb6445e6415860af278e84c910c1fdf07f463d"
     }
   ],
-  "cycles_total": 38,
+  "cycles_total": 39,
   "best": {
     "boot_id": "20261128-204554",
     "stage": "sec_fv",

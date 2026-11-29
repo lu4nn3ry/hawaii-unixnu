@@ -896,10 +896,37 @@ def gate_step15():
     return data
 
 
+def gate_step16():
+    """Gate 16: nao repetir o ciclo integrado; pivô para o stub externo."""
+    script = HERE / "test_no_repeat_cycle.py"
+    if not script.is_file():
+        return {
+            "step": 16, "at": now(), "status": "FAIL", "failed": ["test_present"],
+            "checks": [{"name": "test_present", "ok": False, "detail": str(script)}],
+            "note": "teste de regressao anti-repeticao ausente",
+        }
+    rc, out, err = run([sys.executable, str(script)], timeout=600)
+    try:
+        data = json.loads(out)
+    except ValueError:
+        data = {"status": "FAIL", "failed": ["test_output"],
+                "checks": [{"name": "test_output", "ok": False,
+                            "detail": (out + err).strip()[:1200]}],
+                "stderr": err.strip()[:400]}
+    data["step"] = 16
+    data["at"] = now()
+    data["returncode"] = rc
+    data.setdefault("note",
+                    " Historia de ciclos: cert_key e OTP, controle HOLD0 falhou,"
+                    " sechdr nao mudou o estagio. Proibe novo ciclo integrado e "
+                    "exige stub externo com prova da ESP em QEMU.")
+    return data
+
+
 GATES = {1: gate_step1, 2: gate_step2, 3: gate_step3, 4: gate_step4,
          5: gate_step5, 6: gate_step6, 7: gate_step7, 8: gate_step8,
          9: gate_step9, 10: gate_step10, 11: gate_step11, 12: gate_step12,
-         13: gate_step13, 14: gate_step14, 15: gate_step15}
+         13: gate_step13, 14: gate_step14, 15: gate_step15, 16: gate_step16}
 
 
 def main():

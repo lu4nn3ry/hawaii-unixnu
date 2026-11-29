@@ -50,6 +50,6 @@
   ],
   "note": "Nao e evidencia de boot: valida apenas a selecao da sessao correta no log circular e o diagnostico ate cert_key. Nenhum acesso ao aparelho.",
   "step": 14,
-  "at": "2026-11-29T13:05:04+00:00",
+  "at": "2026-11-29T13:21:30+00:00",
   "returncode": 0
 }

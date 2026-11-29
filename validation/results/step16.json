@@ -1,0 +1,100 @@
+{
+  "step": 16,
+  "status": "PASS",
+  "failed": [],
+  "checks": [
+    {
+      "name": "cycle_evidence_present",
+      "ok": true,
+      "detail": "39 ciclos com cycle.json em /home/luan/unixnu/artifacts/cycles"
+    },
+    {
+      "name": "rpmb_read_repeated",
+      "ok": true,
+      "detail": "11 ciclos pararam em rpmb_read"
+    },
+    {
+      "name": "known_good_control_failed",
+      "ok": true,
+      "detail": "boot_hold0_avb.img (imagem historica boa) tambem parou em rpmb_read"
+    },
+    {
+      "name": "sechdr_change_was_negative",
+      "ok": true,
+      "detail": "sechdr stock preservado e ciclo GATE15-SECHDR ainda em rpmb_read"
+    },
+    {
+      "name": "cert_dump_not_from_image",
+      "ok": true,
+      "detail": "dump do cert_key nao existe em nenhum boot.img: vem do OTP"
+    },
+    {
+      "name": "cert_dump_in_good_and_bad_logs",
+      "ok": true,
+      "detail": "mesmo dump em sessao que chegou ao AVB e sessao que parou"
+    },
+    {
+      "name": "fallback_preserved_in_history",
+      "ok": true,
+      "detail": "boot_b intacto e Android de volta em 11 ciclos"
+    },
+    {
+      "name": "pivot_doc_present",
+      "ok": true,
+      "detail": "/home/luan/unixnu/hawaii-unixnu/.local/work/restart-hawaii/validation/STUB-PIVOT.md"
+    },
+    {
+      "name": "pivot_chooses_external_stub",
+      "ok": true,
+      "detail": "boot_stub_external_avb.img 7d55d87c9a55a163"
+    },
+    {
+      "name": "pivot_requires_qemu_esp_proof",
+      "ok": true,
+      "detail": "sem flash antes de provar a ESP externa em QEMU"
+    },
+    {
+      "name": "pivot_closes_old_attempts",
+      "ok": true,
+      "detail": "20261129-013052, 20261129-060214, 20261129-131031"
+    },
+    {
+      "name": "no_integrated_cycle_after_pivot",
+      "ok": true,
+      "detail": "ciclos integrados depois de 20261129-131031: []"
+    },
+    {
+      "name": "gate11_artifacts_pass",
+      "ok": true,
+      "detail": "PASS"
+    },
+    {
+      "name": "gate12_device_invariant_pass",
+      "ok": true,
+      "detail": "PASS"
+    },
+    {
+      "name": "stub_manifest_hashes",
+      "ok": true,
+      "detail": "boot=7d55d87c9a55a163 esp=7998f2e253c1e48c"
+    },
+    {
+      "name": "stub_boot_avb_signed",
+      "ok": true,
+      "detail": "prefixo unsigned + footer AVBf"
+    }
+  ],
+  "artifacts": {
+    "work": "/home/luan/unixnu/hawaii-unixnu/.local/work",
+    "artifacts": "/home/luan/unixnu/artifacts",
+    "cycles": 39,
+    "rpmb_read_cycles": 11,
+    "last_cycle": "20261129-131031",
+    "next_image": "boot_stub_external_avb.img",
+    "next_image_sha256": "7d55d87c9a55a163c515d680e574022541c3b31fa3c96a49e43a8889c159c8a0",
+    "external_esp_sha256": "7998f2e253c1e48c289966df71a57a7d71db6f0ce3237997291a950eabaffc7b"
+  },
+  "note": "Regressao de decisao: o dump do cert_key vem do OTP, o controle com imagem boa falhou e a copia do sechdr nao mudou o estagio. Nenhum ciclo integrado novo e permitido; proximo mecanismo e o stub externo, com prova da ESP em QEMU antes de qualquer flash. Nenhum acesso de escrita ao aparelho.",
+  "at": "2026-11-29T13:21:32+00:00",
+  "returncode": 0
+}

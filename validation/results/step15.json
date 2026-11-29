@@ -150,6 +150,6 @@
     }
   ],
   "note": "Regressao de todo o trabalho anterior: kernel/ADT, gate 13, patches nativos, AVB add_hash_footer, DTB stock, sechdr, classificador generation-first, harness, snapshot e commits. Nenhum acesso de escrita ao aparelho.",
-  "at": "2026-11-29T13:05:05+00:00",
+  "at": "2026-11-29T13:21:31+00:00",
   "returncode": 0
 }

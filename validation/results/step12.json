@@ -34,12 +34,12 @@
     {
       "name": "latest_cycle_matches_boot_a",
       "ok": true,
-      "detail": "device=43da732d570c09eb cycle=43da732d570c09eb"
+      "detail": "device=b122a30fbc31e39e cycle=b122a30fbc31e39e"
     },
     {
       "name": "fallback_untouched_across_cycle",
       "ok": true,
-      "detail": "before=9af73f3d536c final=9af73f3d536c android_back=True cycle=20261129-060214"
+      "detail": "before=9af73f3d536c final=9af73f3d536c android_back=True cycle=20261129-131031"
     },
     {
       "name": "dontpad_adt_hash",
@@ -66,13 +66,13 @@
   "artifacts": {
     "work": "/home/luan/unixnu/hawaii-unixnu/.local/work",
     "slot": "_b",
-    "boot_a": "43da732d570c09ebc9eb7740c2fab726f9a16cf9fb9ecb01d2addf722b6d0092",
+    "boot_a": "b122a30fbc31e39edaf89d097aa61c7ea2146cf13586d42b337c657785d33987",
     "boot_b": "9af73f3d536c148a32ac56c4c8ccd764e3ff43efcb5ed3be50da98fd8b24bbce",
-    "last_cycle": "20261129-060214",
-    "last_cycle_finished_at": "2026-11-29T06:04:14"
+    "last_cycle": "20261129-131031",
+    "last_cycle_finished_at": "2026-11-29T13:12:29"
   },
   "note": "Snapshot read-only: estado real do aparelho + invariantes da nota Dontpad. Nenhuma escrita, flash ou RUN-CYCLE neste teste.",
   "step": 12,
-  "at": "2026-11-29T13:03:52+00:00",
+  "at": "2026-11-29T13:20:18+00:00",
   "returncode": 0
 }
