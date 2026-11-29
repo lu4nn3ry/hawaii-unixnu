@@ -38,7 +38,10 @@ RUNNER_START = "20261129-011445"  # primeiro ciclo com o runner one-try
 OLD_GOOD_GEN = 1786  # ultimo boot A com ab_slot_flag is 0 (caminho set_active)
 # One documented set_active control cycle (20261129-134800) later confirmed the
 # same path; it is not a one-try runner cycle and is checked separately.
-CONTROLLED_A_GENS = {1804, 1805}
+# 1806 is the controlled `set_active a` boot of the SHIM-ADR-FIX image: A has
+# successful_boot=1, reaches AVB/root_of_trust/enter mode normal and, unlike
+# 1804/1805, does NOT abort at the old unresolved-ADR address.
+CONTROLLED_A_GENS = {1804, 1805, 1806}
 CONTROLLED_BOOT_ID = "20261129-134800"
 
 

@@ -20,7 +20,7 @@ Entradas consolidadas (não refazer investigação): `HISTORY-FINDINGS.md` e
 | 5 | Hardware + firmware | `dtc` do DTS, FD compila com `CLANGDWARF`, tamanho `0x400000`, módulos `UniXNUDxe`/`DarwinBoot`/`UniXNURamDiskDxe`/`DiskIoDxe`/`Fat`/`SimpleFbDxe` no FVMAIN. | **PASS** — FD `e7ef52e2…` (LZMA; strings validadas via `.efi`/FVMAIN.inf, não no binário bruto) |
 | 6 | Kernel, payload, bootimg | toolchain instalado, `kernel.macho` buildado, payload com ADT, `boot.img` assinado com AVB; self-test de pack (kernel/ramdisk byte-idênticos, DTB em `0x2125800`). | **EM EXECUÇÃO** — self-test, AVB, toolchain e `lzfse` PASS; `kernel.macho` em build |
 | 7 | Bring-up estágio UEFI | 1 ciclo verificado por mudança: backup, `dd`, marker one-try, `uboot_log`, classificador. Classificação mínima: `sec_fv` ou melhor. | **PASS** — ciclo `20261128-204554`, `sec_fv`, fallback intacto (imagem hold0; FD atual ainda sem ciclo) |
-| 8 | Menu UniXNU → DarwinBoot → kernel | markers `UNIXNU:` e `DARWINBOOT:` obrigatórios antes de mexer em driver/kernel. | **FECHADA** — nenhum marker em nenhum log |
+| 8 | Menu UniXNU → DarwinBoot → kernel | markers `UNIXNU:` e `DARWINBOOT:` obrigatórios antes de mexer em driver/kernel. | **FAIL** — geração 1806 entregou ao kernel sem banner; nenhum marker real |
 
 Regras de regressão entre etapas:
 1. Uma mudança por ciclo; guardar imagem e log anterior antes de mudar.
@@ -78,4 +78,20 @@ canonica do gate 6 e nenhum ciclo novo desde `20261129-020842`; cruza com os
 hashes da nota (ADT, kernel QEMU, manifesto do payload externo). Nao grava
 nada; ver `STATUS-SNAPSHOT-REGRESSION.md`.
 
-Estado: gates 1-7, 9, 10, 11 e 12 PASS; gate 8 FAIL (sem markers no aparelho).
+Estado: gates 1-7, 9-20 PASS; gate 8 FAIL (sem markers no aparelho).
+
+## Método de seleção — revisão 29/11 (one-try morto)
+
+O runner one-try (`0x001f`, `successful_boot=0`) **não é mais usado**: o gate 18
+provou que 26/27 boots A recentes param em `cert_key` sem `img_ver[]`, antes do
+AVB e do shim. O caminho válido é `fastboot set_active a`
+(`successful_boot=1`), que na geração 1806 do ciclo
+`20261129-140421-SHIM-ADR-FIX` passou por `cert_key` → `img_ver[]` → AVB →
+`set_root_of_trust` → `uboot postload` → `enter mode normal` **sem** o abort
+do ADR corrigido no gate 19. A geração 1807 seguinte é só o fastboot
+(`bootonce-bootloader` de `adb reboot bootloader`), não a execução da imagem.
+
+Seguindo o guia de porting do Open Mapple (passo 1), o que falta é ler o log
+do loader em `console-ramoops-0` após o reboot — nunca coletamos o pstore
+desses ciclos. O próximo ciclo usa `set_active a` + ramoops e restaura B.
+Ver `scripts/README-cycling.md` e `EXTERNAL-PORT-METHODS.md`.

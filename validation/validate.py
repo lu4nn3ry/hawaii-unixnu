@@ -1003,11 +1003,39 @@ def gate_step19():
     return data
 
 
+def gate_step20():
+    """Gate 20: metodos de outros ports XNU validados no hawaii (sem flash)."""
+    script = HERE / "test_external_port_methods.py"
+    if not script.is_file():
+        return {
+            "step": 20, "at": now(), "status": "FAIL", "failed": ["test_present"],
+            "checks": [{"name": "test_present", "ok": False, "detail": str(script)}],
+            "note": "teste de regressao dos metodos externos ausente",
+        }
+    rc, out, err = run([sys.executable, str(script)], timeout=600)
+    try:
+        data = json.loads(out)
+    except ValueError:
+        data = {"status": "FAIL", "failed": ["test_output"],
+                "checks": [{"name": "test_output", "ok": False,
+                            "detail": (out + err).strip()[:1200]}],
+                "stderr": err.strip()[:400]}
+    data["step"] = 20
+    data["at"] = now()
+    data["returncode"] = rc
+    data.setdefault("note",
+                    "Base unica do payload, copy loop linkado, payload no "
+                    "ramdisk, ramoops por geracao, misc sem bootonce e "
+                    "fallback A/B. Open Mapple e MediaTek/LK: so metodo de "
+                    "prova, nao loader. Sem escrita no aparelho.")
+    return data
+
+
 GATES = {1: gate_step1, 2: gate_step2, 3: gate_step3, 4: gate_step4,
          5: gate_step5, 6: gate_step6, 7: gate_step7, 8: gate_step8,
          9: gate_step9, 10: gate_step10, 11: gate_step11, 12: gate_step12,
          13: gate_step13, 14: gate_step14, 15: gate_step15, 16: gate_step16,
-         17: gate_step17, 18: gate_step18, 19: gate_step19}
+         17: gate_step17, 18: gate_step18, 19: gate_step19, 20: gate_step20}
 
 
 def main():

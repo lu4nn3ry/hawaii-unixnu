@@ -50,6 +50,7 @@ REQUIRED = (
 MARKERS = (
     ("selector_a", "ANDROID: Booting slot_a"),
     ("selector_b", "ANDROID: Booting slot_b"),
+    ("fastboot_mode", "enter boot mode 4"),
     ("allow_error", "allow_verification_error is 1"),
     ("avb_ok", "avb slot verify OK!"),
     ("avb_key_mismatch", "Public key used to sign data does not match"),
@@ -280,6 +281,18 @@ def session_lines(data: bytes, now: dt.datetime | None = None
             "advanced": advanced,
             "a": b"ANDROID: Booting slot_a" in chunk,
             "b": b"ANDROID: Booting slot_b" in chunk,
+            # A fastboot-only A session is a selector trap (bootonce in misc),
+            # not a boot of the test image. Keep it as a fallback candidate,
+            # but prefer a real vboot attempt in the same generation window.
+            "fastboot_only": (
+                b"enter boot mode 4" in chunk
+                and not any(m in chunk for m in (
+                    b"sprd_get_vboot_key", b"cert_key",
+                    b"sprd_get_all_imgversion", b"img_ver[",
+                    b"avb slot verify OK!", b"set_root_of_trust succeeded.",
+                    b"Synchronous Abort", b"UNIXNU:", b"DARWINBOOT:",
+                ))
+            ),
         })
     tried_a = [s for s in slots if s["a"]]
     # A one-try A boot is followed by B; the pair's age is proven by its RTC
@@ -294,7 +307,8 @@ def session_lines(data: bytes, now: dt.datetime | None = None
     # must never outrank the newest A boot: its markers are not evidence of the
     # cycle being classified. Generation is the primary key; `advanced` only
     # breaks ties inside the same generation (retry of the same attempt).
-    chosen = max(candidates or tried_a or slots,
+    vboot = [s for s in candidates if not s["fastboot_only"]]
+    chosen = max(vboot or candidates or tried_a or slots,
                  key=lambda s: (s["generation"], s["advanced"], s["index"]))
     return chosen["lines"], chosen["index"], chosen["generation"], chosen["a"]
 
@@ -316,7 +330,24 @@ def classify(lines: list[str], fallback_seen: bool) -> dict:
 
     stage = "unknown"
     action = "Instrumente o proximo estagio e rode outro ciclo."
-    if "dtb_error" in last or "dtb_load" in last:
+    # Open Mapple #143 / our SHIM-ADR-FIX cycle: `fastboot ... OKAY` and even
+    # `ANDROID: Booting slot_a` do not prove that vboot ran. With
+    # `bootonce-bootloader` in misc the cboot enters fastboot right after the
+    # selector, so none of the key/AVB/shim markers can exist. Classify that
+    # as a selftest trap, not as an RPMB stop.
+    vboot_markers = ("key_setup", "cert_key", "imgversion", "img_ver",
+                     "avb_ok", "root_of_trust", "abort", "abort_elr",
+                     "unixnu", "darwinboot", "watchdog", "postload",
+                     "enter_normal")
+    if "fastboot_mode" in last and not any(k in last for k in vboot_markers):
+        stage = "fastboot_stall"
+        action = ("O cboot entrou em fastboot (`enter boot mode 4`) antes do "
+                  "vboot: nao e parada de RPMB, AVB ou BootShim. O comando "
+                  "ASCII em misc[0x00] ainda e `bootonce-bootloader` (ou o "
+                  "aparelho ficou em bootonce). Regravar misc com comando "
+                  "vazio, A=0x009f/B=0x009e, CRC valido e reiniciar por "
+                  "`adb reboot`, nao `adb reboot bootloader`.")
+    elif "dtb_error" in last or "dtb_load" in last:
         stage = "dtb"
         action = ("Bootloader aceitou AVB/root-of-trust, mas falhou em "
                   "load_fixup_dt_img(): o DTB do boot.img nao e um FDT para o "

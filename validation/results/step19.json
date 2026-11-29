@@ -16,7 +16,7 @@
     {
       "name": "relink_resolves_adrs",
       "ok": true,
-      "detail": "him.o\n+ llvm-objcopy -O binary /tmp/bootshim-relink-g94ph9kw/bootshim.elf /tmp/opencode/gate19-bootshim.bin\n/tmp/opencode/gate19-bootshim.bin: 480 bytes sha256=d06fa61a163e348a392a0b397a2935e8ba957047342c802efbec7b1bd27d44ad\nld.lld: warning: cannot find entry symbol _start; not setting start address"
+      "detail": "him.o\n+ llvm-objcopy -O binary /tmp/bootshim-relink-1hcsspik/bootshim.elf /tmp/opencode/gate19-bootshim.bin\n/tmp/opencode/gate19-bootshim.bin: 480 bytes sha256=d06fa61a163e348a392a0b397a2935e8ba957047342c802efbec7b1bd27d44ad\nld.lld: warning: cannot find entry symbol _start; not setting start address"
     },
     {
       "name": "old_image_matches_on_device",
@@ -51,7 +51,7 @@
     {
       "name": "hardware_abort_matches_unresolved_adr",
       "ok": true,
-      "detail": "1 sessao A gen=1805 com AVB+root_of_trust+ELR 800800c0/esr 96000021, nenhuma com UNIXNU:/DARWINBOOT:"
+      "detail": "2 sessao A gen=1805 com AVB+root_of_trust+ELR 800800c0/esr 96000021, nenhuma com UNIXNU:/DARWINBOOT:"
     },
     {
       "name": "gate8_not_claimed_closed",
@@ -72,6 +72,6 @@
     "abort_generation": 1805
   },
   "note": "O .o do BootShim tinha seis ADRs nao resolvidos; objcopy direto deixou adr xN,#0. x4=0x8008009c causou alignment fault em 0x800800c0 (esr 0x96000021) depois do AVB/root_of_trust. Relink com ld.lld corrige os seis ponteiros sem mudar a geometria; imagem reassinada. Nenhum flash feito.",
-  "at": "2026-11-29T14:02:44+00:00",
+  "at": "2026-11-29T14:45:55+00:00",
   "returncode": 0
 }

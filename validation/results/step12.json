@@ -34,12 +34,12 @@
     {
       "name": "latest_cycle_matches_boot_a",
       "ok": true,
-      "detail": "device=b122a30fbc31e39e cycle=b122a30fbc31e39e"
+      "detail": "device=77bc18573171fc4a cycle=77bc18573171fc4a"
     },
     {
       "name": "fallback_untouched_across_cycle",
       "ok": true,
-      "detail": "before=9af73f3d536c final=9af73f3d536c android_back=True cycle=20261129-134800"
+      "detail": "before=9af73f3d536c final=9af73f3d536c android_back=True cycle=None"
     },
     {
       "name": "dontpad_adt_hash",
@@ -66,13 +66,13 @@
   "artifacts": {
     "work": "/home/luan/unixnu/hawaii-unixnu/.local/work",
     "slot": "_b",
-    "boot_a": "b122a30fbc31e39edaf89d097aa61c7ea2146cf13586d42b337c657785d33987",
+    "boot_a": "77bc18573171fc4aaeb678d668c230f9325f03f29b3b5be6f0a74736afc8aaf8",
     "boot_b": "9af73f3d536c148a32ac56c4c8ccd764e3ff43efcb5ed3be50da98fd8b24bbce",
-    "last_cycle": "20261129-134800",
-    "last_cycle_finished_at": "2026-11-29T13:48:00"
+    "last_cycle": null,
+    "last_cycle_finished_at": null
   },
   "note": "Snapshot read-only: estado real do aparelho + invariantes da nota Dontpad. Nenhuma escrita, flash ou RUN-CYCLE neste teste.",
   "step": 12,
-  "at": "2026-11-29T14:01:07+00:00",
+  "at": "2026-11-29T14:44:18+00:00",
   "returncode": 0
 }

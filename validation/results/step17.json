@@ -89,7 +89,7 @@
     {
       "name": "screenshot_present",
       "ok": true,
-      "detail": "/tmp/hawaii-qemu-extesp-5fehp11b/handoff.png"
+      "detail": "/tmp/hawaii-qemu-extesp-bam013_q/handoff.png"
     },
     {
       "name": "device_invariant_gate_pass",
@@ -108,6 +108,6 @@
   },
   "note": "QEMU com ESP interno contendo apenas o loader e o payload em disco externo: config, DarwinBoot, kernel e ADT vem da ESP externa; autoboot usa timeout=10 porque a placa nao tem driver de teclado. Nenhum acesso de escrita ao aparelho.",
   "step": 17,
-  "at": "2026-11-29T14:02:40+00:00",
+  "at": "2026-11-29T14:45:52+00:00",
   "returncode": 0
 }
