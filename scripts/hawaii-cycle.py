@@ -270,7 +270,9 @@ def session_lines(data: bytes, now: dt.datetime | None = None
         advanced = sum(marker in chunk for marker in (
             b"avb slot verify OK!", b"set_root_of_trust succeeded.",
             b"uboot_vboot_verify_img() return error", b"Synchronous Abort",
-            b"cm4_watchdog_timeout", b"UNIXNU:", b"DARWINBOOT:",
+            b"Error!load_fixup_dt_img(): image is not a fdt",
+            b"load dt error!", b"cm4_watchdog_timeout", b"UNIXNU:",
+            b"DARWINBOOT:",
         ))
         slots.append({
             "index": index // LOG_SLOT_SIZE,
@@ -357,11 +359,15 @@ def classify(lines: list[str], fallback_seen: bool) -> dict:
         action = ("Leu img_ver[] do RPMB; o proximo ponto e "
                   "uboot_vboot_verify_img()/AVB. Verificar assinatura e footer "
                   "antes de suspeitar do SEC.")
-    elif "scsi_error" in last:
-        stage = "rpmb_scsi"
-        action = ("SCSI/RPMB falhou apos cert_key e antes de img_ver[]/AVB: "
-                  "conferir metadados da imagem e o caminho de storage; nao "
-                  "repetir teste de header/sechdr.")
+    elif "scsi_error" in last and "imgversion" not in last:
+        # sense=0x6 also appears on healthy B boots right at the autoboot
+        # prompt, so it is noise. A real stop is the *absence* of the next
+        # sprd_get_all_imgversion()/img_ver[] after cert_key.
+        stage = "rpmb_read"
+        action = ("cert_key executou, mas sprd_get_all_imgversion()/img_ver[] "
+                  "nao apareceram; O SCSI sense=0x6 e ruidoso neste board. "
+                  "Repetir a mesma imagem uma vez como controle; se persistir, "
+                  "investigar leitura RPMB, sem mexer em header/sechdr.")
     elif "key_setup" in last or "cert_key" in last:
         stage = "key_setup"
         action = ("Parou em sprd_get_vboot_key()/cert_key, antes do AVB e do "
@@ -446,6 +452,10 @@ def main() -> int:
         if not dev.wait_online(20):
             raise CycleError("aparelho nao esta em ADB device")
         cycle["uid"] = dev.root_check()
+        # mali_kroot is process-local and /data/local/tmp is normally world
+        # writable, but the cycle subdirectory may be absent on a fresh device.
+        # Create it in the same rooted shell before any adb push/dd backup.
+        dev.shell(f"mkdir -p {remote}")
         cycle["fallback_sha256_before"] = dev.sha_device(cfg["fallback_part"])
         if cycle["fallback_sha256_before"] != cfg["fallback_sha256"]:
             raise CycleError("particao fallback mudou; abortando")

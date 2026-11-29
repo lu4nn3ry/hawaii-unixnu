@@ -50,17 +50,22 @@ include_dirs = ["soc:dts"]
 [firmware]
 config = "hawaii"
 dsc = "Platforms/Unisoc/hawaiiPkg/hawaii.dsc"
-fd = "Build/hawaiiPkg/{target}_CLANGDWARF/FV/SILICIUM_UEFI.fd"
+fd = "Build/hawaiiPkg/{target}_CLANGPDB/FV/SILICIUM_UEFI.fd"
 packages = [
   "{uefi}",
   "{tree}/package",
   "{tree}/drivers/DarwinBoot",
   "{edk2}",
-  "{mu_plus}",
-  "{mu_oem_sample}",
+  "{uefi}/Common/Mu",
+  "{uefi}/Common/Mu_OEM_Sample",
   "{uefi}/Platforms/Unisoc",
   "{uefi}/Silicon/Unisoc",
   "{uefi}/Silicon/Silicium",
+]
+submodules = [
+  "Common/Mu",
+  "Common/Mu_OEM_Sample",
+  "Silicon/Silicium/OpensslPkg/Library/OpensslLib/openssl",
 ]
 
 [firmware.defines]
@@ -82,10 +87,11 @@ base = 0x0
 kernel_offset = 0x8000
 ramdisk_offset = 0x5400000
 tags_offset = 0x100
+dtb_offset = 0x1f00000
 pagesize = 2048
 header_version = 2
-kernel_size = 0x182f010
-ramdisk_size = 0x8f53fd
+# Stock cboot expects a raw AArch64 Image, not the generic gzip stream.
+kernel_compression = "none"
 [payload]
 volume = "UNIXNU"
 # ATENÇÃO: 192 MiB excede o tamanho da partição boot (64 MiB).

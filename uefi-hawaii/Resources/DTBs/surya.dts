@@ -16498,161 +16498,68 @@
 			qcom,mode-threshold-currents = <0x00 0x01>;
 
 			regulator-pm6150-l5 {
-				regulator-name = "pm6150_l5";
-				qcom,set = <0x03>;
-				regulator-min-microvolt = <0x27ac40>;
-				regulator-max-microvolt = <0x2ab980>;
-				qcom,init-voltage = <0x27ac40>;
-				qcom,init-mode = <0x02>;
-				phandle = <0x3f8>;
-			};
-		};
-
-		rpmh-regulator-ldoa6 {
-			compatible = "qcom,rpmh-vrm-regulator";
-			mboxes = <0x1b 0x00>;
-			qcom,resource-name = "ldoa6";
-			qcom,regulator-type = "pmic5-ldo";
-			qcom,supported-modes = <0x02 0x04>;
-			qcom,mode-threshold-currents = <0x00 0x01>;
-
-			regulator-pm6150-l6 {
-				regulator-name = "pm6150_l6";
-				qcom,set = <0x03>;
-				regulator-min-microvolt = <0x10b940>;
-				regulator-max-microvolt = <0x13e5c0>;
-				qcom,init-voltage = <0x10b940>;
-				qcom,init-mode = <0x02>;
-				phandle = <0x3f9>;
-			};
-		};
-
-		rpmh-regulator-lmxlvl {
-			compatible = "qcom,rpmh-arc-regulator";
-			mboxes = <0x1b 0x00>;
-			qcom,resource-name = "lmx.lvl";
-
-			regulator-pm6150-l7 {
-				regulator-name = "pm6150_l7_level";
-				qcom,set = <0x03>;
-				regulator-min-microvolt = <0x11>;
-				regulator-max-microvolt = <0x10000>;
-				qcom,init-voltage-level = <0x11>;
-				phandle = <0xa1>;
-			};
-		};
-
-		rpmh-regulator-lcxlvl {
-			compatible = "qcom,rpmh-arc-regulator";
-			mboxes = <0x1b 0x00>;
-			qcom,resource-name = "lcx.lvl";
-
-			regulator-pm6150-l8 {
-				regulator-name = "pm6150_l8_level";
-				qcom,set = <0x03>;
-				regulator-min-microvolt = <0x11>;
-				regulator-max-microvolt = <0x10000>;
-				qcom,init-voltage-level = <0x11>;
-				phandle = <0xa0>;
-			};
-		};
-
-		rpmh-regulator-ldoa9 {
-			compatible = "qcom,rpmh-vrm-regulator";
-			mboxes = <0x1b 0x00>;
-			qcom,resource-name = "ldoa9";
-			qcom,regulator-type = "pmic5-ldo";
-			qcom,supported-modes = <0x02 0x04>;
-			qcom,mode-threshold-currents = <0x00 0x01>;
-
-			regulator-pm6150-l9 {
-				regulator-name = "pm6150_l9";
-				qcom,set = <0x03>;
-				regulator-min-microvolt = <0x98580>;
-				regulator-max-microvolt = <0xb98c0>;
-				qcom,init-voltage = <0x98580>;
-				qcom,init-mode = <0x02>;
-				phandle = <0xbc>;
-			};
-		};
-
-		rpmh-regulator-ldoa10 {
-			compatible = "qcom,rpmh-vrm-regulator";
-			mboxes = <0x1b 0x00>;
-			qcom,resource-name = "ldoa10";
-			qcom,regulator-type = "pmic5-ldo";
-			qcom,supported-modes = <0x02 0x04>;
-			qcom,mode-threshold-currents = <0x00 0x2710>;
-
-			regulator-pm6150-l10 {
-				regulator-name = "pm6150_l10";
-				qcom,set = <0x03>;
-				regulator-min-microvolt = <0x1a3ec0>;
-				regulator-max-microvolt = <0x1bf440>;
-				qcom,init-voltage = <0x1a3ec0>;
-				qcom,init-mode = <0x02>;
-				phandle = <0x31>;
-			};
-		};
-
-		rpmh-regulator-ldoa11 {
-			compatible = "qcom,rpmh-vrm-regulator";
-			mboxes = <0x1b 0x00>;
-			qcom,resource-name = "ldoa11";
-			qcom,regulator-type = "pmic5-ldo";
-			qcom,supported-modes = <0x02 0x04>;
-			qcom,mode-threshold-currents = <0x00 0x01>;
-
-			regulator-pm6150-l11 {
-				regulator-name = "pm6150_l11";
-				qcom,set = <0x03>;
-				regulator-min-microvolt = <0x19e100>;
-				regulator-max-microvolt = <0x1e4600>;
-				qcom,init-voltage = <0x19e100>;
-				qcom,init-mode = <0x02>;
-				phandle = <0x1cc>;
-			};
-		};
-
-		rpmh-regulator-ldoa12 {
-			compatible = "qcom,rpmh-vrm-regulator";
-			mboxes = <0x1b 0x00>;
-			qcom,resource-name = "ldoa12";
-			qcom,regulator-type = "pmic5-ldo";
-			qcom,supported-modes = <0x02 0x04>;
-			qcom,mode-threshold-currents = <0x00 0x01>;
-
-			regulator-pm6150-l12 {
-				regulator-name = "pm6150_l12";
-				qcom,set = <0x03>;
-				regulator-min-microvolt = <0x19e100>;
-				regulator-max-microvolt = <0x1dc900>;
-				qcom,init-voltage = <0x19e100>;
-				qcom,init-mode = <0x02>;
-				phandle = <0x3fa>;
-			};
-		};
-
-		rpmh-regulator-ldoa13 {
-			compatible = "qcom,rpmh-vrm-regulator";
-			mboxes = <0x1b 0x00>;
-			qcom,resource-name = "ldoa13";
-			qcom,regulator-type = "pmic5-ldo";
-			qcom,supported-modes = <0x02 0x04>;
-			qcom,mode-threshold-currents = <0x00 0x01>;
-
-			regulator-pm6150-l13 {
-				regulator-name = "pm6150_l13";
-				qcom,set = <0x03>;
-				regulator-min-microvolt = <0x19e100>;
-				regulator-max-microvolt = <0x1d0d80>;
-				qcom,init-voltage = <0x19e100>;
-				qcom,init-mode = <0x02>;
-				phandle = <0x3fb>;
-			};
-		};
-
-		rpmh-regulator-ldoa14 {
+				regulato<?xml version="1.0" encoding="utf-8"?>
+<theme>
+	<strings>
+		<include name="0000.ui.strings" select="/strings/*"/>
+		<include name="0401.ui.strings" select="/strings/*" locale="0x0001"/>
+		<include name="0404.ui.strings" select="/strings/*" locale="0x0004"/>
+		<include name="0804.ui.strings" select="/strings/*" locale="0x0804"/>
+		<include name="0405.ui.strings" select="/strings/*" locale="0x0005"/>
+		<include name="0406.ui.strings" select="/strings/*" locale="0x0006"/>
+		<include name="0407.ui.strings" select="/strings/*" locale="0x0007"/>
+		<include name="0408.ui.strings" select="/strings/*" locale="0x0008"/>
+		<include name="0409.ui.strings" select="/strings/*"/>
+		<include name="0809.ui.strings" select="/strings/*" locale="0x0809"/>
+		<include name="040a.ui.strings" select="/strings/*" locale="0x000a"/>
+		<include name="080a.ui.strings" select="/strings/*" locale="0x080a"/>
+		<include name="040b.ui.strings" select="/strings/*" locale="0x000b"/>
+		<include name="040c.ui.strings" select="/strings/*" locale="0x000c"/>
+		<include name="040d.ui.strings" select="/strings/*" locale="0x000d"/>
+		<include name="040e.ui.strings" select="/strings/*" locale="0x000e"/>
+		<include name="0410.ui.strings" select="/strings/*" locale="0x0010"/>
+		<include name="0411.ui.strings" select="/strings/*" locale="0x0011"/>
+		<include name="0412.ui.strings" select="/strings/*" locale="0x0012"/>
+		<include name="0413.ui.strings" select="/strings/*" locale="0x0013"/>
+		<include name="0414.ui.strings" select="/strings/*" locale="0x0014"/>
+		<include name="0415.ui.strings" select="/strings/*" locale="0x0015"/>
+		<include name="0416.ui.strings" select="/strings/*" locale="0x0016"/>
+		<include name="0816.ui.strings" select="/strings/*" locale="0x0816"/>
+		<include name="0419.ui.strings" select="/strings/*" locale="0x0019"/>
+		<include name="041b.ui.strings" select="/strings/*" locale="0x001b"/>
+		<include name="041d.ui.strings" select="/strings/*" locale="0x001d"/>
+		<include name="041e.ui.strings" select="/strings/*" locale="0x001e"/>
+		<include name="041f.ui.strings" select="/strings/*" locale="0x001f"/>
+		<include name="0424.ui.strings" select="/strings/*" locale="0x0024"/>
+	</strings>
+	<properties>
+		<string name="FrameWidth" value="480pt"/>
+		<string name="FrameHeight" value="240pt"/>
+		<string name="FrameBackgroundImage" value="${{FrameBackgroundImageSplash}}"/>
+		<string name="FrameIcon" value="${{SetupDirectory}}\setup.exe,0"/>
+		<string name="ConfirmCancelMessage" value="${{ConfirmCancelMessage}}"/>
+		<bool name="RightToLeft" value="${{RightToLeft}}"/>
+		<if filter="SkipOptions">
+			<bool name="SkipOptions" value="true"/>
+			<string name="InstallType" value="Express"/>
+		</if>
+	</properties>
+	<strings>
+		<string name="FrameBackgroundImageSplash" value="${{ResourcesDirectory}}\splash.png"/>
+		<string name="FrameBackgroundImageSplashRTL" value="${{ResourcesDirectory}}\splash_rtl.png"/>
+		<string name="FrameBackgroundImageInstall" value="${{ResourcesDirectory}}\install_bg.png"/>
+		<string name="FrameBackgroundImageInstallRTL" value="${{ResourcesDirectory}}\install_bg_rtl.png"/>
+		<string name="FrameBackgroundImageUninstall" value="${{ResourcesDirectory}}\uninstall_bg.png"/>
+		<string name="FrameBackgroundImageUninstallRTL" value="${{ResourcesDirectory}}\uninstall_bg_rtl.png"/>
+		<string name="FrameBackgroundImagePresentations" value="${{ResourcesDirectory}}\presentations_bg.png"/>
+		<string name="FrameBackgroundImagePresentationsRTL" value="${{ResourcesDirectory}}\presentations_bg_rtl.png"/>
+		<string name="SmallPrimaryButtonPressedImage" value="btn_primary_pressed_90.png"/>
+		<string name="SmallPrimaryButtonDisabledImage" value="btn_disable_90.png"/>
+		<string name="SmallPrimaryButtonEnabledImage" value="btn_primary_90.png"/>
+		<string name="SmallPrimaryButtonFocusImage" value="btn_primary_focus_90.png"/>
+		<string name="MediumPrimaryButtonPressedImage" value="btn_primary_pressed_135.png"/>
+		<string name="MediumPrimaryButtonDisabledImage" value="btn_disable_135.png"/>
+		<string nameor-ldoa14 {
 			compatible = "qcom,rpmh-vrm-regulator";
 			mboxes = <0x1b 0x00>;
 			qcom,resource-name = "ldoa14";

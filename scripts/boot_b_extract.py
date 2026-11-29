@@ -150,15 +150,17 @@ def main():
         return 1
     print("[+] boot_b extraído para /tmp/boot_b no dispositivo")
 
-    # Copiar para o host
+    # Copiar para o host (fora de /tmp: artefatos ficam no projeto)
     print("\nCopiando boot_b para o host...")
-    if not pull_file("/tmp/boot_b", "/tmp/hawaii_boot_b"):
+    host_copy = Path(__file__).resolve().parents[1] / ".local/work/boot_b.extracted.bin"
+    host_copy.parent.mkdir(parents=True, exist_ok=True)
+    if not pull_file("/tmp/boot_b", str(host_copy)):
         print("[!] Falha ao copiar boot_b para o host")
         return 1
-    print("[+] boot_b copiado para /tmp/hawaii_boot_b")
+    print(f"[+] boot_b copiado para {host_copy}")
 
     # Ler e analisar
-    with open("/tmp/hawaii_boot_b", "rb") as f:
+    with host_copy.open("rb") as f:
         data = f.read()
 
     print(f"\n[+] Lido {len(data)} bytes do boot_b")

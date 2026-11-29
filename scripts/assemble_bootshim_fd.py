@@ -9,17 +9,39 @@ Este arquivo é usado como "kernel" no pack_and_sign_boot.py, que verifica
 kernel[0x38:0x3c] == b"ARMd".
 """
 
+import os
 import pathlib
+import shutil
 import struct
 import subprocess
 import sys
 
-BASE_DIR = pathlib.Path("/mnt/d/GitHub/hawaii-unixnu")
-BOOTSHIM_S = BASE_DIR / "uefi-hawaii/BootShim/BootShim.S"
-BOOTSHIM_O = pathlib.Path("/tmp/bootshim.o")
-BOOTSHIM_BIN = pathlib.Path("/tmp/bootshim.bin")
-UEFI_FD = BASE_DIR / "uefi-hawaii/Build/hawaiiPkg/DEBUG_CLANGDWARF/FV/SILICIUM_UEFI.fd"
-OUTPUT = BASE_DIR / "payload/bootshim_fd.bin"
+# Host-independent layout: both repositories are siblings by default, but the
+# caller can override either root (or the output) without editing this script.
+BASE_DIR = pathlib.Path(os.environ.get(
+    "HAWAII_ROOT", pathlib.Path(__file__).resolve().parents[1]))
+UEFI_DIR = pathlib.Path(os.environ.get(
+    "UEFI_HAWAII_DIR", BASE_DIR.parent / "uefi-hawaii"))
+BUILD_DIR = BASE_DIR / ".local/work/build"
+BOOTSHIM_S = UEFI_DIR / "BootShim/BootShim.S"
+BOOTSHIM_O = pathlib.Path(os.environ.get(
+    "BOOTSHIM_OBJ", str(BUILD_DIR / "bootshim.o")))
+BOOTSHIM_BIN = pathlib.Path(os.environ.get(
+    "BOOTSHIM_BIN", str(BUILD_DIR / "bootshim.bin")))
+
+
+def _find_uefi_fd():
+    for build in ("DEBUG_CLANGDWARF", "DEBUG_CLANGPDB"):
+        candidate = UEFI_DIR / f"Build/hawaiiPkg/{build}/FV/SILICIUM_UEFI.fd"
+        if candidate.is_file():
+            return candidate
+    return UEFI_DIR / "Build/hawaiiPkg/DEBUG_CLANGDWARF/FV/SILICIUM_UEFI.fd"
+
+
+UEFI_FD = _find_uefi_fd()
+BUILD_DIR.mkdir(parents=True, exist_ok=True)
+OUTPUT = pathlib.Path(os.environ.get(
+    "BOOTSHIM_FD_OUT", str(BUILD_DIR / "bootshim_fd.bin")))
 
 FD_BASE = 0x80800000
 FD_SIZE = 0x400000
@@ -30,12 +52,16 @@ ARM64_HEADER_MAGIC = b"ARMd"
 ARM64_HEADER_SIZE = 0x40  # 64 bytes o suficiente para conter o magic em 0x38
 
 
+CC = (["aarch64-linux-gnu-gcc"] if shutil.which("aarch64-linux-gnu-gcc")
+      else ["clang", "--target=aarch64-none-elf"])
+OBJCOPY = (["aarch64-linux-gnu-objcopy"]
+           if shutil.which("aarch64-linux-gnu-objcopy") else ["llvm-objcopy"])
+
+
 def compile_bootshim():
     """Compila o BootShim.S para objeto ARM64."""
     print("Compilando BootShim...")
-    clang = "aarch64-linux-gnu-gcc"
-    cmd = [
-        clang,
+    cmd = CC + [
         "-c",
         "-DFD_BASE=0x80800000",
         "-DFD_SIZE=0x400000",
@@ -55,13 +81,7 @@ def compile_bootshim():
 def convert_to_binary():
     """Converte o objeto ELF para binário bruto."""
     print("Convertendo para binário...")
-    objcopy = "aarch64-linux-gnu-objcopy"
-    cmd = [
-        objcopy,
-        "-O", "binary",
-        str(BOOTSHIM_O),
-        str(BOOTSHIM_BIN),
-    ]
+    cmd = OBJCOPY + ["-O", "binary", str(BOOTSHIM_O), str(BOOTSHIM_BIN)]
     result = subprocess.run(cmd, capture_output=True, text=True)
     if result.returncode != 0:
         print(f"Erro na conversão: {result.stderr}")

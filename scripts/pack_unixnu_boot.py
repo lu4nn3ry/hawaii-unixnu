@@ -48,6 +48,18 @@ def build_unixnu_boot(base_path, bootshim_fd_path, payload_path, output_path,
     h = bootimg.parse(base)
     ps = h["page_size"]
 
+    # cboot reads the DTB from the stock file offset (0x2125800) and walks the
+    # kernel_size field to find the ramdisk. Keep both header sizes at their
+    # stock values and zero-pad the replacement payloads to those exact sizes;
+    # otherwise load_fixup_dt_img() sees garbage and faults right after
+    # set_root_of_trust, before the BootShim ever runs.
+    stock = bootimg.offsets(h)
+    kernel_slot = stock["ramdisk"][0] - ps
+    ramdisk_slot = stock["dtb"][0] - stock["ramdisk"][0]
+    if ((h["kernel_size"] + ps - 1) // ps * ps != kernel_slot or
+            (h["ramdisk_size"] + ps - 1) // ps * ps != ramdisk_slot):
+        sys.exit("stock DTB layout mismatch; cannot preserve DTB offset")
+
     print(f"Boot base: {base_path} ({len(base)} bytes)")
     print(f"  kernel_size: {h.get('kernel_size')}")
     print(f"  ramdisk_size: {h.get('ramdisk_size')}")
@@ -66,18 +78,20 @@ def build_unixnu_boot(base_path, bootshim_fd_path, payload_path, output_path,
     parts = []
     hashed = []
 
-    def emit(data):
+    def emit(data, target=None):
+        target = target if target is not None else len(data) + (-len(data)) % ps
+        if len(data) > target:
+            sys.exit(f"payload de {len(data)} bytes excede o slot de {target}")
         parts.append(data)
-        pad = (-len(data)) % ps
-        if pad:
-            parts.append(b"\x00" * pad)
+        if len(data) < target:
+            parts.append(b"\x00" * (target - len(data)))
 
     # Kernel = BootShim + UEFI FD
-    emit(bootshim_fd)
+    emit(bootshim_fd, kernel_slot)
     hashed.append(bootshim_fd)
 
     # Ramdisk = payload FAT
-    emit(payload_fat)
+    emit(payload_fat, ramdisk_slot)
     hashed.append(payload_fat)
 
     # DTB do boot base
@@ -92,14 +106,10 @@ def build_unixnu_boot(base_path, bootshim_fd_path, payload_path, output_path,
     # Cabeçalho Android v2 (cópia do base com atualizações)
     hdr = bytearray(base[:ps])
 
-    # Atualizar kernel_size
-    struct.pack_into("<I", hdr, 0x08, len(bootshim_fd))
-    print(f"  kernel_size: {len(bootshim_fd)} (0x{len(bootshim_fd):x})")
-
-    # Atualizar ramdisk_size
-    struct.pack_into("<I", hdr, 0x10, len(payload_fat))
-    h["ramdisk_size"] = len(payload_fat)
-    print(f"  ramdisk_size: {len(payload_fat)} (0x{len(payload_fat):x})")
+    # Os campos de tamanho permanecem os da stock; cboot usa-os para localizar
+    # o DTB no offset original. Os payloads ja foram preenchidos ate esses slots.
+    print(f"  kernel: {len(bootshim_fd)} bytes em slot de {kernel_slot}")
+    print(f"  ramdisk: {len(payload_fat)} bytes em slot de {ramdisk_slot}")
 
     # Atualizar cmdline se necessário
     if cmdline_extra:

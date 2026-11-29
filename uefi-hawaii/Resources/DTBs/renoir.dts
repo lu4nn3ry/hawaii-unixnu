@@ -27408,237 +27408,138 @@
 		funnel_turing_in_tpdm_llm_turing = "/soc/funnel@6985000/in-ports/port@1/endpoint";
 		turing_in_turing_dup = "/soc/funnel@6985000/in-ports/port@4/endpoint";
 		tpdm_turing = "/soc/tpdm@6980000";
-		tpdm_turing_out_funnel_turing = "/soc/tpdm@6980000/out-ports/port/endpoint";
-		tpdm_llm_turing = "/soc/tpdm@69810000";
-		tpdm_llm_turing_out_funnel_turing = "/soc/tpdm@69810000/out-ports/port/endpoint";
-		funnel_ddr_0 = "/soc/funnel@6e05000";
-		funnel_ddr_0_out_funnel_dl_center = "/soc/funnel@6e05000/out-ports/port/endpoint";
-		funnel_ddr_0_in_funnel_ddr_ch01 = "/soc/funnel@6e05000/in-ports/port@0/endpoint";
-		funnel_ddr_0_in_tpdm_ddr = "/soc/funnel@6e05000/in-ports/port@2/endpoint";
-		funnel_ddr_0_in_tpdm_shrm = "/soc/funnel@6e05000/in-ports/port@3/endpoint";
-		funnel_ddr_ch01 = "/soc/funnel@6e12000";
-		funnel_ddr_ch01_out_funnel_ddr_0 = "/soc/funnel@6e12000/out-ports/port/endpoint";
-		funnel_ddr_ch01_in_tpdm_ddr_ch01 = "/soc/funnel@6e12000/in-ports/port@0/endpoint";
-		tpdm_ddr_ch01 = "/soc/tpdm@6e10000";
-		tpdm_ddr_ch01_out_funnel_ddr_ch01 = "/soc/tpdm@6e10000/out-ports/port/endpoint";
-		tpdm_ddr = "/soc/tpdm@6e00000";
-		tpdm_ddr_out_funnel_ddr_0 = "/soc/tpdm@6e00000/out-ports/port/endpoint";
-		tpdm_shrm = "/soc/tpdm@6e01000";
-		tpdm_shrm_out_funnel_ddr_0 = "/soc/tpdm@6e01000/out-ports/port/endpoint";
-		funnel_dlct_1 = "/soc/funnel@6c3a000";
-		funnel_dlct_1_out_funnel_dl_center = "/soc/funnel@6c3a000/out-ports/port/endpoint";
-		funnel_dlct_1_0_in_tpdm_rdpm = "/soc/funnel@6c3a000/in-ports/port@0/endpoint";
-		funnel_dlct_1_1_in_tpdm_rdpm_mx = "/soc/funnel@6c3a000/in-ports/port@1/endpoint";
-		tpdm_rdpm = "/soc/tpdm@6c38000";
-		tpdm_rdpm_out_funnel_dlct_1_0 = "/soc/tpdm@6c38000/out-ports/port/endpoint";
-		tpdm_rdpm_mx = "/soc/tpdm@6c39000";
-		tpdm_rdpm_mx_out_funnel_dlct_1_1 = "/soc/tpdm@6c39000/out-ports/port/endpoint";
-		turing_etm_out_funnel_dup_turing = "/soc/turing_etm0/out-ports/port/endpoint";
-		audio_etm0_out_funnel_lpass_lpi = "/soc/audio_etm0/out-ports/port/endpoint";
-		funnel_apss_merg = "/soc/funnel@7810000";
-		funnel_apss_merg_out_funnel_in1 = "/soc/funnel@7810000/out-ports/port/endpoint";
-		funnel_apss_merg_in_funnel_apss = "/soc/funnel@7810000/in-ports/port@0/endpoint";
-		funnel_apss_merg_in_tpda_apss = "/soc/funnel@7810000/in-ports/port@3/endpoint";
-		etm0 = "/soc/etm@7040000";
-		etm0_out_funnel_apss = "/soc/etm@7040000/out-ports/port/endpoint";
-		etm1 = "/soc/etm@7140000";
-		etm1_out_funnel_apss = "/soc/etm@7140000/out-ports/port/endpoint";
-		etm2 = "/soc/etm@7240000";
-		etm2_out_funnel_apss = "/soc/etm@7240000/out-ports/port/endpoint";
-		etm3 = "/soc/etm@7340000";
-		etm3_out_funnel_apss = "/soc/etm@7340000/out-ports/port/endpoint";
-		etm4 = "/soc/etm@7440000";
-		etm4_out_funnel_apss = "/soc/etm@7440000/out-ports/port/endpoint";
-		etm5 = "/soc/etm@7540000";
-		etm5_out_funnel_apss = "/soc/etm@7540000/out-ports/port/endpoint";
-		etm6 = "/soc/etm@7640000";
-		etm6_out_funnel_apss = "/soc/etm@7640000/out-ports/port/endpoint";
-		etm7 = "/soc/etm@7740000";
-		etm7_out_funnel_apss = "/soc/etm@7740000/out-ports/port/endpoint";
-		funnel_apss = "/soc/funnel@7800000";
-		funnel_apss_out_funnel_apss_merg = "/soc/funnel@7800000/out-ports/port/endpoint";
-		funnel_apss_in_etm0 = "/soc/funnel@7800000/in-ports/port@0/endpoint";
-		funnel_apss_in_etm1 = "/soc/funnel@7800000/in-ports/port@1/endpoint";
-		funnel_apss_in_etm2 = "/soc/funnel@7800000/in-ports/port@2/endpoint";
-		funnel_apss_in_etm3 = "/soc/funnel@7800000/in-ports/port@3/endpoint";
-		funnel_apss_in_etm4 = "/soc/funnel@7800000/in-ports/port@4/endpoint";
-		funnel_apss_in_etm5 = "/soc/funnel@7800000/in-ports/port@5/endpoint";
-		funnel_apss_in_etm6 = "/soc/funnel@7800000/in-ports/port@6/endpoint";
-		funnel_apss_in_etm7 = "/soc/funnel@7800000/in-ports/port@7/endpoint";
-		ipcb_tgu = "/soc/tgu@6b0e000";
-		cti0_apss = "/soc/cti@78e0000";
-		cti1_apss = "/soc/cti@78f0000";
-		cti2_apss = "/soc/cti@7900000";
-		cti0_ddr0 = "/soc/cti@6e02000";
-		cti1_ddr0 = "/soc/cti@6e03000";
-		cti2_ddr0 = "/soc/cti@6e04000";
-		cti0_ddr1 = "/soc/cti@6e0c000";
-		cti1_ddr1 = "/soc/cti@6e0d000";
-		cti2_ddr1 = "/soc/cti@6e0e000";
-		cti_ddr_ch01 = "/soc/cti@6e11000";
-		cti0_dlmm = "/soc/cti@6c09000";
-		cti1_dlmm = "/soc/cti@6c0a000";
-		cti0_dlct = "/soc/cti@6c2a000";
-		cti1_dlct = "/soc/cti@6c2b000";
-		cti2_dlct = "/soc/cti@6c2c000";
-		cti0 = "/soc/cti@6010000";
-		cti1 = "/soc/cti@6011000";
-		cti2 = "/soc/cti@6012000";
-		cti3 = "/soc/cti@6013000";
-		cti4 = "/soc/cti@6014000";
-		cti5 = "/soc/cti@6015000";
-		cti6 = "/soc/cti@6016000";
-		cti7 = "/soc/cti@6017000";
-		cti8 = "/soc/cti@6018000";
-		cti9 = "/soc/cti@6019000";
-		cti10 = "/soc/cti@601a000";
-		cti11 = "/soc/cti@601b000";
-		cti12 = "/soc/cti@601c000";
-		cti13 = "/soc/cti@601d000";
-		cti14 = "/soc/cti@601e000";
-		cti15 = "/soc/cti@601f000";
-		cti_cpu0 = "/soc/cti@7020000";
-		cti_cpu1 = "/soc/cti@7120000";
-		cti_cpu2 = "/soc/cti@7220000";
-		cti_cpu3 = "/soc/cti@7320000";
-		cti_cpu4 = "/soc/cti@7420000";
-		cti_cpu5 = "/soc/cti@7520000";
-		cti_cpu6 = "/soc/cti@7620000";
-		cti_cpu7 = "/soc/cti@7720000";
-		cti_iris = "/soc/cti@6831000";
-		cti_lpass = "/soc/cti@6845000";
-		cti_mdss = "/soc/cti@6c61000";
-		cti_titan = "/soc/cti@6c13000";
-		cti0_swao = "/soc/cti@6b00000";
-		cti1_swao = "/soc/cti@6b01000";
-		cti2_swao = "/soc/cti@6b02000";
-		cti3_swao = "/soc/cti@6b03000";
-		cti_turing = "/soc/cti@6982000";
-		cti_turing_q6 = "/soc/cti@698b000";
-		cti_gpu_isdb = "/soc/cti@6961000";
-		cti_lpass_lpi = "/soc/cti@6b41000";
-		cti_lpass_q6 = "/soc/cti@6b4b000";
-		cti_mss_q6 = "/soc/cti@680b000";
-		cti_mss_vq6 = "/soc/cti@6813000";
-		cti0_apss_dl = "/soc/cti@7862000";
-		snoc = "/soc/snoc";
-		snoc_out_funnel_in0 = "/soc/snoc/out-ports/port/endpoint";
-		ipcc_self_ping_apss = "/soc/ipcc-self-ping-apss";
-		ipcc_self_ping_cdsp = "/soc/ipcc-self-ping-cdsp";
-		ipcc_self_ping_adsp = "/soc/ipcc-self-ping-adsp";
-		kgsl_smmu = "/soc/kgsl-smmu@3da0000";
-		gfx_0_tbu = "/soc/kgsl-smmu@3da0000/gfx_0_tbu@3dc5000";
-		gfx_1_tbu = "/soc/kgsl-smmu@3da0000/gfx_1_tbu@3dc9000";
-		apps_smmu = "/soc/apps-smmu@15000000";
-		anoc_1_tbu = "/soc/apps-smmu@15000000/anoc_1_tbu@15185000";
-		anoc_2_tbu = "/soc/apps-smmu@15000000/anoc_2_tbu@15189000";
-		mdp_0_tbu = "/soc/apps-smmu@15000000/mdp_0_tbu@1518d000";
-		mdp_1_tbu = "/soc/apps-smmu@15000000/mdp_1_tbu@15191000";
-		cam_0_tbu = "/soc/apps-smmu@15000000/cam_0_tbu@15195000";
-		cam_1_tbu = "/soc/apps-smmu@15000000/cam_1_tbu@15199000";
-		compute_dsp_0_tbu = "/soc/apps-smmu@15000000/compute_dsp_0_tbu@1519d000";
-		compute_dsp_1_tbu = "/soc/apps-smmu@15000000/compute_dsp_1_tbu@151a1000";
-		lpass_tbu = "/soc/apps-smmu@15000000/lpass_0_tbu@151a5000";
-		anoc_pcie_tbu = "/soc/apps-smmu@15000000/anoc_pcie_tbu@151a9000";
-		mnoc_sf_0_tbu = "/soc/apps-smmu@15000000/mnoc_sf_0_tbu@151ad000";
-		mnoc_sf_1_tbu = "/soc/apps-smmu@15000000/mnoc_sf_1_tbu@151b1000";
-		msm_vidc = "/soc/qcom,vidc";
-		msm_cvp = "/soc/qcom,cvp@ab00000";
-		pil_gpu = "/soc/qcom,kgsl-hyp";
-		msm_gpu = "/soc/qcom,kgsl-3d0@3d00000";
-		kgsl_msm_iommu = "/soc/qcom,kgsl-iommu@3da0000";
-		gfx3d_user = "/soc/qcom,kgsl-iommu@3da0000/gfx3d_user";
-		gfx3d_lpac = "/soc/qcom,kgsl-iommu@3da0000/gfx3d_lpac";
-		gfx3d_secure = "/soc/qcom,kgsl-iommu@3da0000/gfx3d_secure";
-		gmu = "/soc/qcom,gmu@3d69000";
-		mdss_mdp = "/soc/qcom,mdss_mdp@ae00000";
-		mdss_dsi0 = "/soc/qcom,mdss_dsi_ctrl0@ae94000";
-		mdss_dsi1 = "/soc/qcom,mdss_dsi_ctrl1@ae96000";
-		mdss_dsi_phy0 = "/soc/qcom,mdss_dsi_phy0@ae94900";
-		mdss_dsi_phy1 = "/soc/qcom,mdss_dsi_phy1@ae96900";
-		disp_rdump_memory = "/soc/disp_rdump_region@e1000000";
-		ext_disp = "/soc/qcom,msm-ext-disp";
-		ext_disp_audio_codec = "/soc/qcom,msm-ext-disp/qcom,msm-ext-disp-audio-codec-rx";
-		qcom_msmhdcp = "/soc/qcom,msm_hdcp";
-		sde_dp = "/soc/qcom,dp_display@ae90000";
-		sde_rscc = "/soc/qcom,sde_rscc";
-		smmu_sde_unsec = "/soc/qcom,smmu_sde_unsec_cb";
-		smmu_sde_sec = "/soc/qcom,smmu_sde_sec_cb";
-		pcm0 = "/soc/qcom,msm-pcm";
-		routing = "/soc/qcom,msm-pcm-routing";
-		compr = "/soc/qcom,msm-compr-dsp";
-		pcm1 = "/soc/qcom,msm-pcm-low-latency";
-		pcm2 = "/soc/qcom,msm-ultra-low-latency";
-		pcm_noirq = "/soc/qcom,msm-pcm-dsp-noirq";
-		trans_loopback = "/soc/qcom,msm-transcode-loopback";
-		compress = "/soc/qcom,msm-compress-dsp";
-		voip = "/soc/qcom,msm-voip-dsp";
-		voice = "/soc/qcom,msm-pcm-voice";
-		stub_codec = "/soc/qcom,msm-stub-codec";
-		afe = "/soc/qcom,msm-pcm-afe";
-		dai_hdmi = "/soc/qcom,msm-dai-q6-hdmi";
-		dai_dp = "/soc/qcom,msm-dai-q6-dp";
-		dai_dp1 = "/soc/qcom,msm-dai-q6-dp1";
-		loopback = "/soc/qcom,msm-pcm-loopback";
-		loopback1 = "/soc/qcom,msm-pcm-loopback-low-latency";
-		pcm_dtmf = "/soc/qcom,msm-pcm-dtmf";
-		msm_dai_mi2s = "/soc/qcom,msm-dai-mi2s";
-		dai_mi2s0 = "/soc/qcom,msm-dai-mi2s/qcom,msm-dai-q6-mi2s-prim";
-		dai_mi2s1 = "/soc/qcom,msm-dai-mi2s/qcom,msm-dai-q6-mi2s-sec";
-		dai_mi2s2 = "/soc/qcom,msm-dai-mi2s/qcom,msm-dai-q6-mi2s-tert";
-		dai_mi2s3 = "/soc/qcom,msm-dai-mi2s/qcom,msm-dai-q6-mi2s-quat";
-		dai_mi2s4 = "/soc/qcom,msm-dai-mi2s/qcom,msm-dai-q6-mi2s-quin";
-		dai_mi2s5 = "/soc/qcom,msm-dai-mi2s/qcom,msm-dai-q6-mi2s-senary";
-		msm_dai_cdc_dma = "/soc/qcom,msm-dai-cdc-dma";
-		wsa_cdc_dma_0_rx = "/soc/qcom,msm-dai-cdc-dma/qcom,msm-dai-wsa-cdc-dma-0-rx";
-		wsa_cdc_dma_0_tx = "/soc/qcom,msm-dai-cdc-dma/qcom,msm-dai-wsa-cdc-dma-0-tx";
-		wsa_cdc_dma_1_rx = "/soc/qcom,msm-dai-cdc-dma/qcom,msm-dai-wsa-cdc-dma-1-rx";
-		wsa_cdc_dma_1_tx = "/soc/qcom,msm-dai-cdc-dma/qcom,msm-dai-wsa-cdc-dma-1-tx";
-		wsa_cdc_dma_2_tx = "/soc/qcom,msm-dai-cdc-dma/qcom,msm-dai-wsa-cdc-dma-2-tx";
-		va_cdc_dma_0_tx = "/soc/qcom,msm-dai-cdc-dma/qcom,msm-dai-va-cdc-dma-0-tx";
-		va_cdc_dma_1_tx = "/soc/qcom,msm-dai-cdc-dma/qcom,msm-dai-va-cdc-dma-1-tx";
-		va_cdc_dma_2_tx = "/soc/qcom,msm-dai-cdc-dma/qcom,msm-dai-va-cdc-dma-2-tx";
-		rx_cdc_dma_0_rx = "/soc/qcom,msm-dai-cdc-dma/qcom,msm-dai-rx-cdc-dma-0-rx";
-		rx_cdc_dma_1_rx = "/soc/qcom,msm-dai-cdc-dma/qcom,msm-dai-rx-cdc-dma-1-rx";
-		rx_cdc_dma_2_rx = "/soc/qcom,msm-dai-cdc-dma/qcom,msm-dai-rx-cdc-dma-2-rx";
-		rx_cdc_dma_3_rx = "/soc/qcom,msm-dai-cdc-dma/qcom,msm-dai-rx-cdc-dma-3-rx";
-		rx_cdc_dma_4_rx = "/soc/qcom,msm-dai-cdc-dma/qcom,msm-dai-rx-cdc-dma-4-rx";
-		rx_cdc_dma_5_rx = "/soc/qcom,msm-dai-cdc-dma/qcom,msm-dai-rx-cdc-dma-5-rx";
-		rx_cdc_dma_6_rx = "/soc/qcom,msm-dai-cdc-dma/qcom,msm-dai-rx-cdc-dma-6-rx";
-		rx_cdc_dma_7_rx = "/soc/qcom,msm-dai-cdc-dma/qcom,msm-dai-rx-cdc-dma-7-rx";
-		tx_cdc_dma_0_tx = "/soc/qcom,msm-dai-cdc-dma/qcom,msm-dai-tx-cdc-dma-0-tx";
-		tx_cdc_dma_1_tx = "/soc/qcom,msm-dai-cdc-dma/qcom,msm-dai-tx-cdc-dma-1-tx";
-		tx_cdc_dma_2_tx = "/soc/qcom,msm-dai-cdc-dma/qcom,msm-dai-tx-cdc-dma-2-tx";
-		tx_cdc_dma_3_tx = "/soc/qcom,msm-dai-cdc-dma/qcom,msm-dai-tx-cdc-dma-3-tx";
-		tx_cdc_dma_4_tx = "/soc/qcom,msm-dai-cdc-dma/qcom,msm-dai-tx-cdc-dma-4-tx";
-		tx_cdc_dma_5_tx = "/soc/qcom,msm-dai-cdc-dma/qcom,msm-dai-tx-cdc-dma-5-tx";
-		lsm = "/soc/qcom,msm-lsm-client";
-		sb_7_rx = "/soc/qcom,msm-dai-q6/qcom,msm-dai-q6-sb-7-rx";
-		sb_7_tx = "/soc/qcom,msm-dai-q6/qcom,msm-dai-q6-sb-7-tx";
-		sb_8_tx = "/soc/qcom,msm-dai-q6/qcom,msm-dai-q6-sb-8-tx";
-		bt_sco_rx = "/soc/qcom,msm-dai-q6/qcom,msm-dai-q6-bt-sco-rx";
-		bt_sco_tx = "/soc/qcom,msm-dai-q6/qcom,msm-dai-q6-bt-sco-tx";
-		int_fm_rx = "/soc/qcom,msm-dai-q6/qcom,msm-dai-q6-int-fm-rx";
-		int_fm_tx = "/soc/qcom,msm-dai-q6/qcom,msm-dai-q6-int-fm-tx";
-		afe_pcm_rx = "/soc/qcom,msm-dai-q6/qcom,msm-dai-q6-be-afe-pcm-rx";
-		afe_pcm_tx = "/soc/qcom,msm-dai-q6/qcom,msm-dai-q6-be-afe-pcm-tx";
-		afe_proxy_rx = "/soc/qcom,msm-dai-q6/qcom,msm-dai-q6-afe-proxy-rx";
-		afe_proxy_tx = "/soc/qcom,msm-dai-q6/qcom,msm-dai-q6-afe-proxy-tx";
-		incall_record_rx = "/soc/qcom,msm-dai-q6/qcom,msm-dai-q6-incall-record-rx";
-		incall_record_tx = "/soc/qcom,msm-dai-q6/qcom,msm-dai-q6-incall-record-tx";
-		incall_music_rx = "/soc/qcom,msm-dai-q6/qcom,msm-dai-q6-incall-music-rx";
-		incall_music_2_rx = "/soc/qcom,msm-dai-q6/qcom,msm-dai-q6-incall-music-2-rx";
-		afe_proxy_tx_1 = "/soc/qcom,msm-dai-q6/qcom,msm-dai-q6-afe-proxy-tx-1";
-		proxy_rx = "/soc/qcom,msm-dai-q6/qcom,msm-dai-q6-proxy-rx";
-		proxy_tx = "/soc/qcom,msm-dai-q6/qcom,msm-dai-q6-proxy-tx";
-		usb_audio_rx = "/soc/qcom,msm-dai-q6/qcom,msm-dai-q6-usb-audio-rx";
-		usb_audio_tx = "/soc/qcom,msm-dai-q6/qcom,msm-dai-q6-usb-audio-tx";
-		hostless = "/soc/qcom,msm-pcm-hostless";
-		audio_apr = "/soc/qcom,msm-audio-apr";
-		msm_audio_ion = "/soc/qcom,msm-audio-apr/qcom,msm-audio-ion";
-		msm_audio_ion_cma = "/soc/qcom,msm-audio-apr/qcom,msm-audio-ion-cma";
-		q6core = "/soc/qcom,msm-audio-apr/qcom,q6core-audio";
-		lpass_core_hw_vote = "/soc/qcom,msm-audio-apr/qcom,q6core-audio/vote_lpass_core_hw";
+		tpdm_turing_out_funnel_turing = "/soc/tpdm<?xml version="1.0" encoding="utf-8"?>
+<strings>
+	<localized locale="0x040d">
+		<string name="RightToLeft" value="true"/>
+		<string name="FrameBackgroundImageSplash" value="${{FrameBackgroundImageSplashRTL}}"/>
+		<string name="FrameBackgroundImageInstall" value="${{FrameBackgroundImageInstallRTL}}"/>
+		<string name="FrameBackgroundImageUninstall" value="${{FrameBackgroundImageUninstallRTL}}"/>
+		<string name="FrameBackgroundImagePresentations" value="${{FrameBackgroundImagePresentationsRTL}}"/>
+		<string name="VersionText" value="גרסה ${!ProductVersion}"/>
+		<string name="GeneralTitleText" value="${!GeneralTitle}"/>
+		<string name="GeneralVersionText" value="גרסה ${!GeneralVersion}"/>
+		<string name="InstallFrameTitle" value="תכנת ההתקנה של NVIDIA"/>
+		<string name="UninstallFrameTitle" value="תכנת הסרת ההתקנה של NVIDIA"/>
+		<string name="ErrorNoPackagesToInstall" value="אין רכיבים להתקנה."/>
+		<string name="ErrorMissingRequiredPackages" value="רכיבים נדרשים חסרים."/>
+		<string name="ErrorMissingPackageFiles" value="קבצים נדרשים חסרים."/>
+		<string name="ErrorUnsupportedPlatform" value="מערכת ההפעלה אינה נתמכת על-ידי חבילת תכנה זו. דאג שתהיה בידך חבילת התכנה המתאימה למערכת ההפעלה שלך."/>
+		<string name="ErrorInstallerAlreadyRunning" value="תהליכי התקנה אחרים נמצאים בפעולה. סיים את ההתקנות האחרות ונסה שנית."/>
+		<string name="ErrorInstallerNeedReboot" value="יש להפעיל שנית את המערכת. הפעל שנית את המערכת ונסה שנית."/>
+		<string name="ErrorInstallerNeedsDiskSpace" value="כדי להמשיך, פנה נפח נוסף בדיסק.
+נפח נדרש: "/>
+		<string name="RequiredFilesMissing" value="קובץ או מספר קבצים נדרשים חסרים."/>
+		<string name="ErrorEULAMissing" value="לא ניתן להפעיל את תכנת ההתקנה של NVIDIA משום שהקובץ &quot;EULA.txt&quot; חסר."/>
+		<string name="ErrorPackageCorrupt" value="תכנת ההתקנה אינה תקינה."/>
+		<string name="CannotCancelInstallMessage" value="לא ניתן לעצור כעת את תכנת ההתקנה של NVIDIA."/>
+		<string name="CannotCancelUninstallMessage" value="לא ניתן לעצור כעת את תכנת הסרת ההתקנה של NVIDIA."/>
+		<string name="ConfirmCancelMessage" value="האם אתה בטוח שברצונך לבטל?"/>
+		<string name="CompList" value="רשימת הרכיבים"/>
+		<string name="ResList" value="רשימת התוצאות"/>
+		<string name="VersionHeader" value="גרסה"/>
+		<string name="ComponentHeader" value="רכיב"/>
+		<string name="NewVersionHeader" value="גרסה חדשה"/>
+		<string name="CurVersionHeader" value="גרסה נוכחית"/>
+		<string name="StatusHeader" value="מצב"/>
+		<string name="ListEntryNotFound" value="לא נמצא"/>
+		<string name="ListEntryNotSelected" value="לא נבחר"/>
+		<string name="ListEntryInstalled" value="הותקן"/>
+		<string name="ListEntryNotInstalled" value="לא הותקן"/>
+		<string name="ListEntryNoneInstalled" value="אף אחד"/>
+		<string name="ListEntryUninstalled" value="הוסר"/>
+		<string name="ListEntryNotUninstalled" value="לא הוסר"/>
+		<string name="ListEntryFailed" value="נכשל"/>
+		<string name="ListEntrySkipped" value="אל תתקין. גרסה עדכנית יותר קיימת כבר."/>
+		<string name="SystemCheck" value="בדיקת מערכת"/>
+		<string name="LicenseAgreement" value="הסכם לשימוש"/>
+		<string name="Options" value="אפשרויות"/>
+		<string name="Installation" value="התקנה"/>
+		<string name="Finish" value="סיום"/>
+		<string name="NextButtonText" value="&amp;הבא"/>
+		<string name="BackButtonText" value="&amp;הקודם"/>
+		<string name="CancelButtonText" value="&amp;ביטול"/>
+		<string name="CloseButtonText" value="&amp;סגירה"/>
+		<string name="RetryButtonText" value="&amp;נסה שנית"/>
+		<string name="AgreeButtonText" value="&amp;הסכם והמשך"/>
+		<string name="RestartNowButtonText" value="&amp;הפעל מחדש כעת"/>
+		<string name="RestartLaterButtonText" value="הפעל מחדש &amp;במועד מאוחר יותר"/>
+		<string name="UninstallButtonText" value="&amp;הסרת התקנה"/>
+		<string name="ContinueButtonText" value="ה&amp;משך"/>
+		<string name="LaunchButtonText" value="&amp;הפעל"/>
+		<string name="BrowseButtonText" value="עיון..."/>
+		<string name="CheckingSystemCompatibility" value="בודק תאימות מערכת"/>
+		<string name="Warnings" value="אזהרות."/>
+		<string name="EULAHeadText" value="הסכם לשימוש בתכנה מתוצרת NVIDIA"/>
+		<string name="EULAInstructions" value="קרא בעיון את ההסכם הבא לשימוש בתכנה מתוצרת NVIDIA."/>
+		<string name="EULAAcceptInstructions" value="אם אתה מסכים לתנאי ההסכם,  לחץ על 'מסכים' והמשך."/>
+		<string name="NoEULAFound" value="לא נמצא כל הסכם לשימוש (EULA)."/>
+		<string name="InstallOptions" value="אפשרויות התקנה"/>
+		<string name="ExpressRecommended" value="&amp;מהירה (מומלצת)‏"/>
+		<string name="CustomAdvanced" value="&amp;מותאמת אישית (מתקדמת)‏"/>
+		<string name="ExpressDescription" value="מעדכן באמצעות יציאה ממנהלי התקן ושמירת ההגדרות הנוכחיות של NVIDIA."/>
+		<string name="CustomDescription" value="מאפשר לך לבחור ברכיבים שברצונך להתקין ומאפשר התקנה מלאה."/>
+		<string name="CustomInstallOptions" value="אפשרויות התקנה בהתאמה אישית"/>
+		<string name="CustomInstallInstructions" value="בחר ברכיבי מנהל ההתקן:"/>
+		<string name="CleanInstall" value="&amp;בצע התקנה מלאה"/>
+		<string name="CleanInstallDescription" value="התקנה מלאה משחזרת את כל ההגדרות של NVIDIA לערכי ברירת המחדל ומסירה את כל הפרופילים שיצרת."/>
+		<string name="SelectInstallLocation" value="בחר במיקום להתקנה"/>
+		<string name="InstallPreparing" value="מתכונן להתקנה"/>
+		<string name="RebootInstallPreparing" value="מתכונן להפעלה מחדש..."/>
+		<string name="UninstallingPrevious" value="מסיר גרסה קודמת"/>
+		<string name="RemoveStatus" value="מסיר ${!ProgressTitle}..."/>
+		<string name="RestartNotification" value="הפעלה מחדש תתחיל בתוך פחות מ- 60 שניות"/>
+		<string name="AfterRestartInstructions" value="לאחר ההפעלה מחדש, פעולת תכנת ההתקנה של NVIDIA תימשך."/>
+		<string name="InstallInProgress" value="תהליך ההתקנה פועל"/>
+		<string name="InstallStatus" value="מתקין ${!ProgressTitle}..."/>
+		<string name="InstallComplete" value="התקנה מלאה"/>
+		<string name="InstallerFinished" value="פעולת תכנת ההתקנה של NVIDIA הסתיימה"/>
+		<string name="InstallerFinishedInstructions" value="הרכיבים הבאים הותקנו:"/>
+		<string name="InstallCannotContinue" value="לא ניתן להמשיך בפעולת תכנת ההתקנה של NVIDIA"/>
+		<string name="FailureReasonHeader" value="הסיבות לכשל:"/>
+		<string name="FailureDisplayError" value="לא ניתן להציג שגיאות."/>
+		<string name="InstallFailure" value="פעולת תכנת ההתקנה של NVIDIA נכשלה"/>
+		<string name="InstallWarning" value="האם ברצונך להמשיך?"/>
+		<string name="FailureListHeader" value="השגיאות הבאות התרחשו:"/>
+		<string name="InstallRebootInstructions" value="בכדי להשלים את תהליך ההתקנה, יש להפעיל מחדש את המחשב."/>
+		<string name="RebootQuestion" value="האם ברצונך להפעיל כעת מחדש את המחשב?"/>
+		<string name="UninstallPreparing" value="מתכונן להסרת ההתקנה"/>
+		<string name="UninstallQuestion" value="האם אתה בטוח שברצונך להסיר תכנה זו?"/>
+		<string name="UninstallInProgress" value="תהליך הסרת ההתקנה פעיל"/>
+		<string name="UninstallStatus" value="מסיר ${!ProgressTitle}..."/>
+		<string name="UninstallComplete" value="פעולת תכנת הסרת ההתקנה של NVIDIA הסתיימה"/>
+		<string name="UninstallSuccessInfo" value="${{GeneralTitleText}} הוסר בהצלחה."/>
+		<string name="UninstallCannotContinue" value="לא ניתן להמשיך בפעולת תכנת הסרת ההתקנה של NVIDIA"/>
+		<string name="UninstallFailure" value="פעולת תכנת הסרת ההתקנה של NVIDIA נכשלה"/>
+		<string name="UninstallRebootInstructions" value="בכדי להשלים את תהליך הסרת ההתקנה, יש להפעיל מחדש את המחשב."/>
+		<string name="WaitPnpAlreadyRunning" value="אשף החומרה פועל. תהליך ההתקנה ימשיך לאחר סיום פעולת האשף."/>
+		<string name="DisplayFlash" value="שים לב: ייתכן ותראה הבהובים במהלך ההתקנה."/>
+		<string name="PreCheckWarning" value="הובחן בבעיה או במספר בעיות"/>
+		<string name="OldOverNewWarning" value="גרסת מנהל ההתקן ישנה יותר מזו הנמצאת כעת בשימוש. ההתקנה תשחזר את כל ההגדרות של NVIDIA לערכי ברירת המחדל ותסיר את כל הפרופילים שיצרת."/>
+		<string name="IntelDriverNotPresentMessage" value="ראשית עליך להתקין מנהל התקן של Intel®."/>
+		<string name="ReleaseHighlights" value="תקציר המהדורה"/>
+		<string name="UpdatesReadyToInstall" value="עדכונים חדשים מוכנים להתקנה"/>
+		<string name="UpdatesReady" value="עדכונים חדשים זמינים"/>
+		<string name="UpdatesBeingInstalled" value="מתקין את העדכונים"/>
+		<string name="UpdateText" value="מעדכן את"/>
+		<string name="UpdateStatus" value="${{UpdateText}} ${!ProgressTitle}"/>
+		<string name="PreparingUpdates" value="מכין עדכונים"/>
+		<string name="InstallPaused" value="פעולת תכנת ההתקנה של NVIDIA הושהתה"/>
+		<string name="ClosePrograms" value="סגור תכניות אלה ולחץ כדי להמשיך:"/>
+		<string name="DownloadInProgress" value="מתבצעת הורדה"/>
+		<string name="DownloadingPackages" value="הורדת חבילות התקנה"/>
+		<string name="ProcessingDownloadedPackages" value="עיבוד חבילות שהורדו"/>
+		<string name="DownloadProgressInfo" value="${!DownloadProgressInfo}% הושלם"/>
+		<string name="LearnMore" value="מידע נוסף."/>
+		<string name="NetworkConnectionError" value="לא נמצא חיבור לרשת."/>
+		<string name="DefaultDownloadFailure" value="ההורדה לא הושלמה בהצלחה. נסה שוב."/>
+		<string name="NetworkFailureNoConnection" value="לא ניתן להתחבר אל NVIDIA. בדוק את החיבור לרשת האינטרנט."/>
+		<string name="NetworkFailureTryAgain" value="לא ניתן להתחבר אל NVIDIA. נסה שוב מאוחר יותר."/>
+		<string name="SignatureCheckFailure" value="ההורדה לא הושלמה בהצלחה. ‏${{SignatureErrorLearnMoreLink}}"/>
+		<string name="DataWriteFailure" value="לא ניתן להוריד את הקבצים הנחוצים להתקנה. ${{DataWriteErrorLearnMoreLink}}"/>
+	</localized>
+</strings>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                ass_core_hw_vote = "/soc/qcom,msm-audio-apr/qcom,q6core-audio/vote_lpass_core_hw";
 		lpass_audio_hw_vote = "/soc/qcom,msm-audio-apr/qcom,q6core-audio/vote_lpass_audio_hw";
 		lpi_tlmm = "/soc/qcom,msm-audio-apr/qcom,q6core-audio/lpi_pinctrl@33c0000";
 		quat_mi2s_sck_sleep = "/soc/qcom,msm-audio-apr/qcom,q6core-audio/lpi_pinctrl@33c0000/quat_mi2s_sck/quat_mi2s_sck_sleep";

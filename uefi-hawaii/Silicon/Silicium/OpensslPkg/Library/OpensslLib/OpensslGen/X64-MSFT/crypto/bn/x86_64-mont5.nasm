@@ -977,763 +977,29 @@ $L$inner4x:
         mov     r11,rdx
 
         mul     rbp
-        add     r13,rax
-        mov     rax,QWORD[((-8))+r15*1+rsi]
-        adc     rdx,0
-        add     r13,r10
-        adc     rdx,0
-        mov     QWORD[((-32))+r14],rdi
-        mov     rdi,rdx
-
-        mul     rbx
-        add     r11,rax
-        mov     rax,QWORD[((-8))+rcx]
-        adc     rdx,0
-        add     r11,QWORD[((-8))+r14]
-        adc     rdx,0
-        mov     r10,rdx
-
-        mul     rbp
-        add     rdi,rax
-        mov     rax,QWORD[r15*1+rsi]
-        adc     rdx,0
-        add     rdi,r11
-        adc     rdx,0
-        mov     QWORD[((-24))+r14],r13
-        mov     r13,rdx
-
-        mul     rbx
-        add     r10,rax
-        mov     rax,QWORD[rcx]
-        adc     rdx,0
-        add     r10,QWORD[r14]
-        adc     rdx,0
-        mov     r11,rdx
-
-        mul     rbp
-        add     r13,rax
-        mov     rax,QWORD[8+r15*1+rsi]
-        adc     rdx,0
-        add     r13,r10
-        adc     rdx,0
-        mov     QWORD[((-16))+r14],rdi
-        mov     rdi,rdx
-
-        mul     rbx
-        add     r11,rax
-        mov     rax,QWORD[8+rcx]
-        adc     rdx,0
-        add     r11,QWORD[8+r14]
-        adc     rdx,0
-        mov     r10,rdx
-
-        mul     rbp
-        add     rdi,rax
-        mov     rax,QWORD[16+r15*1+rsi]
-        adc     rdx,0
-        add     rdi,r11
-        lea     rcx,[32+rcx]
-        adc     rdx,0
-        mov     QWORD[((-8))+r14],r13
-        mov     r13,rdx
-
-        add     r15,32
-        jnz     NEAR $L$inner4x
-
-        mul     rbx
-        add     r10,rax
-        mov     rax,QWORD[((-16))+rcx]
-        adc     rdx,0
-        add     r10,QWORD[16+r14]
-        lea     r14,[32+r14]
-        adc     rdx,0
-        mov     r11,rdx
-
-        mul     rbp
-        add     r13,rax
-        mov     rax,QWORD[((-8))+rsi]
-        adc     rdx,0
-        add     r13,r10
-        adc     rdx,0
-        mov     QWORD[((-32))+r14],rdi
-        mov     rdi,rdx
-
-        mul     rbx
-        add     r11,rax
-        mov     rax,rbp
-        mov     rbp,QWORD[((-8))+rcx]
-        adc     rdx,0
-        add     r11,QWORD[((-8))+r14]
-        adc     rdx,0
-        mov     r10,rdx
-
-        mul     rbp
-        add     rdi,rax
-        mov     rax,QWORD[r9*1+rsi]
-        adc     rdx,0
-        add     rdi,r11
-        adc     rdx,0
-        mov     QWORD[((-24))+r14],r13
-        mov     r13,rdx
-
-        mov     QWORD[((-16))+r14],rdi
-        lea     rcx,[r9*1+rcx]
-
-        xor     rdi,rdi
-        add     r13,r10
-        adc     rdi,0
-        add     r13,QWORD[r14]
-        adc     rdi,0
-        mov     QWORD[((-8))+r14],r13
-
-        cmp     r12,QWORD[((16+8))+rsp]
-        jb      NEAR $L$outer4x
-        xor     rax,rax
-        sub     rbp,r13
-        adc     r15,r15
-        or      rdi,r15
-        sub     rax,rdi
-        lea     rbx,[r9*1+r14]
-        mov     r12,QWORD[rcx]
-        lea     rbp,[rcx]
-        mov     rcx,r9
-        sar     rcx,3+2
-        mov     rdi,QWORD[((56+8))+rsp]
-        dec     r12
-        xor     r10,r10
-        mov     r13,QWORD[8+rbp]
-        mov     r14,QWORD[16+rbp]
-        mov     r15,QWORD[24+rbp]
-        jmp     NEAR $L$sqr4x_sub_entry
-
-
-global  bn_power5
-
-ALIGN   32
-bn_power5:
-        mov     QWORD[8+rsp],rdi        ;WIN64 prologue
-        mov     QWORD[16+rsp],rsi
-        mov     rax,rsp
-$L$SEH_begin_bn_power5:
-        mov     rdi,rcx
-        mov     rsi,rdx
-        mov     rdx,r8
-        mov     rcx,r9
-        mov     r8,QWORD[40+rsp]
-        mov     r9,QWORD[48+rsp]
-
-
-
-        mov     rax,rsp
-
-        mov     r11d,DWORD[((OPENSSL_ia32cap_P+8))]
-        and     r11d,0x80108
-        cmp     r11d,0x80108
-        je      NEAR $L$powerx5_enter
-        push    rbx
-
-        push    rbp
-
-        push    r12
-
-        push    r13
-
-        push    r14
-
-        push    r15
-
-$L$power5_prologue:
-
-        shl     r9d,3
-        lea     r10d,[r9*2+r9]
-        neg     r9
-        mov     r8,QWORD[r8]
-
-
-
-
-
-
-
-
-        lea     r11,[((-320))+r9*2+rsp]
-        mov     rbp,rsp
-        sub     r11,rdi
-        and     r11,4095
-        cmp     r10,r11
-        jb      NEAR $L$pwr_sp_alt
-        sub     rbp,r11
-        lea     rbp,[((-320))+r9*2+rbp]
-        jmp     NEAR $L$pwr_sp_done
-
-ALIGN   32
-$L$pwr_sp_alt:
-        lea     r10,[((4096-320))+r9*2]
-        lea     rbp,[((-320))+r9*2+rbp]
-        sub     r11,r10
-        mov     r10,0
-        cmovc   r11,r10
-        sub     rbp,r11
-$L$pwr_sp_done:
-        and     rbp,-64
-        mov     r11,rsp
-        sub     r11,rbp
-        and     r11,-4096
-        lea     rsp,[rbp*1+r11]
-        mov     r10,QWORD[rsp]
-        cmp     rsp,rbp
-        ja      NEAR $L$pwr_page_walk
-        jmp     NEAR $L$pwr_page_walk_done
-
-$L$pwr_page_walk:
-        lea     rsp,[((-4096))+rsp]
-        mov     r10,QWORD[rsp]
-        cmp     rsp,rbp
-        ja      NEAR $L$pwr_page_walk
-$L$pwr_page_walk_done:
-
-        mov     r10,r9
-        neg     r9
-
-
-
-
-
-
-
-
-
-
-        mov     QWORD[32+rsp],r8
-        mov     QWORD[40+rsp],rax
-
-$L$power5_body:
-DB      102,72,15,110,207
-DB      102,72,15,110,209
-DB      102,73,15,110,218
-DB      102,72,15,110,226
-
-        call    __bn_sqr8x_internal
-        call    __bn_post4x_internal
-        call    __bn_sqr8x_internal
-        call    __bn_post4x_internal
-        call    __bn_sqr8x_internal
-        call    __bn_post4x_internal
-        call    __bn_sqr8x_internal
-        call    __bn_post4x_internal
-        call    __bn_sqr8x_internal
-        call    __bn_post4x_internal
-
-DB      102,72,15,126,209
-DB      102,72,15,126,226
-        mov     rdi,rsi
-        mov     rax,QWORD[40+rsp]
-        lea     r8,[32+rsp]
-
-        call    mul4x_internal
-
-        mov     rsi,QWORD[40+rsp]
-
-        mov     rax,1
-        mov     r15,QWORD[((-48))+rsi]
-
-        mov     r14,QWORD[((-40))+rsi]
-
-        mov     r13,QWORD[((-32))+rsi]
-
-        mov     r12,QWORD[((-24))+rsi]
-
-        mov     rbp,QWORD[((-16))+rsi]
-
-        mov     rbx,QWORD[((-8))+rsi]
-
-        lea     rsp,[rsi]
-
-$L$power5_epilogue:
-        mov     rdi,QWORD[8+rsp]        ;WIN64 epilogue
-        mov     rsi,QWORD[16+rsp]
-        DB      0F3h,0C3h               ;repret
-
-$L$SEH_end_bn_power5:
-
-global  bn_sqr8x_internal
-
-
-ALIGN   32
-bn_sqr8x_internal:
-__bn_sqr8x_internal:
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        lea     rbp,[32+r10]
-        lea     rsi,[r9*1+rsi]
-
-        mov     rcx,r9
-
-
-        mov     r14,QWORD[((-32))+rbp*1+rsi]
-        lea     rdi,[((48+8))+r9*2+rsp]
-        mov     rax,QWORD[((-24))+rbp*1+rsi]
-        lea     rdi,[((-32))+rbp*1+rdi]
-        mov     rbx,QWORD[((-16))+rbp*1+rsi]
-        mov     r15,rax
-
-        mul     r14
-        mov     r10,rax
-        mov     rax,rbx
-        mov     r11,rdx
-        mov     QWORD[((-24))+rbp*1+rdi],r10
-
-        mul     r14
-        add     r11,rax
-        mov     rax,rbx
-        adc     rdx,0
-        mov     QWORD[((-16))+rbp*1+rdi],r11
-        mov     r10,rdx
-
-
-        mov     rbx,QWORD[((-8))+rbp*1+rsi]
-        mul     r15
-        mov     r12,rax
-        mov     rax,rbx
-        mov     r13,rdx
-
-        lea     rcx,[rbp]
-        mul     r14
-        add     r10,rax
-        mov     rax,rbx
-        mov     r11,rdx
-        adc     r11,0
-        add     r10,r12
-        adc     r11,0
-        mov     QWORD[((-8))+rcx*1+rdi],r10
-        jmp     NEAR $L$sqr4x_1st
-
-ALIGN   32
-$L$sqr4x_1st:
-        mov     rbx,QWORD[rcx*1+rsi]
-        mul     r15
-        add     r13,rax
-        mov     rax,rbx
-        mov     r12,rdx
-        adc     r12,0
-
-        mul     r14
-        add     r11,rax
-        mov     rax,rbx
-        mov     rbx,QWORD[8+rcx*1+rsi]
-        mov     r10,rdx
-        adc     r10,0
-        add     r11,r13
-        adc     r10,0
-
-
-        mul     r15
-        add     r12,rax
-        mov     rax,rbx
-        mov     QWORD[rcx*1+rdi],r11
-        mov     r13,rdx
-        adc     r13,0
-
-        mul     r14
-        add     r10,rax
-        mov     rax,rbx
-        mov     rbx,QWORD[16+rcx*1+rsi]
-        mov     r11,rdx
-        adc     r11,0
-        add     r10,r12
-        adc     r11,0
-
-        mul     r15
-        add     r13,rax
-        mov     rax,rbx
-        mov     QWORD[8+rcx*1+rdi],r10
-        mov     r12,rdx
-        adc     r12,0
-
-        mul     r14
-        add     r11,rax
-        mov     rax,rbx
-        mov     rbx,QWORD[24+rcx*1+rsi]
-        mov     r10,rdx
-        adc     r10,0
-        add     r11,r13
-        adc     r10,0
-
-
-        mul     r15
-        add     r12,rax
-        mov     rax,rbx
-        mov     QWORD[16+rcx*1+rdi],r11
-        mov     r13,rdx
-        adc     r13,0
-        lea     rcx,[32+rcx]
-
-        mul     r14
-        add     r10,rax
-        mov     rax,rbx
-        mov     r11,rdx
-        adc     r11,0
-        add     r10,r12
-        adc     r11,0
-        mov     QWORD[((-8))+rcx*1+rdi],r10
-
-        cmp     rcx,0
-        jne     NEAR $L$sqr4x_1st
-
-        mul     r15
-        add     r13,rax
-        lea     rbp,[16+rbp]
-        adc     rdx,0
-        add     r13,r11
-        adc     rdx,0
-
-        mov     QWORD[rdi],r13
-        mov     r12,rdx
-        mov     QWORD[8+rdi],rdx
-        jmp     NEAR $L$sqr4x_outer
-
-ALIGN   32
-$L$sqr4x_outer:
-        mov     r14,QWORD[((-32))+rbp*1+rsi]
-        lea     rdi,[((48+8))+r9*2+rsp]
-        mov     rax,QWORD[((-24))+rbp*1+rsi]
-        lea     rdi,[((-32))+rbp*1+rdi]
-        mov     rbx,QWORD[((-16))+rbp*1+rsi]
-        mov     r15,rax
-
-        mul     r14
-        mov     r10,QWORD[((-24))+rbp*1+rdi]
-        add     r10,rax
-        mov     rax,rbx
-        adc     rdx,0
-        mov     QWORD[((-24))+rbp*1+rdi],r10
-        mov     r11,rdx
-
-        mul     r14
-        add     r11,rax
-        mov     rax,rbx
-        adc     rdx,0
-        add     r11,QWORD[((-16))+rbp*1+rdi]
-        mov     r10,rdx
-        adc     r10,0
-        mov     QWORD[((-16))+rbp*1+rdi],r11
-
-        xor     r12,r12
-
-        mov     rbx,QWORD[((-8))+rbp*1+rsi]
-        mul     r15
-        add     r12,rax
-        mov     rax,rbx
-        adc     rdx,0
-        add     r12,QWORD[((-8))+rbp*1+rdi]
-        mov     r13,rdx
-        adc     r13,0
-
-        mul     r14
-        add     r10,rax
-        mov     rax,rbx
-        adc     rdx,0
-        add     r10,r12
-        mov     r11,rdx
-        adc     r11,0
-        mov     QWORD[((-8))+rbp*1+rdi],r10
-
-        lea     rcx,[rbp]
-        jmp     NEAR $L$sqr4x_inner
-
-ALIGN   32
-$L$sqr4x_inner:
-        mov     rbx,QWORD[rcx*1+rsi]
-        mul     r15
-        add     r13,rax
-        mov     rax,rbx
-        mov     r12,rdx
-        adc     r12,0
-        add     r13,QWORD[rcx*1+rdi]
-        adc     r12,0
-
-DB      0x67
-        mul     r14
-        add     r11,rax
-        mov     rax,rbx
-        mov     rbx,QWORD[8+rcx*1+rsi]
-        mov     r10,rdx
-        adc     r10,0
-        add     r11,r13
-        adc     r10,0
-
-        mul     r15
-        add     r12,rax
-        mov     QWORD[rcx*1+rdi],r11
-        mov     rax,rbx
-        mov     r13,rdx
-        adc     r13,0
-        add     r12,QWORD[8+rcx*1+rdi]
-        lea     rcx,[16+rcx]
-        adc     r13,0
-
-        mul     r14
-        add     r10,rax
-        mov     rax,rbx
-        adc     rdx,0
-        add     r10,r12
-        mov     r11,rdx
-        adc     r11,0
-        mov     QWORD[((-8))+rcx*1+rdi],r10
-
-        cmp     rcx,0
-        jne     NEAR $L$sqr4x_inner
-
-DB      0x67
-        mul     r15
-        add     r13,rax
-        adc     rdx,0
-        add     r13,r11
-        adc     rdx,0
-
-        mov     QWORD[rdi],r13
-        mov     r12,rdx
-        mov     QWORD[8+rdi],rdx
-
-        add     rbp,16
-        jnz     NEAR $L$sqr4x_outer
-
-
-        mov     r14,QWORD[((-32))+rsi]
-        lea     rdi,[((48+8))+r9*2+rsp]
-        mov     rax,QWORD[((-24))+rsi]
-        lea     rdi,[((-32))+rbp*1+rdi]
-        mov     rbx,QWORD[((-16))+rsi]
-        mov     r15,rax
-
-        mul     r14
-        add     r10,rax
-        mov     rax,rbx
-        mov     r11,rdx
-        adc     r11,0
-
-        mul     r14
-        add     r11,rax
-        mov     rax,rbx
-        mov     QWORD[((-24))+rdi],r10
-        mov     r10,rdx
-        adc     r10,0
-        add     r11,r13
-        mov     rbx,QWORD[((-8))+rsi]
-        adc     r10,0
-
-        mul     r15
-        add     r12,rax
-        mov     rax,rbx
-        mov     QWORD[((-16))+rdi],r11
-        mov     r13,rdx
-        adc     r13,0
-
-        mul     r14
-        add     r10,rax
-        mov     rax,rbx
-        mov     r11,rdx
-        adc     r11,0
-        add     r10,r12
-        adc     r11,0
-        mov     QWORD[((-8))+rdi],r10
-
-        mul     r15
-        add     r13,rax
-        mov     rax,QWORD[((-16))+rsi]
-        adc     rdx,0
-        add     r13,r11
-        adc     rdx,0
-
-        mov     QWORD[rdi],r13
-        mov     r12,rdx
-        mov     QWORD[8+rdi],rdx
-
-        mul     rbx
-        add     rbp,16
-        xor     r14,r14
-        sub     rbp,r9
-        xor     r15,r15
-
-        add     rax,r12
-        adc     rdx,0
-        mov     QWORD[8+rdi],rax
-        mov     QWORD[16+rdi],rdx
-        mov     QWORD[24+rdi],r15
-
-        mov     rax,QWORD[((-16))+rbp*1+rsi]
-        lea     rdi,[((48+8))+rsp]
-        xor     r10,r10
-        mov     r11,QWORD[8+rdi]
-
-        lea     r12,[r10*2+r14]
-        shr     r10,63
-        lea     r13,[r11*2+rcx]
-        shr     r11,63
-        or      r13,r10
-        mov     r10,QWORD[16+rdi]
-        mov     r14,r11
-        mul     rax
-        neg     r15
-        mov     r11,QWORD[24+rdi]
-        adc     r12,rax
-        mov     rax,QWORD[((-8))+rbp*1+rsi]
-        mov     QWORD[rdi],r12
-        adc     r13,rdx
-
-        lea     rbx,[r10*2+r14]
-        mov     QWORD[8+rdi],r13
-        sbb     r15,r15
-        shr     r10,63
-        lea     r8,[r11*2+rcx]
-        shr     r11,63
-        or      r8,r10
-        mov     r10,QWORD[32+rdi]
-        mov     r14,r11
-        mul     rax
-        neg     r15
-        mov     r11,QWORD[40+rdi]
-        adc     rbx,rax
-        mov     rax,QWORD[rbp*1+rsi]
-        mov     QWORD[16+rdi],rbx
-        adc     r8,rdx
-        lea     rbp,[16+rbp]
-        mov     QWORD[24+rdi],r8
-        sbb     r15,r15
-        lea     rdi,[64+rdi]
-        jmp     NEAR $L$sqr4x_shift_n_add
-
-ALIGN   32
-$L$sqr4x_shift_n_add:
-        lea     r12,[r10*2+r14]
-        shr     r10,63
-        lea     r13,[r11*2+rcx]
-        shr     r11,63
-        or      r13,r10
-        mov     r10,QWORD[((-16))+rdi]
-        mov     r14,r11
-        mul     rax
-        neg     r15
-        mov     r11,QWORD[((-8))+rdi]
-        adc     r12,rax
-        mov     rax,QWORD[((-8))+rbp*1+rsi]
-        mov     QWORD[((-32))+rdi],r12
-        adc     r13,rdx
-
-        lea     rbx,[r10*2+r14]
-        mov     QWORD[((-24))+rdi],r13
-        sbb     r15,r15
-        shr     r10,63
-        lea     r8,[r11*2+rcx]
-        shr     r11,63
-        or      r8,r10
-        mov     r10,QWORD[rdi]
-        mov     r14,r11
-        mul     rax
-        neg     r15
-        mov     r11,QWORD[8+rdi]
-        adc     rbx,rax
-        mov     rax,QWORD[rbp*1+rsi]
-        mov     QWORD[((-16))+rdi],rbx
-        adc     r8,rdx
-
-        lea     r12,[r10*2+r14]
-        mov     QWORD[((-8))+rdi],r8
-        sbb     r15,r15
-        shr     r10,63
-        lea     r13,[r11*2+rcx]
-        shr     r11,63
-        or      r13,r10
-        mov     r10,QWORD[16+rdi]
-        mov     r14,r11
-        mul     rax
-        neg     r15
-        mov     r11,QWORD[24+rdi]
-        adc     r12,rax
-        mov     rax,QWORD[8+rbp*1+rsi]
-        mov     QWORD[rdi],r12
-        adc     r13,rdx
-
-        lea     rbx,[r10*2+r14]
-        mov     QWORD[8+rdi],r13
-        sbb     r15,r15
-        shr     r10,63
-        lea     r8,[r11*2+rcx]
-        shr     r11,63
-        or      r8,r10
-        mov     r10,QWORD[32+rdi]
+ÿM”ιοRύÿ‹M€ιηRύÿ‹M€ƒΑιάRύÿ‹M€ƒΑιΡRύÿ‹M€ƒΑιΖRύÿMΰι®ύÿM°ι)ΜύÿM°ιk®ύÿM°ιΜύÿ‹M”ιiύÿ‹T$B‹8ÿÿÿ3Θθ2Υÿÿ‹Jό3Θθ(ΥÿÿΈHάι)ζÿÿMΠιrSύÿMΜι^VώÿMθιVVώÿMΜιVRύÿ‹MΜιFVώÿMΐιFRύÿ‹MΌι6VώÿMΜι6Rύÿ‹MΌι.Rύÿ‹M΄ι&Rύÿ‹EΔƒΰ„   ƒeΔώ‹MΈιVªÿÿΓMθιRύÿ‹T$B‹J°3ΘθΤÿÿ‹Jό3Θθ’ΤÿÿΈhήι“εÿÿ‹MπιΨQύÿ‹MπƒΑιΝQύÿ‹MπƒΑιΒQύÿ‹MπƒΑι·Qύÿ‹T$B‹Jτ3ΘθNΤÿÿΈ ίιOεÿÿ‹MπιΛύÿ‹T$B‹Jψ3Θθ+ΤÿÿΈDίι,εÿÿjHÿuμθ(ΤÿÿYYΓ‹MθιdQύÿ‹Eπƒΰ„   ƒeπώ‹Mι”©ÿÿΓ‹T$B‹Jδ3ΘθβΣÿÿΈpίιγδÿÿMΠι QύÿMΈιQύÿMΔιQύÿMΈιPpύÿ‹Eθƒΰ„   ƒeθώ‹Mι8pύÿΓ‹MιgQύÿ‹MƒΑι\Qύÿ‹T$B‹J΄3Θθ{ΣÿÿΈ¬ίι|δÿÿ‹…Πϋÿÿƒΰ„   ƒ¥Πϋÿÿύ‹°ϋÿÿιΐΙύÿΓjÿµΜϋÿÿθSΣÿÿYYΓ‹…Πϋÿÿƒΰ„   ƒ¥Πϋÿÿώ‹°ϋÿÿιΙύÿΓΨϋÿÿιΩfύÿ‹ΜϋÿÿιΞfύÿ‹T$B‹¬ϋÿÿ3ΘθσÒÿÿ‹Jό3ΘθιÒÿÿΈΰικγÿÿMΔιooύÿMθιYΙύÿMδιQΙύÿMΰι/ΙύÿM¨ÿ%Π‹T$B‹J¤3Θθ¥ÒÿÿΈTΰι¦γÿÿMΔιcPύÿMΠι[PύÿMΔιoύÿ‹Eπƒΰ„   ƒeπώMθιΫΘύÿΓjÿuδθqÒÿÿYYΓ‹Mθιfύÿ‹T$B‹Jΐ3ΘθDÒÿÿΈ ΰιEγÿÿ‹Mάιωeύÿ‹T$B‹JΠ3Θθ!ÒÿÿΈτΰι"γÿÿMΌιίOύÿMδι_Oύÿ‹MΨιWOύÿ‹MΤιGSώÿMΰι§ÿÿMθι?Oύÿ‹MΘι7Oύÿ‹MΜι'SώÿMΠιo§ÿÿ‹T$B‹JΈ3ΘθΎΡÿÿΈ αιΏβÿÿMπιOύÿMμιόNύÿ‹T$B‹Jθ3Θθ“ΡÿÿΈαι”βÿÿMΤιHeύÿDÿÿÿιFOύÿPÿÿÿι;Oύÿ\ÿÿÿι0Oύÿlÿÿÿι%Oύÿ‹…@ÿÿÿƒΰ„   ƒ¥@ÿÿÿώM ιΗύÿΓj$ÿuθ=ΡÿÿYYΓ‹MƒΑι¶mύÿ$ÿÿÿιZώÿ‹M”ιÒdύÿM¤ιΚdύÿMΌιΒdύÿ‹M”ιΊdύÿMΌι²dύÿM¤ιªdύÿ‹M”ιΆdύÿMΌιdύÿM¤ι’dύÿÿÿÿι°Yώÿ‹M”ιdύÿ‹M”ιwdύÿ‹T$B‹ÿÿÿ3ΘθΠÿÿ‹Jψ3Θθ’ΠÿÿΈΘαι“αÿÿMΨιGdύÿMΨι?dύÿ‹T$B‹JΤ3ΘθgΠÿÿ‹Jό3Θθ]ΠÿÿΈγι^αÿÿ‹Mμιdύÿ‹T$B‹Jΰ3Θθ:ΠÿÿΈLγι;αÿÿMΨιοcύÿ‹T$B‹Jΐ3ΘθΠÿÿ‹Jό3ΘθΠÿÿΈxγιαÿÿ‹MΠιSMύÿMΨιΊcύÿ‹T$B‹JΜ3ΘθβΟÿÿ‹Jό3ΘθΨΟÿÿΈ¤γιΩΰÿÿ‹MπιMύÿ‹T$B‹Jτ3ΘθµΟÿÿΈΨγι¶ΰÿÿ‹MπιϋLύÿ‹T$B‹Jμ3Θθ’ΟÿÿΈδι“ΰÿÿMπιΨLύÿ‹T$B‹Jμ3ΘθoΟÿÿΈ0διpΰÿÿMδιΒΟύÿMμιΥΤύÿ‹T$B‹Jΰ3ΘθDΟÿÿΈ\διEΰÿÿ‹MμƒΑιΠΓύÿMπι Tύÿ‹MμƒΑιμLύÿ‹T$B‹Jθ3ΘθΟÿÿΈδιΰÿÿ‹MμƒΑιΕΓύÿMπιΗSύÿ‹MμƒΑι³Lύÿ‹T$B‹Jθ3ΘθÒΞÿÿΈΜδιΣίÿÿ‹T$B‹Jά3Θθ·ΞÿÿΈειΈίÿÿ‹MμƒΑιγΔύÿMπιsSύÿ‹MμƒΑι_Lύÿ‹T$B‹Jθ3Θθ~ΞÿÿΈ`ειίÿÿ‹Eπƒΰ„   ƒeπώ‹Mμι#bύÿΓ‹T$B‹Jθ3ΘθJΞÿÿΈειKίÿÿθοÿÿιΊΞύÿ‹T$B‹ΰοÿÿ3Θθ!Ξÿÿ‹Jό3ΘθΞÿÿΈΘειίÿÿMΰιΦύÿ‹T$B‹Jά3ΘθτΝÿÿΈτειυήÿÿMμιΩΥύÿ‹T$B‹Jΰ3ΘθΡΝÿÿΈ ζιÒήÿÿ‹T$B‹JΤ3Θθ¶ΝÿÿΈLζι·ήÿÿ‹T$B‹JΘ3Θθ›ΝÿÿΈ¤ζιήÿÿ‹T$B‹Jά3Θθ€ΝÿÿΈόζιήÿÿMθιΤÒύÿ‹T$B‹Jδ3Θθ]ΝÿÿΈTηι^ήÿÿ‹MπƒΑιτ¥ύÿ‹T$B‹Jτ3Θθ7ΝÿÿΈ€ηι8ήÿÿ‹Eπƒΰ„   ƒeπύ‹MιµΆÿÿΓ‹Eπƒΰ„   ƒeπώ‹MιΆÿÿΓ‹T$B‹Jμ3ΘθκΜÿÿΈ¬ηιλέÿÿMπιΧύÿ‹Mθι(Jύÿ‹MθƒΑιJύÿ‹MθƒΑιJύÿ‹MθƒΑιJύÿ‹MμƒΑιP¥ύÿ‹T$B‹Jδ3Θθ“ΜÿÿΈΰηι”έÿÿ‹Eπƒΰ„   ƒeπύ‹MιΆÿÿΓ‹Eπƒΰ„   ƒeπϋ‹Mιψ΅ÿÿΓ‹Eπƒΰ„   ƒeπχ‹Mιί΅ÿÿΓ‹Eπƒΰ„   ƒeπώ‹MιΖ΅ÿÿΓ‹T$B‹Jμ3ΘθΜÿÿΈ4θιέÿÿ‹MπƒΑι®Ωύÿ‹MπιϋΩύÿ‹MπƒΑ ιBΒύÿ‹Mπι%Ϊύÿ‹T$B‹Jτ3ΘθΣΛÿÿΈxθιΤάÿÿ‹MπιΕΩύÿ‹MπƒΑ ιΒύÿ‹MπιοΩύÿ‹T$B‹Jτ3ΘθΛÿÿΈΌθιάÿÿ‹MπιΜΩύÿ‹T$B‹Jτ3ΘθzΛÿÿΈψθι{άÿÿ‹MπƒΑιΪύÿ‹MπƒΑι*Iύÿ‹T$B‹Jμ3ΘθIΛÿÿΈ$ιιJάÿÿ‹Eπƒΰ„   ƒeπύ‹MμιΗ ÿÿΓ‹Eπƒΰ„   ƒeπϋ‹Mμι® ÿÿΓ‹Mθι]Hύÿ‹MδιUHύÿ‹Eπƒΰ„   ƒeπώ‹Mμι… ÿÿΓ‹T$B‹Jΰ3ΘθΣΚÿÿΈXιιΤΫÿÿ‹MπιYgύÿ‹MπƒΑι&Αύÿ‹T$B‹Jμ3Θθ¥ΚÿÿΈ¤ιι¦ΫÿÿMάιXδύÿ‹T$B‹JΨ3Θθ‚ΚÿÿΈΨιιƒΫÿÿMΨιΖδύÿ‹T$B‹JΤ3Θθ_ΚÿÿΈκι`Ϋÿÿ‹T$B‹Jΰ3ΘθDΚÿÿΈ0κιEΫÿÿMμι9Òύÿ‹T$B‹Jθ3Θθ!ΚÿÿΈκι"ΫÿÿMμιÒύÿ‹T$B‹Jθ3ΘθώΙÿÿΈ΄κιÿΪÿÿ‹Mπι„fύÿ‹MπƒΑιQΐύÿ‹T$B‹Jτ3ΘθΠΙÿÿΈΰκιΡΪÿÿ‹MμιGύÿ‹Eπƒΰ„   ƒeπώ‹MιφJώÿΓ‹T$B‹Jθ3Θθ”ΙÿÿΈλι•ΪÿÿMιΪFύÿMΤÿ%ΠMπιΙFύÿ‹T$B‹JΠ3Θθ`ΙÿÿΈHλιaΪÿÿ‹M”ιlώÿ‹`ÿÿÿι¦σύÿ‹T$B‹Tÿÿÿ3Θθ/Ιÿÿ‹Jό3Θθ%ΙÿÿΈ„λι&Ϊÿÿ‹Mπι1ώÿ‹T$B‹Jτ3ΘθΙÿÿΈΈλιΪÿÿ‹MπιSσύÿ‹Mπιώÿ‹T$B‹Jτ3ΘθΧΘÿÿΈδλιΨΩÿÿ‹Mΰι&ώÿ‹MμιΥυύÿ‹T$B‹JΌ3Θθ¬ΘÿÿΈμι­Ωÿÿ‹Mπιϋώÿ‹T$B‹Jψ3Θθ‰ΘÿÿΈLμιΩÿÿ‹Ψύÿÿι:ώÿ‹ΨύÿÿƒΑιΎEύÿ‹ΨύÿÿƒΑι°Eύÿ‹ΨύÿÿƒΑιΆEύÿ‹ώÿÿιDώÿ‹ΨύÿÿƒΑι	ώÿ‹ΨύÿÿƒΑ$ÿ%(ΠώÿÿιΚςύÿ ώÿÿιTώÿ ώÿÿι)ώÿM”ιUFύÿxÿÿÿιJFύÿxÿÿÿι[ώÿxÿÿÿι4FύÿjHÿµώÿÿθάΗÿÿYYΓ(ώÿÿιEύÿόύÿÿι
+Eύÿψύÿÿι[ώÿόύÿÿιτDύÿ@ώÿÿιιDύÿ8ώÿÿιήDύÿ4ώÿÿι/ώÿ8ώÿÿιΘDύÿ@ώÿÿι½Dύÿ8ώÿÿι²Dύÿ4ώÿÿιώÿ8ώÿÿιDύÿj8ÿµώÿÿθHΗÿÿYYΓHώÿÿιDύÿώÿÿιvDύÿώÿÿιΗώÿώÿÿι`Dύÿπύÿÿιπώÿ@ώÿÿιJDύÿ(ώÿÿι?Dύÿ,ώÿÿι4Dύÿόύÿÿι)DύÿώÿÿιDύÿώÿÿιDύÿ8ώÿÿιDύÿπύÿÿι½σύÿ‹ώÿÿιϋώÿ ώÿÿιΧώÿώÿÿιηπύÿ‹ώÿÿι—ώÿ‹T$B‹΄ύÿÿ3ΘθeΖÿÿ‹Jό3Θθ[ΖÿÿΈxμι\ΧÿÿMΘÿ%Π‹T$B‹Jΐ3Θθ7ΖÿÿΈξι8Χÿÿ‹Mπι*ώÿ‹T$B‹Jτ3ΘθΖÿÿΈ4ξιΧÿÿ‹MπιJώÿ‹T$B‹Jτ3ΘθρΕÿÿΈ`ξιςΦÿÿ‹Mπι;Dύÿ‹T$B‹Jψ3ΘθΞΕÿÿΈξιΟΦÿÿ‹MπƒΑιCύÿ‹T$B‹Jψ3Θθ¨ΕÿÿΈΈξι©Φÿÿ‹Mπι®ςύÿ‹Mπιοώÿ‹T$B‹Jψ3Θθ}ΕÿÿΈδξι~Φÿÿ‹Mμι1ώÿ‹MμƒΑιΈBύÿ‹MμƒΑι­Bύÿ‹MμƒΑιΆBύÿ‹MμƒΑιÿύÿ‹MμƒΑ$ÿ%(ΠMπιƒBύÿ‹Mπι(ώÿ‹T$B‹Jθ3ΘθΕÿÿΈοιΦÿÿMπιaaύÿjDÿuμθΕÿÿYYΓ‹T$B‹Jδ3ΘθβΔÿÿΈ€οιγΥÿÿ‹T$B‹JΨ3ΘθΗΔÿÿΈ΄οιΘΥÿÿ‹T$B‹JΨ3Θθ¬ΔÿÿΈπι­ΥÿÿMθι§	ώÿ‹T$B‹Jδ3Θθ‰ΔÿÿΈdπιΥÿÿMδι:ώÿMδιάώÿMδιΤ	ώÿMδιΜώÿMδιώÿMδιΌώÿMδι
+ώÿ‹T$B‹JΘ3Θθ6ΔÿÿΈπι7ΥÿÿMθιK	ώÿMθιCώÿMθιΗώÿ‹T$B‹JΤ3ΘθΔÿÿΈμπιΥÿÿ‹MπιMBύÿ‹T$B‹Jμ3ΘθΰΓÿÿΈ(ριαΤÿÿ‹MπƒΑι#Aύÿ‹T$B‹Jμ3ΘθΊΓÿÿΈTρι»Τÿÿ‹MπιΟ
+ώÿ‹MπιSώÿ‹T$B‹Jψ3ΘθΓÿÿΈ€ριΤÿÿ‹Mπικ
+ώÿ‹Mπι8ώÿ‹T$B‹Jψ3ΘθdΓÿÿΈ΄ριeΤÿÿ‹Mπιώÿ‹T$B‹Jψ3ΘθAΓÿÿΈθριBΤÿÿ‹Mπις
+ώÿ‹T$B‹Jψ3ΘθΓÿÿΈςιΤÿÿ‹MπιΏ
+ώÿ‹Mπι+
+ώÿ‹T$B‹Jμ3ΘθσΒÿÿΈ@ςιτΣÿÿMθι›ώÿMθιψώÿ‹Mπι-AύÿMθι.ώÿ‹T$B‹JΤ3ΘθΈΒÿÿΈtςιΉΣÿÿMθιψώÿMθιΕ	ώÿ‹MπƒΑιλ?ύÿMθι>
+ώÿ‹T$B‹JΤ3ΘθzΒÿÿΈΈςι{Σÿÿ‹Mπι	ώÿ‹MμƒΑιµ?ύÿ‹Mπι
+ώÿ‹T$B‹Jπ3ΘθDΒÿÿΈόςιEΣÿÿ‹MπιQώÿ‹Mμι†@ύÿ‹Mπι‡ώÿ‹T$B‹Jπ3ΘθΒÿÿΈ8σιΣÿÿ‹Mπιdώÿ‹T$B‹Jψ3ΘθξΑÿÿΈtσιοÒÿÿ‹MπιAώÿ‹Mπισώÿ‹Mμι(@ύÿ‹T$B‹Jθ3Θθ»ΑÿÿΈ σιΌÒÿÿ‹Mπι\	ώÿ‹MπιΘώÿ‹MμƒΑιξ>ύÿ‹T$B‹Jθ3Θθ…ΑÿÿΈάσι†Òÿÿ‹T$B‹Jπ3ΘθjΑÿÿΈHΘιkÒÿÿ‹Eπƒΰ„   ƒeπύ‹Mμι6ώÿΓ‹Eπƒΰ„   ƒeπώ‹MμιώÿΓ‹T$B‹Jθ3ΘθΑÿÿΈτιÒÿÿMιωώÿ‹T$B‹Jπ3ΘθϊΐÿÿΈLτιϋΡÿÿ‹MπιΏ0ύÿ‹T$B‹Jμ3ΘθΧΐÿÿΈxτιΨΡÿÿ‹Mπι0ύÿ‹T$B‹Jψ3Θθ΄ΐÿÿΈ¤τιµΡÿÿMιiTύÿ‹EΤƒΰ„   ƒeΤύMΨιQTύÿΓ‹EΤƒΰ„   ƒeΤώ‹MΘι8TύÿΓ‹T$B‹JΔ3Θθ_ΐÿÿ‹Jό3ΘθUΐÿÿΈΠτιVΡÿÿ‹MΔι
+TύÿMΤιTύÿ‹MΘι
+0ύÿ‹MΘιΛώÿ‹T$B‹Jΐ3Θθΐÿÿ‹Jό3ΘθΐÿÿΈυιΡÿÿ‹Mπιώÿ‹T$B‹Jτ3ΘθνΏÿÿΈXυιξΠÿÿ‹Mπι{ώÿ‹T$B‹Jψ3ΘθΚΏÿÿΈ„υιΛΠÿÿMΨιSύÿ‹MΠιQώÿ‹T$B‹JΜ3ΘθΏÿÿ‹Jό3Θθ•ΏÿÿΈ°υι–Πÿÿ‹Mπι$ώÿ‹Mπιώÿ‹T$B‹Jτ3ΘθjΏÿÿΈμυιkΠÿÿ‹Mπιωώÿ‹Mπιπώÿ‹T$B‹Jψ3Θθ?ΏÿÿΈ φι@Πÿÿ‹Eπƒΰ„   ƒeπώ‹MιδRύÿΓ‹T$B‹Jμ3ΘθΏÿÿΈTφιΠÿÿ‹Mπιώÿ‹T$B‹Jτ3ΘθθΎÿÿΈ€φιιΟÿÿ‹Mπιvώÿ‹T$B‹Jπ3ΘθΕΎÿÿΈ¬φιΖΟÿÿ‹Mπι.ύÿ‹T$B‹Jτ3ΘθΆΎÿÿΈΨφι£Οÿÿ‹MπιAώÿ‹T$B‹Jψ3ΘθΎÿÿΈχι€ΟÿÿMπιd·ώÿ‹T$B‹Jμ3Θθ\ΎÿÿΈ0χι]ΟÿÿjÿuπθYΎÿÿYYΓ‹T$B‹Jΰ3Θθ4ΎÿÿΈ\χι5Οÿÿ‹Mπι™ώÿ‹MπƒΑιÿώÿ‹MπƒΑ4ιώÿ‹Mμιµώÿ‹T$B‹Jπ3Θθσ½ÿÿΈχιτΞÿÿMπιI·ώÿ‹T$B‹Jμ3ΘθΠ½ÿÿΈΜχιΡΞÿÿMπι&·ώÿjÿuμθΕ½ÿÿYYΓ‹T$B‹Jθ3Θθ ½ÿÿΈψχι΅ΞÿÿMπιφ¶ώÿMμιV·ώÿ‹T$B‹Jθ3Θθu½ÿÿΈ,ψιvΞÿÿ‹Eπƒΰ„   ƒeπώ‹MμιώÿΓ‹T$B‹Jθ3ΘθA½ÿÿΈ`ψιBΞÿÿMπιS³ύÿ‹T$B‹Jμ3Θθ½ÿÿΈψιΞÿÿMμιά¶ώÿ‹T$B‹Jθ3ΘθϋΌÿÿΈΈψιόΝÿÿ‹Mπι °ώÿ‹T$B‹Jψ3ΘθΨΌÿÿΈδψιΩΝÿÿ‹Mπι}°ώÿ‹T$B‹Jτ3ΘθµΌÿÿΈωι¶Νÿÿ‹MμƒΑιp:ύÿ‹Eπƒΰ„   ƒeπώ‹MμιώÿΓ‹T$B‹Jθ3ΘθvΌÿÿΈ<ωιwΝÿÿ‹MπƒΑι1:ύÿ‹T$B‹Jψ3ΘθPΌÿÿΈpωιQΝÿÿ‹MπƒΑι:ύÿ‹T$B‹Jτ3Θθ*ΌÿÿΈωι+ΝÿÿMπιώÿ‹Mπι@ύÿ‹Mπι³@ύÿ‹T$B‹Jμ3Θθχ»ÿÿΈΘωιψΜÿÿ‹MπιT@ύÿ‹Mπι@ύÿ‹T$B‹Jτ3ΘθΜ»ÿÿΈϊιΝΜÿÿj(ÿuθθΙ»ÿÿYYΓ‹Mθι@ύÿMΰι\―ώÿ‹T$B‹Jά3Θθ”»ÿÿΈ8ϊι•Μÿÿ‹MπƒΑιmώÿ‹MπƒΑιύώÿ‹T$B‹Jμ3Θθc»ÿÿΈtϊιdΜÿÿ‹MπƒΑι<ώÿ‹MπƒΑιΜώÿ‹MμƒΑι9ύÿ‹T$B‹Jπ3Θθ'»ÿÿΈ¨ϊι(Μÿÿ‹Mπιώÿ‹T$B‹Jμ3Θθ»ÿÿΈδϊιΜÿÿ‹MπƒΑιΏ8ύÿ‹T$B‹Jμ3ΘθήΊÿÿΈϋιίΛÿÿ‹MμιΝώÿ‹Eπƒΰ„   ƒeπώ‹MμιµώÿΓ‹T$B‹Jθ3ΘθΆΊÿÿΈ<ϋι£Λÿÿ‹Mπιώÿ‹T$B‹Jψ3ΘθΊÿÿΈpϋι€ΛÿÿMάι$®ώÿMάι®ώÿ‹Mδι®ώÿ‹MμιMώÿ‹MμƒΑιώώÿ‹MμƒΑι@ώÿ‹MΰƒΑι8ύÿ‹MδƒΑι²ώÿ‹MμƒΑιΜώÿ‹T$B‹JΨ3ΘθΊÿÿΈ ϋιΛÿÿ‹Eπƒΰ„   ƒeπώ‹MιώÿΓ‹T$B‹Jμ3ΘθΩΉÿÿΈόιΪΚÿÿ‹MιBώÿ‹Eπƒΰ„   ƒeπώ‹Mι°ώÿΓ‹T$B‹Jμ3ΘθΉÿÿΈ<όιΚÿÿ‹Eπƒΰ„   ƒeπώ‹MιsώÿΓ‹T$B‹Jμ3ΘθiΉÿÿΈpόιjΚÿÿ‹MπƒΑιέώÿ‹MπƒΑι7ύÿ‹T$B‹Jψ3Θθ8ΉÿÿΈόι9Κÿÿ‹Eπƒΰ„   ƒeπώMθιΚώÿΓ‹Eπƒΰ„   ƒeπύMΌιυώÿΓ‹Eπƒΰ„   ƒeπϋMΨιάώÿΓMΘιΣώÿMΨι¬ώÿMΌι‚¬ώÿMάιΔώÿMάι6ώÿMι<ώÿM”ιYώÿMΨιs6ύÿ‹Eπƒΰ„   ƒeπχMΤιώÿΓMΌιR6ύÿ‹Eπƒΰ„   ƒeποMΈισώÿΓM¨ικώÿMΌι)6ύÿMΨι!6ύÿMΈιÒώÿMΈιΚώÿMΨι1ώÿ‹MδƒΑι&ώÿ‹MδƒΑι¬ώÿMΨιÒ«ώÿMΌιγ5ύÿ‹Eπƒΰ „   ƒeπί‹MδιQώÿΓM¬ιΒ5ύÿMιsώÿ‹MθƒΑι―5ύÿMΘι«ώÿ‹T$B‹J3ΘθΖ·ÿÿΈΠόιΗΘÿÿ‹MπƒΑι©ώÿ‹MπƒΑι/ώÿ‹MμƒΑιk5ύÿ‹MμιJ«ώÿ‹T$B‹Jπ3Θθ‚·ÿÿΈ ώιƒΘÿÿ‹Mπιeώÿ‹MπƒΑιfώÿ‹MμιΨώÿ‹T$B‹Jπ3ΘθL·ÿÿΈDώιMΘÿÿMι2ώÿ‹MπƒΑιζªώÿ‹MμιΨώÿ‹MπƒΑιώÿMάιώÿMάιώÿ‹Mμιμώÿ‹Mθι­ώÿ‹MμƒΑ(ιrώÿ‹MμƒΑXιήώÿMάι•ªώÿ‹MπƒΑPι&ώÿ‹MθƒΑι4ύÿ‹MπΑΈ   ιCώÿMιiªώÿ‹T$B‹JΨ3Θθ΅¶ÿÿΈ€ώιΆΗÿÿ‹MπƒΑιCªώÿ‹MπƒΑιώÿ‹MπƒΑPι«%ώÿ‹MπΑΈ   ιρώÿ‹MμƒΑι-4ύÿ‹Mμιώÿ‹T$B‹Jπ3ΘθD¶ÿÿΈ ÿιEΗÿÿMθι ώÿ‹T$B‹Jδ3Θθ!¶ÿÿΈtÿι"ΗÿÿMΤιώÿMδιΎ©ώÿMΨιΟ3ύÿ‹T$B‹JΠ3ΘθξµÿÿΈτÿιοΖÿÿMιZ­ώÿMθιR­ώÿMθιx%ώÿjtÿuπθΣµÿÿYYΓMθι5­ώÿ‹T$B‹Jδ3Θθ¦µÿÿΈ0 ι§Ζÿÿ‹Eπƒΰ„   ƒeπώMθι;©ώÿΓ‹T$B‹Jδ3ΘθrµÿÿΈ| ιsΖÿÿ‹Eπƒΰ„   ƒeπώ‹MιΩώÿΓ‹T$B‹Jμ3Θθ>µÿÿΈ¨ ι?ΖÿÿMΰιώÿ‹T$B‹Jά3ΘθµÿÿΈΤ ιΖÿÿMμιΐ¨ώÿ‹T$B‹Jθ3Θθψ΄ÿÿΈTιωΕÿÿMΔι‘9ύÿMΔιM9ύÿMΔι9ύÿ‹T$B‹Jΐ3ΘθΕ΄ÿÿ‹Jό3Θθ»΄ÿÿΈ€ιΌΕÿÿMΤι`¨ώÿ‹Eμƒΰ„   ƒeμώMθιώÿΓ‹MΰƒΑι<¨ώÿMΘιe$ώÿ‹Mθι 9ύÿMΜι$¨ώÿM ιΤ8ύÿM ιΜ8ύÿ‹MΰιΔ8ύÿM ιψ8ύÿMάι3ώÿ‹T$B‹J3Θθ4΄ÿÿΈΐι5ΕÿÿMπι­ώÿMθιΡ§ώÿMθιΙ§ώÿMθιΑ§ώÿ‹T$B‹Jδ3Θθω³ÿÿΈpιϊΔÿÿ‹MπιΟώÿ‹MπƒΑ(ι]	ώÿ‹MπƒΑXιΙώÿ‹Mμι€§ώÿ‹Mμιrώÿ‹T$B‹Jπ3Θθ°³ÿÿΈ΄ι±Δÿÿ‹Mπι«ώÿ‹T$B‹Jψ3Θθ³ÿÿΈ ιΔÿÿ‹MπƒΑι/§ώÿ‹T$B‹Jψ3Θθg³ÿÿΈ,ιhΔÿÿMιC ώÿ‹Eμƒΰ„   ƒeμώMΠιΖώÿΓMΤι1ύÿMΰι ώÿMΰι ώÿ‹Mθι
+ ώÿMΤιδ0ύÿ‹T$B‹JΜ3Θθ³ÿÿΈXιΔÿÿ‹Mμι¨¦ώÿ‹Mπιαώÿ‹T$B‹Jθ3ΘθΨ²ÿÿΈ΄ιΩΓÿÿ‹MπιΎώÿ‹MπƒΑιoώÿ‹MπƒΑι±ώÿ‹MπƒΑιSώÿ‹MμƒΑι#ώÿ‹MμƒΑι_0ύÿ‹Mμιώÿ‹Mμι6¦ώÿ‹T$B‹Jπ3Θθn²ÿÿΈθιoΓÿÿ‹MπιTώÿ‹Mπι¦ώÿ‹T$B‹Jψ3ΘθC²ÿÿΈPιDΓÿÿ‹Mμιθ¥ώÿ‹Mπι!ώÿ‹T$B‹Jτ3Θθ²ÿÿΈ„ιΓÿÿ‹Mπι.Άώÿ‹T$B‹Jψ3Θθυ±ÿÿΈΈιφΒÿÿ‹Mπι %ώÿ‹MπƒΑι#ώÿ‹Mπιψ΅ώÿ‹T$B‹Jτ3ΘθΏ±ÿÿΈδιΐΒÿÿMΰι}/ύÿ‹T$B‹Jά3Θθ±ÿÿΈ ιΒÿÿ‹MΠιΪ2ώÿMΰιΪ.ύÿ‹T$B‹JΜ3Θθq±ÿÿ‹Jό3Θθg±ÿÿΈLιhΒÿÿ‹EΤƒΰ„   ƒeΤώMΨι΅/ύÿΓ‹T$B‹JΜ3Θθ3±ÿÿ‹Jό3Θθ)±ÿÿΈ€ι*ΒÿÿMι·†ÿÿMΘι7΅ώÿMΘι$$ώÿ‹Eπƒΰ„   ƒeπύ‹Mμι¦¤ώÿΓjXÿuδθυ°ÿÿYYΓMΨιΡώÿMΨι“"ώÿM΄ιi†ÿÿMΈιƒ"ώÿM°ι^,ώÿMΰιΞ#ώÿMΠιΡ ώÿMΠιΎ#ώÿMΠιΑ ώÿMΰιΉ ώÿM΄ι)†ÿÿMΈιC"ώÿM€ι΅!ώÿ‹Mδι3"ώÿMΐι+"ώÿ‹Mδι‰!ώÿ‹Mιv#ώÿ‹Mμι¤ώÿ‹MδιAώÿ‹MƒΑι "ώÿ‹Eπƒΰ„   ƒeπώ‹MιA$ώÿΓMΨιώÿ‹MδιΜ£ώÿMΘι5 ώÿ‹T$B‹|ÿÿÿ3Θθω―ÿÿΈ°ιϊΐÿÿ‹MθιΥόύÿ‹T$B‹Jδ3ΘθΦ―ÿÿΈΘιΧΐÿÿMι†!ώÿ‹T$B‹Jΰ3Θθ³―ÿÿΈ(ι΄ΐÿÿ‹MπƒΑι>…ÿÿ‹MπƒΑιU!ώÿ‹T$B‹Jτ3Θθ‚―ÿÿΈιƒΐÿÿ‹MθιΏ.ώÿ‹MμƒΑιΨ-ώÿ‹MμƒΑ$ι²,ύÿ‹MμƒΑ(ι§,ύÿ‹MμƒΑ,ι,ύÿ‹MμƒΑ0ι‘,ύÿ‹Mθι'ώÿ‹MμƒΑ4ιΥ-ώÿ‹Mθιv,ύÿ‹MμƒΑDι³„ÿÿ‹MθιΚώÿ‹MμƒΑHιÿ-ώÿ‹T$B‹Jδ3Θθο®ÿÿΈΐιπΏÿÿ‹Eπƒΰ„   ƒeπώMμι%,ύÿΓ‹T$B‹JΨ3Θθ»®ÿÿΈHιΌΏÿÿ‹Mπιψ-ώÿ‹T$B‹Jψ3Θθ®ÿÿΈtι™Ώÿÿ‹Mπι|ώÿ‹T$B‹Jτ3Θθu®ÿÿΈ ιvΏÿÿ‹Mπι"ώÿ‹T$B‹Jτ3ΘθR®ÿÿΈΜιSΏÿÿ‹MπƒΑιLώÿ‹MπƒΑι,ύÿ‹T$B‹Jπ3Θθ!®ÿÿΈψι"ΏÿÿMΰι_/ώÿMθιW/ώÿ‹MΨιW+ύÿ‹Eδƒΰ„   ƒeδώ‹Mάι7/ώÿΓMθι6+ύÿMΰι.+ύÿ‹T$B‹JΤ3ΘθΕ­ÿÿ‹Jό3Θθ»­ÿÿΈ,	ιΌΎÿÿ‹MΠι+ύÿMΤιω*ύÿMΨι`Aύÿ‹T$B‹JΜ3Θθ­ÿÿ‹Jό3Θθ~­ÿÿΈ€	ιΎÿÿMΤιΔ*ύÿMΨι+Aύÿ‹T$B‹JΠ3ΘθS­ÿÿ‹Jό3ΘθI­ÿÿΈΌ	ιJΎÿÿ‹Mπι*ύÿ‹T$B‹Jψ3Θθ&­ÿÿΈπ	ι'ΎÿÿMιl*ύÿ‹Mπιd*ύÿ‹T$B‹Jμ3Θθϋ¬ÿÿΈ
+ιό½ÿÿMθι9.ώÿMθι9*ύÿ‹T$B‹Jδ3ΘθΠ¬ÿÿ‹Jό3ΘθΖ¬ÿÿΈP
+ιΗ½ÿÿMΠι*ύÿ‹MΘι*ύÿ‹EΤƒΰ„   ƒeΤώ‹MΜιδ-ώÿΓMΨιR@ύÿ‹T$B‹JΔ3Θθz¬ÿÿ‹Jό3Θθp¬ÿÿΈ„
+ιq½ÿÿMπιώÿÿ‹Mθιφÿÿ‹Eμƒΰ„   ƒeμώ‹MιY ώÿΓ‹T$B‹Jδ3Θθ,¬ÿÿΈΘ
+ι-½ÿÿ‹Mπι
+5ώÿ‹T$B‹Jμ3Θθ	¬ÿÿΈι
+½ÿÿMδιεψύÿ‹T$B‹Jΰ3Θθζ«ÿÿΈ0ιηΌÿÿMιC0ύÿM¨ιΕ/ύÿ‹Mπι30ύÿ`ÿÿÿι²/ύÿ‹Mπι 0ύÿMιT0ύÿ‹T$B‹\ÿÿÿ3Θθ•«ÿÿΈι–Όÿÿj ÿuπθ’«ÿÿYYΓ‹T$B‹Jμ3Θθm«ÿÿΈ ιnΌÿÿMάι+)ύÿj ÿuθθb«ÿÿYYΓ‹T$B‹JΨ3Θθ=«ÿÿΈ,ι>Όÿÿ‹Mπι³ύÿ‹T$B‹Jμ3Θθ«ÿÿΈ`ιΌÿÿMιX,ώÿMιP,ώÿMιP(ύÿMιH(ύÿMΤι―>ύÿ‹T$B‹JΜ3ΘθΧªÿÿ‹Jό3ΘθΝªÿÿΈιΞ»ÿÿMι,ώÿMι(ύÿMΨιr>ύÿ‹T$B‹JΤ3Θθªÿÿ‹Jό3ΘθªÿÿΈΨι‘»ÿÿMιΞ+ώÿMιΖ+ώÿMιΖ'ύÿMιΎ'ύÿMΤι%>ύÿ‹T$B‹JΠ3ΘθMªÿÿ‹Jό3ΘθCªÿÿΈιD»ÿÿMι+ώÿMι'ύÿMΨιθ=ύÿ‹T$B‹JΤ3Θθªÿÿ‹Jό3ΘθªÿÿΈ`ι»ÿÿ‹Eπƒΰ„   ƒeπώ‹Mι„ÿÿΓ‹T$B‹Jμ3ΘθÒ©ÿÿΈιΣΊÿÿ‹EΔƒΰ„   ƒeΔώ‹MΐιPÿÿΓMΨιn=ύÿ‹T$B‹JΌ3Θθ–©ÿÿ‹Jό3Θθ©ÿÿΈΘιΊÿÿMιÒ&ύÿMιΚ&ύÿ‹MΤιΒ&ύÿ‹MΐιΊ&ύÿ‹EΘƒΰ„   ƒeΘώ‹MΔικ~ÿÿΓMΨι=ύÿMΨι =ύÿ‹T$B‹JΌ3Θθ(©ÿÿ‹Jό3Θθ©ÿÿΈόιΊÿÿMΘÿ%Πj ÿuθθ©ÿÿYYΓ‹MθιE(ώÿMπι[ώÿ‹Mθι5(ώÿ‹Mθι-(ώÿ‹T$B‹JΔ3ΘθΝ¨ÿÿΈXιΞΉÿÿ‹MπιCύÿ‹MπƒΑι&ύÿ‹MπƒΑιύ%ύÿ‹MπƒΑ0ιώÿ‹MπƒΑ4ÿ%(Π‹T$B‹Jμ3Θθ}¨ÿÿΈ¬ι~ΉÿÿMι»)ώÿMι»%ύÿMΨι"<ύÿ‹T$B‹JΈ3ΘθJ¨ÿÿ‹Jό3Θθ@¨ÿÿΈψιAΉÿÿMι~)ώÿ‹EΜƒΰ„   ƒeΜώMΨιr&ύÿΓ‹EΜƒΰ„   ƒeΜύMΐιM)ώÿΓ‹EΜƒΰ„   ƒeΜϋMΠι4)ώÿΓ‹EΜƒΰ„   ƒeΜχMΔι#%ύÿΓ‹EΜƒΰ„   ƒeΜοMΘι
+%ύÿΓMΠι%ύÿMΐιω$ύÿMΨι`;ύÿMιι$ύÿMΨιP;ύÿMΨιH;ύÿMΨι@;ύÿ‹T$B‹JΌ3Θθh§ÿÿ‹Jό3Θθ^§ÿÿΈ8ι_ΈÿÿMι(ώÿMι”(ώÿMΜι(ώÿMΜι$ύÿMι„$ύÿMι|$ύÿMΨιγ:ύÿ‹T$B‹JΈ3Θθ§ÿÿ‹Jό3Θθ§ÿÿΈΘιΈÿÿMι?(ώÿMΠιC%ύÿMΜι/(ώÿMθι'(ώÿMθι'$ύÿMΜι$ύÿMι$ύÿ‹T$B‹JΘ3Θθ®¦ÿÿ‹Jό3Θθ¤¦ÿÿΈ$ι¥·ÿÿMιβ'ώÿMιΪ'ώÿMιΪ#ύÿMιÒ#ύÿMΨι9:ύÿ‹T$B‹JΈ3Θθa¦ÿÿ‹Jό3ΘθW¦ÿÿΈ€ιX·ÿÿ‹MπιG?ώÿ‹T$B‹Jμ3Θθ4¦ÿÿΈΜι5·ÿÿh„   ÿuΤθ.¦ÿÿYYΓMΨιΩ9ύÿ‹T$B‹JΠ3Θθ¦ÿÿ‹Jό3Θθχ¥ÿÿΈψιψ¶ÿÿMι=#ύÿh„   ÿuπθι¥ÿÿYYΓ‹T$B‹Jμ3ΘθΔ¥ÿÿΈ,ιΕ¶ÿÿMι
+#ύÿMιϊ&ώÿM¤ÿ%ΠjPÿuΤθ¨¥ÿÿYYΓMιδ"ύÿMΨιK9ύÿ‹T$B‹J 3Θθs¥ÿÿ‹Jό3Θθi¥ÿÿΈ`ιj¶ÿÿMΔÿ%Π‹T$B‹Jΐ3ΘθE¥ÿÿΈ΄ιF¶ÿÿMΘÿ%Π‹T$B‹JΔ3Θθ!¥ÿÿΈΰι"¶ÿÿ‹MπƒΑι#ώÿ‹MπƒΑ$ιY"ύÿ‹MπƒΑ(ιN"ύÿ‹MπƒΑ,ιC"ύÿ‹MπƒΑ0ι8"ύÿ‹MπƒΑ4ι„#ώÿ‹MπƒΑDιjzÿÿ‹MπƒΑHιΎ#ώÿ‹Mμιv’ώÿ‹Mμι¥’ώÿ‹Mμιφ#ώÿ‹T$B‹Jμ3Θθ–¤ÿÿΈι—µÿÿMιΤ%ώÿ‹MθιΤ!ύÿ‹Eπƒΰ„   ƒeπώ‹MμιzÿÿΓMι³!ύÿ‹T$B‹Jΰ3ΘθJ¤ÿÿΈιKµÿÿMι!ύÿΰώÿÿÿ%Π0ÿÿÿιy!ύÿM ιq!ύÿ‹όώÿÿιf!ύÿ‹Eƒΰ„   ƒeώ‹όώÿÿι“yÿÿΓ(ÿÿÿι?!ύÿM΄ι7!ύÿ,ÿÿÿι,!ύÿtÿÿÿι!!ύÿ‹Mι!ύÿ‹Mμι	%ώÿMΈιΖ|ύÿpÿÿÿιFyÿÿMΈιiύÿTÿÿÿιλ ύÿXÿÿÿιΰ ύÿdÿÿÿιΥ ύÿTÿÿÿι©Yώÿ‹Mμι΅Yώÿ ÿÿÿιYZώÿMΈι"ύÿ ÿÿÿιƒYώÿMΈιY|ύÿpÿÿÿιΩxÿÿMΈιό™ύÿM΄ι ύÿxÿÿÿι#6ύÿM΄ιn ύÿM΄ι®xÿÿDÿÿÿι£xÿÿ‹Mι›xÿÿ<ÿÿÿιxÿÿLÿÿÿι= ύÿLÿÿÿιzxÿÿ‹Mι* ύÿXÿÿÿι$ώÿMΈι™ύÿMιδ¬ύÿ‹Mι ύÿ‹MƒΑιτ#ώÿXÿÿÿιρύÿMΈι¦{ύÿMμι)xÿÿMΈιL™ύÿ‹MμƒΑιΞύÿ‹MμƒΑιΓύÿ‹Mι™Yώÿ<ÿÿÿι°ύÿ‹Mι¨ύÿ‹MƒΑιύÿ‹MƒΑι’ύÿ`ÿÿÿι΄YώÿMΈιςύÿMμιlδώÿ‹Dÿÿÿιlύÿ‹DÿÿÿƒΑι^ύÿ‹DÿÿÿƒΑιPύÿ‹MƒΑιrYώÿMΈιϊzύÿMι}wÿÿMΈι ύÿM„ι%ύÿMιewÿÿM„ιYώÿM„ιύÿMιMwÿÿ‹MιEwÿÿMμι=wÿÿ‹Mινύÿ@ÿÿÿιΪ"ώÿMΈιMύÿMμιKβώÿ‹<ÿÿÿιΗύÿ‹MƒΑι΄"ώÿ@ÿÿÿι±ύÿMΈιfzύÿMιιvÿÿMΈιύÿPÿÿÿιύÿTÿÿÿιƒύÿXÿÿÿιxύÿ\ÿÿÿιmύÿPÿÿÿι¶yύÿ‹Mι®yύÿ ÿÿÿιYώÿMΈιΊ—ύÿ ÿÿÿιyύÿMΈιρyύÿMμιtvÿÿMΈι——ύÿ‹Mιύÿ‹Eƒΰ„   ƒeύMΰιό!ώÿΓ‹Eƒΰ„   ƒeϋMθιγ!ώÿΓMθιβύÿMΰιΪύÿ‹MιÒύÿM΄ιΒ!ώÿMΈι5—ύÿMδι‰δώÿ‹Mι²ύÿ‹MƒΑι!ώÿM΄ιύÿMΈιTyύÿMμιΧuÿÿMΈιϊ–ύÿ‹T$B‹άώÿÿ3Θθ ÿÿ‹Jό3Θθ ÿÿΈΨι±ÿÿMΠÿ%ΠMπιNύÿMπιuÿÿ‹Mι>ύÿ‹Eμƒΰ„   ƒeμώ‹MιnuÿÿΓ‹T$B‹JΜ3ΘθΌÿÿΈPι½°ÿÿ‹Mπιύÿ‹MπƒΑιχύÿ‹MπƒΑιμύÿ‹T$B‹Jτ3ΘθƒÿÿΈι„°ÿÿ‹MπιΙύÿ‹MπƒΑιΎύÿ‹MπƒΑι³ύÿ‹T$B‹Jμ3ΘθJÿÿΈΨιK°ÿÿ‹MπιoUώÿ‹T$B‹Jψ3Θθ'ÿÿΈι(°ÿÿ‹MπƒΑιjύÿ‹MπƒΑι_ύÿ‹T$B‹Jτ3ΘθφÿÿΈ@ιχ―ÿÿ‹Mπι<ύÿ‹MπƒΑι1ύÿ‹MπƒΑι&ύÿ‹T$B‹Jτ3Θθ½ÿÿΈtιΎ―ÿÿ‹Mπιύÿ‹MπƒΑι@tÿÿ‹T$B‹Jτ3ΘθÿÿΈ°ι―ÿÿ‹MπιΥύÿ‹MπƒΑιΚύÿ‹MπƒΑιΏύÿ‹MπƒΑι΄ύÿ‹T$B‹Jμ3ΘθKÿÿΈδιL―ÿÿ‹Mπιεvύÿ‹T$B‹Jψ3Θθ(ÿÿΈ(ι)―ÿÿMΠÿ%Π‹T$B‹JΜ3ΘθÿÿΈTι―ÿÿ‹Eπƒΰ„   ƒeπώ‹Mι:ύÿΓ‹T$B‹Jμ3ΘθΠÿÿΈ€ιΡ®ÿÿMΠÿ%Π‹Eπƒΰ„   ƒeπώ‹MιύύÿΓ‹T$B‹JΜ3Θθ“ÿÿΈ¬ι”®ÿÿ‹Mμι	ύÿ‹MμƒΑιΞύÿ‹MμƒΑιPXώÿ‹MθιQύÿ‹MμƒΑ$ιήPύÿ‹Mθιώÿ‹MμƒΑDιΈώÿ‹MμƒΑdÿ%(Π‹T$B‹Jδ3Θθ(ÿÿΈΰι)®ÿÿ‹Mπιι‹ώÿ‹T$B‹Jτ3ΘθÿÿΈHι®ÿÿ‹MΨι{ύÿMθι;ώÿ‹MΨƒΑι8ύÿMθι0ύÿ‹MΨƒΑι²Wώÿ‹MμιξPύÿ‹MΨƒΑ$ι@Pύÿ‹Mμιώÿ‹MΨƒΑDιώÿ‹MΨƒΑdÿ%(ΠMάιλύÿMΰιγύÿMάιΐXώÿMάιΣύÿMΰιΛύÿ‹T$B‹JΤ3Θθbÿÿ‹Jό3ΘθXÿÿΈxιY­ÿÿ‹Mπιύÿ‹MπƒΑι“ύÿ‹T$B‹Jτ3Θθ*ÿÿΈ ι+­ÿÿ‹Mμι ύÿ‹MμƒΑιeύÿ‹MμƒΑιηVώÿ‹MμƒΑ$ι}Oύÿ‹MμƒΑDι_ώÿ‹MμƒΑdÿ%(ΠMπιxqÿÿ‹Mπιώÿ‹MπιρOύÿ‹T$B‹Jθ3Θθ·›ÿÿΈXιΈ¬ÿÿ‹Mιύύÿ‹Eμƒΰ„   ƒeμώ‹Mι-qÿÿΓ‹Mθιάύÿ‹MδιΤύÿMπιqÿÿ‹T$B‹Jΰ3Θθc›ÿÿΈΘιd¬ÿÿMάι©ύÿMάι΅ύÿ‹MΤι™ύÿ‹MΨι‰ώÿ‹Mθι‰ύÿ‹MΤιyώÿMΨιyύÿMδιqύÿMθιiύÿMδιFWώÿMδιYύÿMθιQύÿMδιAώÿMδιAύÿ‹T$B‹JΜ3ΘθΨÿÿ‹Jό3ΘθΞÿÿΈιΟ«ÿÿMπιύÿMμιύÿMμιLpÿÿ‹T$B‹Jδ3Θθ›ÿÿΈ°ι«ÿÿMΤÿ%Π‹Eπƒΰ„   ƒeπώ‹Mιd]ώÿΓ‹T$B‹JΠ3Θθ^ÿÿΈμι_«ÿÿ‹Mπι|]ώÿ‹T$B‹Jψ3Θθ;ÿÿΈ ι<«ÿÿ‹MπƒΑιΫ†ώÿ‹MπƒΑιλύÿ‹T$B‹Jτ3Θθ
+ÿÿΈLι«ÿÿ‹EΔƒΰ„   ƒeΔώ‹M΄ιά\ώÿΓ‹MΘι7ύÿMΰι'ώÿMΰι'ύÿ‹MΘιύÿMθιώÿMθιύÿMΠιύÿMθιχώÿMθιχύÿ‹MΘιούÿMθιίώÿMθιίύÿ‹T$B‹J¨3Θθv™ÿÿ‹Jό3Θθl™ÿÿΈ€ιmªÿÿMΌιN\ώÿ‹Mάιªύÿ‹Eΰƒΰ„   ƒeΰώMθιώÿΓMθι‰ύÿMΌιY\ώÿMΌιQ\ώÿ‹T$B‹JΈ3Θθ™ÿÿ‹Jό3Θθ™ÿÿΈιªÿÿMΤιLύÿMΨιHύÿMΜι4ώÿ‹MΘι,ώÿMΠιtnÿÿMΜι$ύÿ‹T$B‹JΔ3Θθ»ÿÿ‹Jό3Θθ±ÿÿΈ€ι²©ÿÿj(ÿuπθ®ÿÿYYΓ‹Mπι	ύÿ‹T$B‹Jμ3ΘθÿÿΈΤι‚©ÿÿMπιΠ4ύÿj$ÿuμθvÿÿYYΓ‹T$B‹Jθ3ΘθQÿÿΈιR©ÿÿ‹\ÿÿÿι”ύÿ‹…pÿÿÿƒΰ„   ƒ¥pÿÿÿώ‹\ÿÿÿι»mÿÿΓMΐιbώÿMΘιZώÿMΘιZύÿMΐιRύÿM”ιJύÿM”ιmÿÿMι‚mÿÿ‹MΜιzmÿÿMιrmÿÿMιjmÿÿ‹MΜιbmÿÿMιZmÿÿMΜι
+ύÿMΔιύÿ‹M€ιϊύÿ‹M€ƒΑιούÿMάιΜSώÿMιRύÿMάιΧύÿMΰιΟύÿMι„pύÿMιmÿÿMι*ύÿ‹M€ι―ύÿ‹M€ƒΑι¤ύÿMάι8jώÿMιύÿMάιύÿMδι„ύÿMι9pύÿMιΌlÿÿMιίύÿ‹M€ιdύÿ‹M€ƒΑιYύÿMάινiώÿMιΌύÿMάιAύÿMδι9ύÿMιξoύÿMιqlÿÿMι”ύÿMιύÿlÿÿÿιύÿ‹dÿÿÿιϋώÿMιϋύÿtÿÿÿι8lÿÿMΠιÒiώÿMιSύÿMι•oύÿM„ιlÿÿMι;ύÿ‹`ÿÿÿι½ύÿ‹`ÿÿÿƒΑι―ύÿMάιRώÿMιύÿMάι—ύÿMΰιύÿMιDoύÿM€ιΗkÿÿMικύÿMΨιή)ύÿ‹T$B‹Xÿÿÿ3Θθ–ÿÿ‹Jό3Θθω•ÿÿΈ@ιϊ¦ÿÿMΠιCύÿMΜι/ώÿMθι'ώÿMΜι'ύÿ‹MΜιώÿMΐιύÿ‹MΈιώÿMΜιύÿ‹EΔƒΰ„   ƒeΔ32+rdi]
         mov     r14,r11
         mul     rax
         neg     r15
@@ -2398,669 +1664,22 @@ DB      102,72,15,126,194
         mulx    r12,rax,QWORD[16+rcx]
         mov     rdi,QWORD[((24+8))+rsp]
         mov     QWORD[((-32))+rbx],r10
-        adcx    r11,rax
-        adox    r12,r13
-        mulx    r15,rax,QWORD[24+rcx]
-        mov     rdx,r9
-        mov     QWORD[((-24))+rbx],r11
-        adcx    r12,rax
-        adox    r15,rbp
-        lea     rcx,[32+rcx]
-        mov     QWORD[((-16))+rbx],r12
-        jmp     NEAR $L$mulx4x_1st
-
-ALIGN   32
-$L$mulx4x_1st:
-        adcx    r15,rbp
-        mulx    rax,r10,QWORD[rsi]
-        adcx    r10,r14
-        mulx    r14,r11,QWORD[8+rsi]
-        adcx    r11,rax
-        mulx    rax,r12,QWORD[16+rsi]
-        adcx    r12,r14
-        mulx    r14,r13,QWORD[24+rsi]
-DB      0x67,0x67
-        mov     rdx,r8
-        adcx    r13,rax
-        adcx    r14,rbp
-        lea     rsi,[32+rsi]
-        lea     rbx,[32+rbx]
-
-        adox    r10,r15
-        mulx    r15,rax,QWORD[rcx]
-        adcx    r10,rax
-        adox    r11,r15
-        mulx    r15,rax,QWORD[8+rcx]
-        adcx    r11,rax
-        adox    r12,r15
-        mulx    r15,rax,QWORD[16+rcx]
-        mov     QWORD[((-40))+rbx],r10
-        adcx    r12,rax
-        mov     QWORD[((-32))+rbx],r11
-        adox    r13,r15
-        mulx    r15,rax,QWORD[24+rcx]
-        mov     rdx,r9
-        mov     QWORD[((-24))+rbx],r12
-        adcx    r13,rax
-        adox    r15,rbp
-        lea     rcx,[32+rcx]
-        mov     QWORD[((-16))+rbx],r13
-
-        dec     rdi
-        jnz     NEAR $L$mulx4x_1st
-
-        mov     rax,QWORD[8+rsp]
-        adc     r15,rbp
-        lea     rsi,[rax*1+rsi]
-        add     r14,r15
-        mov     rdi,QWORD[((8+8))+rsp]
-        adc     rbp,rbp
-        mov     QWORD[((-8))+rbx],r14
-        jmp     NEAR $L$mulx4x_outer
-
-ALIGN   32
-$L$mulx4x_outer:
-        lea     r10,[((16-256))+rbx]
-        pxor    xmm4,xmm4
-DB      0x67,0x67
-        pxor    xmm5,xmm5
-        movdqa  xmm0,XMMWORD[((-128))+rdi]
-        movdqa  xmm1,XMMWORD[((-112))+rdi]
-        movdqa  xmm2,XMMWORD[((-96))+rdi]
-        pand    xmm0,XMMWORD[256+r10]
-        movdqa  xmm3,XMMWORD[((-80))+rdi]
-        pand    xmm1,XMMWORD[272+r10]
-        por     xmm4,xmm0
-        pand    xmm2,XMMWORD[288+r10]
-        por     xmm5,xmm1
-        pand    xmm3,XMMWORD[304+r10]
-        por     xmm4,xmm2
-        por     xmm5,xmm3
-        movdqa  xmm0,XMMWORD[((-64))+rdi]
-        movdqa  xmm1,XMMWORD[((-48))+rdi]
-        movdqa  xmm2,XMMWORD[((-32))+rdi]
-        pand    xmm0,XMMWORD[320+r10]
-        movdqa  xmm3,XMMWORD[((-16))+rdi]
-        pand    xmm1,XMMWORD[336+r10]
-        por     xmm4,xmm0
-        pand    xmm2,XMMWORD[352+r10]
-        por     xmm5,xmm1
-        pand    xmm3,XMMWORD[368+r10]
-        por     xmm4,xmm2
-        por     xmm5,xmm3
-        movdqa  xmm0,XMMWORD[rdi]
-        movdqa  xmm1,XMMWORD[16+rdi]
-        movdqa  xmm2,XMMWORD[32+rdi]
-        pand    xmm0,XMMWORD[384+r10]
-        movdqa  xmm3,XMMWORD[48+rdi]
-        pand    xmm1,XMMWORD[400+r10]
-        por     xmm4,xmm0
-        pand    xmm2,XMMWORD[416+r10]
-        por     xmm5,xmm1
-        pand    xmm3,XMMWORD[432+r10]
-        por     xmm4,xmm2
-        por     xmm5,xmm3
-        movdqa  xmm0,XMMWORD[64+rdi]
-        movdqa  xmm1,XMMWORD[80+rdi]
-        movdqa  xmm2,XMMWORD[96+rdi]
-        pand    xmm0,XMMWORD[448+r10]
-        movdqa  xmm3,XMMWORD[112+rdi]
-        pand    xmm1,XMMWORD[464+r10]
-        por     xmm4,xmm0
-        pand    xmm2,XMMWORD[480+r10]
-        por     xmm5,xmm1
-        pand    xmm3,XMMWORD[496+r10]
-        por     xmm4,xmm2
-        por     xmm5,xmm3
-        por     xmm4,xmm5
-        pshufd  xmm0,xmm4,0x4e
-        por     xmm0,xmm4
-        lea     rdi,[256+rdi]
-DB      102,72,15,126,194
-
-        mov     QWORD[rbx],rbp
-        lea     rbx,[32+rax*1+rbx]
-        mulx    r11,r8,QWORD[rsi]
-        xor     rbp,rbp
-        mov     r9,rdx
-        mulx    r12,r14,QWORD[8+rsi]
-        adox    r8,QWORD[((-32))+rbx]
-        adcx    r11,r14
-        mulx    r13,r15,QWORD[16+rsi]
-        adox    r11,QWORD[((-24))+rbx]
-        adcx    r12,r15
-        mulx    r14,rdx,QWORD[24+rsi]
-        adox    r12,QWORD[((-16))+rbx]
-        adcx    r13,rdx
-        lea     rcx,[rax*1+rcx]
-        lea     rsi,[32+rsi]
-        adox    r13,QWORD[((-8))+rbx]
-        adcx    r14,rbp
-        adox    r14,rbp
-
-        mov     r15,r8
-        imul    r8,QWORD[((32+8))+rsp]
-
-        mov     rdx,r8
-        xor     rbp,rbp
-        mov     QWORD[((8+8))+rsp],rdi
-
-        mulx    r10,rax,QWORD[rcx]
-        adcx    r15,rax
-        adox    r10,r11
-        mulx    r11,rax,QWORD[8+rcx]
-        adcx    r10,rax
-        adox    r11,r12
-        mulx    r12,rax,QWORD[16+rcx]
-        adcx    r11,rax
-        adox    r12,r13
-        mulx    r15,rax,QWORD[24+rcx]
-        mov     rdx,r9
-        mov     rdi,QWORD[((24+8))+rsp]
-        mov     QWORD[((-32))+rbx],r10
-        adcx    r12,rax
-        mov     QWORD[((-24))+rbx],r11
-        adox    r15,rbp
-        mov     QWORD[((-16))+rbx],r12
-        lea     rcx,[32+rcx]
-        jmp     NEAR $L$mulx4x_inner
-
-ALIGN   32
-$L$mulx4x_inner:
-        mulx    rax,r10,QWORD[rsi]
-        adcx    r15,rbp
-        adox    r10,r14
-        mulx    r14,r11,QWORD[8+rsi]
-        adcx    r10,QWORD[rbx]
-        adox    r11,rax
-        mulx    rax,r12,QWORD[16+rsi]
-        adcx    r11,QWORD[8+rbx]
-        adox    r12,r14
-        mulx    r14,r13,QWORD[24+rsi]
-        mov     rdx,r8
-        adcx    r12,QWORD[16+rbx]
-        adox    r13,rax
-        adcx    r13,QWORD[24+rbx]
-        adox    r14,rbp
-        lea     rsi,[32+rsi]
-        lea     rbx,[32+rbx]
-        adcx    r14,rbp
-
-        adox    r10,r15
-        mulx    r15,rax,QWORD[rcx]
-        adcx    r10,rax
-        adox    r11,r15
-        mulx    r15,rax,QWORD[8+rcx]
-        adcx    r11,rax
-        adox    r12,r15
-        mulx    r15,rax,QWORD[16+rcx]
-        mov     QWORD[((-40))+rbx],r10
-        adcx    r12,rax
-        adox    r13,r15
-        mov     QWORD[((-32))+rbx],r11
-        mulx    r15,rax,QWORD[24+rcx]
-        mov     rdx,r9
-        lea     rcx,[32+rcx]
-        mov     QWORD[((-24))+rbx],r12
-        adcx    r13,rax
-        adox    r15,rbp
-        mov     QWORD[((-16))+rbx],r13
-
-        dec     rdi
-        jnz     NEAR $L$mulx4x_inner
-
-        mov     rax,QWORD[((0+8))+rsp]
-        adc     r15,rbp
-        sub     rdi,QWORD[rbx]
-        mov     rdi,QWORD[((8+8))+rsp]
-        mov     r10,QWORD[((16+8))+rsp]
-        adc     r14,r15
-        lea     rsi,[rax*1+rsi]
-        adc     rbp,rbp
-        mov     QWORD[((-8))+rbx],r14
-
-        cmp     rdi,r10
-        jb      NEAR $L$mulx4x_outer
-
-        mov     r10,QWORD[((-8))+rcx]
-        mov     r8,rbp
-        mov     r12,QWORD[rax*1+rcx]
-        lea     rbp,[rax*1+rcx]
-        mov     rcx,rax
-        lea     rdi,[rax*1+rbx]
-        xor     eax,eax
-        xor     r15,r15
-        sub     r10,r14
-        adc     r15,r15
-        or      r8,r15
-        sar     rcx,3+2
-        sub     rax,r8
-        mov     rdx,QWORD[((56+8))+rsp]
-        dec     r12
-        mov     r13,QWORD[8+rbp]
-        xor     r8,r8
-        mov     r14,QWORD[16+rbp]
-        mov     r15,QWORD[24+rbp]
-        jmp     NEAR $L$sqrx4x_sub_entry
-
-
-
-ALIGN   32
-bn_powerx5:
-        mov     QWORD[8+rsp],rdi        ;WIN64 prologue
-        mov     QWORD[16+rsp],rsi
-        mov     rax,rsp
-$L$SEH_begin_bn_powerx5:
-        mov     rdi,rcx
-        mov     rsi,rdx
-        mov     rdx,r8
-        mov     rcx,r9
-        mov     r8,QWORD[40+rsp]
-        mov     r9,QWORD[48+rsp]
-
-
-
-        mov     rax,rsp
-
-$L$powerx5_enter:
-        push    rbx
-
-        push    rbp
-
-        push    r12
-
-        push    r13
-
-        push    r14
-
-        push    r15
-
-$L$powerx5_prologue:
-
-        shl     r9d,3
-        lea     r10,[r9*2+r9]
-        neg     r9
-        mov     r8,QWORD[r8]
-
-
-
-
-
-
-
-
-        lea     r11,[((-320))+r9*2+rsp]
-        mov     rbp,rsp
-        sub     r11,rdi
-        and     r11,4095
-        cmp     r10,r11
-        jb      NEAR $L$pwrx_sp_alt
-        sub     rbp,r11
-        lea     rbp,[((-320))+r9*2+rbp]
-        jmp     NEAR $L$pwrx_sp_done
-
-ALIGN   32
-$L$pwrx_sp_alt:
-        lea     r10,[((4096-320))+r9*2]
-        lea     rbp,[((-320))+r9*2+rbp]
-        sub     r11,r10
-        mov     r10,0
-        cmovc   r11,r10
-        sub     rbp,r11
-$L$pwrx_sp_done:
-        and     rbp,-64
-        mov     r11,rsp
-        sub     r11,rbp
-        and     r11,-4096
-        lea     rsp,[rbp*1+r11]
-        mov     r10,QWORD[rsp]
-        cmp     rsp,rbp
-        ja      NEAR $L$pwrx_page_walk
-        jmp     NEAR $L$pwrx_page_walk_done
-
-$L$pwrx_page_walk:
-        lea     rsp,[((-4096))+rsp]
-        mov     r10,QWORD[rsp]
-        cmp     rsp,rbp
-        ja      NEAR $L$pwrx_page_walk
-$L$pwrx_page_walk_done:
-
-        mov     r10,r9
-        neg     r9
-
-
-
-
-
-
-
-
-
-
-
-
-        pxor    xmm0,xmm0
-DB      102,72,15,110,207
-DB      102,72,15,110,209
-DB      102,73,15,110,218
-DB      102,72,15,110,226
-        mov     QWORD[32+rsp],r8
-        mov     QWORD[40+rsp],rax
-
-$L$powerx5_body:
-
-        call    __bn_sqrx8x_internal
-        call    __bn_postx4x_internal
-        call    __bn_sqrx8x_internal
-        call    __bn_postx4x_internal
-        call    __bn_sqrx8x_internal
-        call    __bn_postx4x_internal
-        call    __bn_sqrx8x_internal
-        call    __bn_postx4x_internal
-        call    __bn_sqrx8x_internal
-        call    __bn_postx4x_internal
-
-        mov     r9,r10
-        mov     rdi,rsi
-DB      102,72,15,126,209
-DB      102,72,15,126,226
-        mov     rax,QWORD[40+rsp]
-
-        call    mulx4x_internal
-
-        mov     rsi,QWORD[40+rsp]
-
-        mov     rax,1
-
-        mov     r15,QWORD[((-48))+rsi]
-
-        mov     r14,QWORD[((-40))+rsi]
-
-        mov     r13,QWORD[((-32))+rsi]
-
-        mov     r12,QWORD[((-24))+rsi]
-
-        mov     rbp,QWORD[((-16))+rsi]
-
-        mov     rbx,QWORD[((-8))+rsi]
-
-        lea     rsp,[rsi]
-
-$L$powerx5_epilogue:
-        mov     rdi,QWORD[8+rsp]        ;WIN64 epilogue
-        mov     rsi,QWORD[16+rsp]
-        DB      0F3h,0C3h               ;repret
-
-$L$SEH_end_bn_powerx5:
-
-global  bn_sqrx8x_internal
-
-
-ALIGN   32
-bn_sqrx8x_internal:
-__bn_sqrx8x_internal:
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        lea     rdi,[((48+8))+rsp]
-        lea     rbp,[r9*1+rsi]
-        mov     QWORD[((0+8))+rsp],r9
-        mov     QWORD[((8+8))+rsp],rbp
-        jmp     NEAR $L$sqr8x_zero_start
-
-ALIGN   32
-DB      0x66,0x66,0x66,0x2e,0x0f,0x1f,0x84,0x00,0x00,0x00,0x00,0x00
-$L$sqrx8x_zero:
-DB      0x3e
-        movdqa  XMMWORD[rdi],xmm0
-        movdqa  XMMWORD[16+rdi],xmm0
-        movdqa  XMMWORD[32+rdi],xmm0
-        movdqa  XMMWORD[48+rdi],xmm0
-$L$sqr8x_zero_start:
-        movdqa  XMMWORD[64+rdi],xmm0
-        movdqa  XMMWORD[80+rdi],xmm0
-        movdqa  XMMWORD[96+rdi],xmm0
-        movdqa  XMMWORD[112+rdi],xmm0
-        lea     rdi,[128+rdi]
-        sub     r9,64
-        jnz     NEAR $L$sqrx8x_zero
-
-        mov     rdx,QWORD[rsi]
-
-        xor     r10,r10
-        xor     r11,r11
-        xor     r12,r12
-        xor     r13,r13
-        xor     r14,r14
-        xor     r15,r15
-        lea     rdi,[((48+8))+rsp]
-        xor     rbp,rbp
-        jmp     NEAR $L$sqrx8x_outer_loop
-
-ALIGN   32
-$L$sqrx8x_outer_loop:
-        mulx    rax,r8,QWORD[8+rsi]
-        adcx    r8,r9
-        adox    r10,rax
-        mulx    rax,r9,QWORD[16+rsi]
-        adcx    r9,r10
-        adox    r11,rax
-DB      0xc4,0xe2,0xab,0xf6,0x86,0x18,0x00,0x00,0x00
-        adcx    r10,r11
-        adox    r12,rax
-DB      0xc4,0xe2,0xa3,0xf6,0x86,0x20,0x00,0x00,0x00
-        adcx    r11,r12
-        adox    r13,rax
-        mulx    rax,r12,QWORD[40+rsi]
-        adcx    r12,r13
-        adox    r14,rax
-        mulx    rax,r13,QWORD[48+rsi]
-        adcx    r13,r14
-        adox    rax,r15
-        mulx    r15,r14,QWORD[56+rsi]
-        mov     rdx,QWORD[8+rsi]
-        adcx    r14,rax
-        adox    r15,rbp
-        adc     r15,QWORD[64+rdi]
-        mov     QWORD[8+rdi],r8
-        mov     QWORD[16+rdi],r9
-        sbb     rcx,rcx
-        xor     rbp,rbp
-
-
-        mulx    rbx,r8,QWORD[16+rsi]
-        mulx    rax,r9,QWORD[24+rsi]
-        adcx    r8,r10
-        adox    r9,rbx
-        mulx    rbx,r10,QWORD[32+rsi]
-        adcx    r9,r11
-        adox    r10,rax
-DB      0xc4,0xe2,0xa3,0xf6,0x86,0x28,0x00,0x00,0x00
-        adcx    r10,r12
-        adox    r11,rbx
-DB      0xc4,0xe2,0x9b,0xf6,0x9e,0x30,0x00,0x00,0x00
-        adcx    r11,r13
-        adox    r12,r14
-DB      0xc4,0x62,0x93,0xf6,0xb6,0x38,0x00,0x00,0x00
-        mov     rdx,QWORD[16+rsi]
-        adcx    r12,rax
-        adox    r13,rbx
-        adcx    r13,r15
-        adox    r14,rbp
-        adcx    r14,rbp
-
-        mov     QWORD[24+rdi],r8
-        mov     QWORD[32+rdi],r9
-
-        mulx    rbx,r8,QWORD[24+rsi]
-        mulx    rax,r9,QWORD[32+rsi]
-        adcx    r8,r10
-        adox    r9,rbx
-        mulx    rbx,r10,QWORD[40+rsi]
-        adcx    r9,r11
-        adox    r10,rax
-DB      0xc4,0xe2,0xa3,0xf6,0x86,0x30,0x00,0x00,0x00
-        adcx    r10,r12
-        adox    r11,r13
-DB      0xc4,0x62,0x9b,0xf6,0xae,0x38,0x00,0x00,0x00
-DB      0x3e
-        mov     rdx,QWORD[24+rsi]
-        adcx    r11,rbx
-        adox    r12,rax
-        adcx    r12,r14
-        mov     QWORD[40+rdi],r8
-        mov     QWORD[48+rdi],r9
-        mulx    rax,r8,QWORD[32+rsi]
-        adox    r13,rbp
-        adcx    r13,rbp
-
-        mulx    rbx,r9,QWORD[40+rsi]
-        adcx    r8,r10
-        adox    r9,rax
-        mulx    rax,r10,QWORD[48+rsi]
-        adcx    r9,r11
-        adox    r10,r12
-        mulx    r12,r11,QWORD[56+rsi]
-        mov     rdx,QWORD[32+rsi]
-        mov     r14,QWORD[40+rsi]
-        adcx    r10,rbx
-        adox    r11,rax
-        mov     r15,QWORD[48+rsi]
-        adcx    r11,r13
-        adox    r12,rbp
-        adcx    r12,rbp
-
-        mov     QWORD[56+rdi],r8
-        mov     QWORD[64+rdi],r9
-
-        mulx    rax,r9,r14
-        mov     r8,QWORD[56+rsi]
-        adcx    r9,r10
-        mulx    rbx,r10,r15
-        adox    r10,rax
-        adcx    r10,r11
-        mulx    rax,r11,r8
-        mov     rdx,r14
-        adox    r11,rbx
-        adcx    r11,r12
-
-        adcx    rax,rbp
-
-        mulx    rbx,r14,r15
-        mulx    r13,r12,r8
-        mov     rdx,r15
-        lea     rsi,[64+rsi]
-        adcx    r11,r14
-        adox    r12,rbx
-        adcx    r12,rax
-        adox    r13,rbp
-
-DB      0x67,0x67
-        mulx    r14,r8,r8
-        adcx    r13,r8
-        adcx    r14,rbp
-
-        cmp     rsi,QWORD[((8+8))+rsp]
-        je      NEAR $L$sqrx8x_outer_break
-
-        neg     rcx
-        mov     rcx,-8
-        mov     r15,rbp
-        mov     r8,QWORD[64+rdi]
-        adcx    r9,QWORD[72+rdi]
-        adcx    r10,QWORD[80+rdi]
-        adcx    r11,QWORD[88+rdi]
-        adc     r12,QWORD[96+rdi]
-        adc     r13,QWORD[104+rdi]
-        adc     r14,QWORD[112+rdi]
-        adc     r15,QWORD[120+rdi]
-        lea     rbp,[rsi]
-        lea     rdi,[128+rdi]
-        sbb     rax,rax
-
-        mov     rdx,QWORD[((-64))+rsi]
-        mov     QWORD[((16+8))+rsp],rax
-        mov     QWORD[((24+8))+rsp],rdi
-
-
-        xor     eax,eax
-        jmp     NEAR $L$sqrx8x_loop
-
-ALIGN   32
-$L$sqrx8x_loop:
-        mov     rbx,r8
-        mulx    r8,rax,QWORD[rbp]
-        adcx    rbx,rax
-        adox    r8,r9
-
-        mulx    r9,rax,QWORD[8+rbp]
-        adcx    r8,rax
-        adox    r9,r10
-
-        mulx    r10,rax,QWORD[16+rbp]
-        adcx    r9,rax
-        adox    r10,r11
-
-        mulx    r11,rax,QWORD[24+rbp]
-        adcx    r10,rax
-        adox    r11,r12
-
-DB      0xc4,0x62,0xfb,0xf6,0xa5,0x20,0x00,0x00,0x00
-        adcx    r11,rax
-        adox    r12,r13
-
-        mulx    r13,rax,QWORD[40+rbp]
-        adcx    r12,rax
-        adox    r13,r14
-
-        mulx    r14,rax,QWORD[48+rbp]
-        mov     QWORD[rcx*8+rdi],rbx
-        mov     ebx,0
-        adcx    r13,rax
-        adox    r14,r15
-
-DB      0xc4,0x62,0xfb,0xf6,0xbd,0x38,0x00,0x00,0x00
-        mov     rdx,QWORD[8+rcx*8+rsi]
-        adcx    r14,rax
-        adox    r15,rbx
+        adcx    "“   $Μ                        ÿÿÿÿT:    "“   XΜ                            ÿÿÿÿΈ:    w:   :   ‡:   :   —:   °:   Ρ:   Ω:   α:	   ι:
+   ρ:   ω:   ;   ;   ;"“   όΜ                       ÿÿÿÿ:;    E;   P;   [;   f;"“   HΝ                       ÿÿÿÿ;"“   tΝ                        ÿÿÿÿΏ;    ―;   ·;"“   °Ν                        ÿÿÿÿύ;ÿÿÿÿ<ÿÿÿÿ<ÿÿÿÿ<"“   τΝ                        ÿÿÿÿB<    "“   (Ξ                            ÿÿÿÿf<    n<    v<    ‚<    <    <    ¦<   ²<   Ί<   Ί<	   Δ<
+   Μ<	   Μ<   Φ<   ή<   ή<"“   ΜΞ                       ÿÿÿÿ="“   ψΞ                        ÿÿÿÿ)="“   $Ο                        ÿÿÿÿ^=ÿÿÿÿQ=    "“	   `Ο                            ÿÿÿÿ®=    Ο=    †=   =   –=   =   ¦=    Η=        "“   ΜΟ                        ÿÿÿÿ>    %>    ό=    >"“   Π                        ÿÿÿÿR>"“   <Π                        ÿÿÿÿ>"“   hΠ                        ÿÿÿÿΆ>"“   ”Π                        ÿÿÿÿΦ>ÿÿÿÿή>"“   ΘΠ                        ÿÿÿÿ?    ?   ?    -?"“   Ρ                        ÿÿÿÿX?    P?"“   @Ρ                        ÿÿÿÿ?    ”?    ?   ¤?   ¬?"“   Ρ                       ÿÿÿÿΩ?"“   ΈΡ                        ÿÿÿÿό?    @"“   μΡ                        ÿÿÿÿ'@"“   Ò                       ÿÿÿÿJ@    R@"“   LÒ                       ÿÿÿÿx@"“   xÒ                       ÿÿÿÿ›@    ¦@"“   ¬Ò                        ÿÿÿÿη@ÿÿÿÿο@"“   ΰÒ                        ÿÿÿÿA"“   Σ                        ÿÿÿÿ5Aÿÿÿÿ    ÿÿÿÿ        =A    JAÿÿÿÿRA"“   `Σ                        ÿÿÿÿuAÿÿÿÿ    ÿÿÿÿ    ÿÿÿÿ        }A    Aÿÿÿÿ•A"“   ΌΣ                        ÿÿÿÿΒA    ΞA"“   πΣ                       ÿÿÿÿτA"“   Τ                        ÿÿÿÿB    B"“   PΤ                        ÿÿÿÿGBÿÿÿÿ        OB   WB   `BÿÿÿÿhB"“   ¤Τ                        ÿÿÿÿ‹Bÿÿÿÿ        “B   ›B   ¤Bÿÿÿÿ¬B    "“	    Υ                            ÿÿÿÿ            ÿÿÿÿΟB   ΧB   ΰB   νB   υB   C   
+C"“   lΥ                        ÿÿÿÿ            ÿÿÿÿ-C   5C   >C"“   ΈΥ                        ÿÿÿÿaC"“   δΥ                        ÿÿÿÿ„C"“   Φ                       ÿÿÿÿ§C"“   <Φ                        ÿÿÿÿΚCÿÿÿÿÒC   έC   εC   πC   όC"“   Φ                        ÿÿÿÿDÿÿÿÿ'D   2D   :D   ED   YD   QD"“   μΦ                        ÿÿÿÿ|Dÿÿÿÿ„D   D   —D   ΆD"“   8Χ                       ÿÿÿÿΙD    ΤD   ίD    λDÿÿÿÿσD"“   „Χ                        ÿÿÿÿE    E"“   ΈΧ                        ÿÿÿÿBE    KE"“   μΧ                       ÿÿÿÿnE"“   Ψ                       ÿÿÿÿ‘E"“   DΨ                       ÿÿÿÿ΄E    ΏE"“   xΨ                       ÿÿÿÿεE    πE"“   ¬Ψ                        ÿÿÿÿF    F   +F   3F   ;F"“   ψΨ                        ÿÿÿÿbF    jF   rF    ~F"“   <Ω                        ÿÿÿÿΘFÿÿÿÿ΅Fÿÿÿÿ®Fÿÿÿÿ»F"“   €Ω                        ÿÿÿÿλFÿÿÿÿψF"“   ΄Ω                        ÿÿÿÿ(G     G    AG    "“   ψΩ                            ÿÿÿÿiGÿÿÿÿqGÿÿÿÿyG   G   ‰G   ‘G   ™G   ΅G"“   `Ϊ                            ÿÿÿÿΞGÿÿÿÿΦGÿÿÿÿήG   ζG   ξG   φG   ώG   H"“   ΔΪ                        ÿÿÿÿlHÿÿÿÿwHÿÿÿÿ3HÿÿÿÿFH   YH"“   Ϋ                        ÿÿÿÿΪHÿÿÿÿªHÿÿÿÿΊH   ΚH"“   TΫ                        ÿÿÿÿύHÿÿÿÿI    "“   Ϋ                            ÿÿÿÿXI    8I   @I   HI   PI    ±I    qI    yI   I   ‰I   ‘I   ™I   ΅I   ©I"“   $ά                        ÿÿÿÿζI    J    ήI    ÿI    "“?   pά                            ÿÿÿÿEJ    *J   2J   :J   aJ   iJ   tJ   J   J   RL   •J    J   ¨J   °J   ΈJ   ΐJ   ΘJ   ΠJ   ΫJ   ζJ   ρJ   ωJ   K   	K   K   K   !K   )K   1K   9K   AK   IK   QK   YK!   aK   iK#   qK$   yK%   K$   ‰K   ‘K(   ™K   ΅K*   ©K+   ±K*   ΉK   ΑK.   ΙK/   ΡK0   ΩK.   αK   ιK3   ρK4   ωK5   L6   	L7   L8   L9   'L6   2L;   :L6   BL6   JL"“   ή                            ÿÿÿÿÒL    ‚L   L   ’L   ’L   L    ’L   ΆL   ªL   ²L   ΊL
+   ΒL   ΚL    λL"“   $ί                       ÿÿÿÿM     M   +M   6M"“   hί                       ÿÿÿÿ\M"“   ”ί                        ÿÿÿÿ”M    M   M"“   Πί                        ÿÿÿÿθM    ΘM   ΠM   ΨM   ΰM    N   	N"“   ,ΰ                        ÿÿÿÿaN    /N   QN    ƒN   N"“   xΰ                        ÿÿÿÿΑN    ΙN   ΡN   ΩN   αN"“   Δΰ                        ÿÿÿÿO    OÿÿÿÿOÿÿÿÿCOÿÿÿÿO   6O"“   α                        ÿÿÿÿfO"“	   Hα                            ÿÿÿÿ‰O    ‘O   ™O   ΅O   ©Oÿÿÿÿ±O   ΉO   ΑO   ΙO"“   ΄α                        ÿÿÿÿμOÿÿÿÿτO    "“   πα   Πβ                    ÿÿÿÿP    P   *P   5P   @P                 ΥP          KP	   jP
+   wP	   ΰP          ‚P                        P   •P   P   ¥P   ­P   µP   ½P   ΕP   ΝP   θP            ψβ            γ    ΌΆÿÿÿ΄    ΌΆ$ÿÿÿΌ"“   <γ                        ÿÿÿÿ QÿÿÿÿQ"“   pγ                        ÿÿÿÿMQ"“   γ                        ÿÿÿÿpQ"“   Θγ                        ÿÿÿÿQ    ¥Q"“   όγ                       ÿÿÿÿÒQ"“   (δ                        ÿÿÿÿυQ"“   Tδ                        ÿÿÿÿR"“   €δ                        ÿÿÿÿ;R    CR"“   ΄δ                        ÿÿÿÿfR    qR    yR"“   πδ                        ÿÿÿÿR    ªR    ²R"“   ,ε   <ε                ÿÿÿÿ    ÿÿÿÿ                  Pε            “"“   „ε                        ÿÿÿÿσR    ώR    S"“   ΐε                        ÿÿÿÿ,S"“   με                        ÿÿÿÿ`S"“   ζ                        ÿÿÿÿ“S"“   Dζ                        ÿÿÿÿ¶S"“   pζ   €ζ                ÿÿÿÿ    ÿÿÿÿ                  ”ζ            ±"“   Θζ   Ψζ                ÿÿÿÿ    ÿÿÿÿ                  μζ            λ "“    η   0η                ÿÿÿÿ    ÿÿÿÿ                  Dη            Ύ!"“   xη                        ÿÿÿÿ*T"“   ¤η                       ÿÿÿÿMT"“   Πη                        ÿÿÿÿT    sT"“   θ                        ÿÿÿÿΐT    ΘT   ΠT   ΫT   ζT    ρT"“   Xθ                        ÿÿÿÿbU    U   0U   IU"“   θ                       ÿÿÿÿ–Uÿÿÿÿ΅U   ©Uÿÿÿÿ΄U"“   ΰθ                       ÿÿÿÿΧU    ίUÿÿÿÿκU"“   ι                       ÿÿÿÿV"“   Hι                       ÿÿÿÿ0V    ;V"“   |ι                        ÿÿÿÿ£V    aV   zV   “V   ›V"“   Θι                       ÿÿÿÿΧV    ίV"“   όι                        ÿÿÿÿW"“   (κ                        ÿÿÿÿ(W"“   Tκ   dκ                ÿÿÿÿ    ÿÿÿÿ                  xκ            ε<"“   ¬κ                        ÿÿÿÿfW"“   Ψκ                        ÿÿÿÿ‰W"“   λ                       ÿÿÿÿ¬W    ΄W"“   8λ                        ÿÿÿÿβW    ΪW"“   lλ                        ÿÿÿÿX    X   'X"“   ¨λ                        ÿÿÿÿJXÿÿÿÿRX"“   άλ                       ÿÿÿÿ…X"“   μ                       ÿÿÿÿ¨Xÿÿÿÿ°X"“   <μ                        ÿÿÿÿΣXÿÿÿÿΫX"“   pμ                       ÿÿÿÿώX"“-    μ                            ÿÿÿÿ!Y    ,Y   :Y   HY   VY   aY   oY   ~Y   ‰Y   ”Y	   Y	   §Y	   ²Y	   ½Y	   ΘY	   ΨY   γY   ξY   ωY	   Z	   Z	   Z	   %Z	   0Z	   ;Z	   FZ	   QZ	   \Z	   lZ	   wZ	   ‚Z	   Z	   Z    £Z    ®Z    ΉZ    ΔZ    ΟZ    ΪZ    εZ	   πZ	   ϋZ   [   [   ["“   ,ξ                        ÿÿÿÿO["“   Xξ                       ÿÿÿÿs["“   „ξ                       ÿÿÿÿ–["“   °ξ                       ÿÿÿÿΉ["“   άξ                       ÿÿÿÿά["“   ο                       ÿÿÿÿ\ÿÿÿÿ
+\"“   @ο                           ÿÿÿÿ-\    5\   @\   K\   V\   a\   m\   u\"“   ¤ο                        ÿÿÿÿ\     \"“   Ψο   θο                ÿÿÿÿ    ÿÿÿÿ                  όο            ε`"“   0π   @π                ÿÿÿÿ    ÿÿÿÿ                  Tπ            Ιa"“   π                        ÿÿÿÿώ\"“   ΄π                        ÿÿÿÿ!]ÿÿÿÿ)]ÿÿÿÿ1]ÿÿÿÿ9]ÿÿÿÿA]ÿÿÿÿI]ÿÿÿÿQ]"“   ρ                        ÿÿÿÿt]ÿÿÿÿ|]ÿÿÿÿ„]"“   Lρ                       ÿÿÿÿ§]"“   xρ                       ÿÿÿÿΚ]"“   ¤ρ                       ÿÿÿÿπ]ÿÿÿÿψ]"“   Ψρ                       ÿÿÿÿ^ÿÿÿÿ#^"“   ς                       ÿÿÿÿF^"“   8ς                       ÿÿÿÿi^"“   dς                        ÿÿÿÿ^ÿÿÿÿ”^"“   ς                        ÿÿÿÿ·^ÿÿÿÿΏ^   Η^ÿÿÿÿΟ^"“   άς                        ÿÿÿÿς^ÿÿÿÿϊ^   _ÿÿÿÿ_"“    σ                       ÿÿÿÿ0_    8_ÿÿÿÿC_"“   \σ                       ÿÿÿÿf_    n_ÿÿÿÿv_"“   σ                       ÿÿÿÿ™_"“   Δσ                        ÿÿÿÿΌ_ÿÿÿÿΔ_   Μ_"“    τ                        ÿÿÿÿο_ÿÿÿÿχ_   ÿ_"“   <τ                       ÿÿÿÿY`    @`"“   pτ                        ÿÿÿÿ`"“   τ                        ÿÿÿÿ°`"“   Θτ                       ÿÿÿÿΣ`"“   ττ                        ÿÿÿÿa    φ`   ώ`"“   0υ                        ÿÿÿÿUaÿÿÿÿ]a   ea   maÿÿÿÿma"“   |υ                       ÿÿÿÿa"“   ¨υ                       ÿÿÿÿ½a"“   Τυ                        ÿÿÿÿΰa    θaÿÿÿÿθa"“   φ                       ÿÿÿÿbÿÿÿÿb"“   Dφ                       ÿÿÿÿ@bÿÿÿÿHb"“   xφ                        ÿÿÿÿkb"“   ¤φ                       ÿÿÿÿb"“   Πφ                       ÿÿÿÿΒb"“   όφ                       ÿÿÿÿεb"“   (χ                       ÿÿÿÿc"“   Tχ                        ÿÿÿÿ+c"“   €χ                        ÿÿÿÿNc"“   ¬χ                       ÿÿÿÿvc    ~c   ‰c   ”c"“   πχ                        ÿÿÿÿ·c"“   ψ                        ÿÿÿÿΪc    βc"“   Pψ                        ÿÿÿÿ
+dÿÿÿÿd"“   „ψ                        ÿÿÿÿ5d"“   °ψ                        ÿÿÿÿid"“   άψ                        ÿÿÿÿd"“   ω                       ÿÿÿÿ―d"“   4ω                       ÿÿÿÿÒd"“   `ω                        ÿÿÿÿ e    υd"“   ”ω                       ÿÿÿÿ4e"“   ΐω                       ÿÿÿÿZe"“   μω                        ÿÿÿÿ€eÿÿÿÿeÿÿÿÿe"“   (ϊ                       ÿÿÿÿ³eÿÿÿÿ»e"“   \ϊ                        ÿÿÿÿήe    λeÿÿÿÿσe"“   ϊ                        ÿÿÿÿf    !f"“   Μϊ                       ÿÿÿÿGf    Rf    ]f"“   ϋ                        ÿÿÿÿƒf"“   4ϋ                        ÿÿÿÿ¦f"“   `ϋ                        ÿÿÿÿΤf    Μf"“   ”ϋ                       ÿÿÿÿg    "“	   Θϋ                            ÿÿÿÿ+gÿÿÿÿ3g   ;gÿÿÿÿCg   Kg   Vg   ag   lg   wg"“   4ό                        ÿÿÿÿg"“   `ό                        ÿÿÿÿΩg    Ρg"“   ”ό                        ÿÿÿÿh"“   ΐό                       ÿÿÿÿAhÿÿÿÿLh"“!   ψό                            ÿÿÿÿi    rh    ‹h   ¤h   ½h   ½h   Εh    ½h   Νh   Υh   έh   εh   νh   υh   ύh   i   i   7i   7i   ?i   7i   Gi   Oi   Wi   _i   gi   ri   }i   …i   ¦i   ®i   ¶i    Αi"“   $ώ                       ÿÿÿÿδi    οi    ϊiÿÿÿÿj"“   hώ                       ÿÿÿÿ(j    0j    ;j"“   ¨ώ                            ÿÿÿÿ^j    fj   qj   yj   „j   j   ”j   j   ¤j   ―j   Ίj   Βj   Νj   Ψjÿÿÿÿζj"“   Dÿ                       ÿÿÿÿ	k    k   k   *k   8k    Ck"“   ÿ   °ÿ                ÿÿÿÿ    ÿÿÿÿ       fk              Δÿ   ΠΒ    Ϋ‰   8Γ                 "“                            ÿÿÿÿ‰k    ‘kÿÿÿÿ™k"“   T                         ÿÿÿÿΌk    Δk    Μk   Τk    αk"“                             ÿÿÿÿl"“   Μ                         ÿÿÿÿ8l"“   ψ                    ÿÿÿÿ    ÿÿÿÿ       ll              $	   8Γ     	   ΠΒ    ¨            °"“   x                        ÿÿÿÿl"“   ¤                        ÿÿÿÿ²lÿÿÿÿΊlÿÿÿÿΒl    "“   ψ   δ                   
+         `ÿÿÿÿοl    χl           m   m   #m   +m   3m   ;m   Cm   Km           Sm            "“   ”                        ÿÿÿÿvmÿÿÿÿmÿÿÿÿ†mÿÿÿÿ~m"“   Ψ                       ÿÿÿÿ±m    Ήm   Δm   Οm    Χm"“   $                       ÿÿÿÿϊm"“   P                       ÿÿÿÿn"“   |                        ÿÿÿÿCn    Kn   dn   ln   tn   |n    „n"“   Ψ                        ÿÿÿÿ§nÿÿÿÿ―n"“                              ÿÿÿÿÒn    Ϊn   εn   πn   ϋn   o   oÿÿÿÿo"“   t                       ÿÿÿÿ<oÿÿÿÿDo"“   ¨                       ÿÿÿÿgoÿÿÿÿoo"“   ά                       ÿÿÿÿ’o"“                          ÿÿÿÿµo    ½oÿÿÿÿΘo"“   D                        ÿÿÿÿλo"“   p                        ÿÿÿÿpÿÿÿÿp"“   ¤                        ÿÿÿÿCp    "“   Ψ                            ÿÿÿÿbq    p   ‰p   ‘p   ™p   ²p   Ώp   Ηp   Οp   Χp   ίp
+   ηp   οp   χp   ÿp
+   q   q   q   q   'q   /q   /q   7q   ?q   Gq   Oq   Wq   {q   ƒq   ‹q"“   μ                   ÿÿÿÿ    ÿÿÿÿ       ±q                          »"“   L   d                ÿÿÿÿΤq                            x            "“   ¬                       ÿÿÿÿχq    r    "“   θ                            ÿÿÿÿ(rÿÿÿÿ0r   ;r   Fr   Qr   \r   gr   or   zr   ‚r	   r	   •r"“   l                        ÿÿÿÿ»r"“                          ÿÿÿÿοr"“   Δ                       ÿÿÿÿs"“   π                       ÿÿÿÿ5s"“   	                       ÿÿÿÿXs    cs"“   P	                        ÿÿÿÿ΅s    ‰s   ‘s   ™s   Ίs    Βs"“   ¤	                        ÿÿÿÿοs    ÿs    χs"“   ΰ	                        ÿÿÿÿ4tÿÿÿÿ,t"“   
+                       ÿÿÿÿat"“   @
+                        ÿÿÿÿ„t    t"“   t
+                        ÿÿÿÿ―tÿÿÿÿ·t"“   ¨
+                        ÿÿÿÿτt    δt   u   μt"“   μ
+                        ÿÿÿÿJu    :u   Bu"“   (                        ÿÿÿÿ~u"“   T   l                ÿÿÿÿ΅uÿÿÿÿ    ÿÿÿÿ                €            5­"“	   Έ                            ÿÿÿÿΔu    Μu   Τuÿÿÿÿ    ÿÿÿÿ        άu   ηuÿÿÿÿ    ÿÿÿÿοurbx
         adcx    r15,rbx
 
 DB      0x67

@@ -113,9 +113,10 @@ Classification rules for this board:
   before generation: a retried A slot is often truncated.
 - `sprd_get_vboot_key()` / `cert_key` without an AVB result is a **key setup**
   stop, before the shim. Do not attribute it to SEC yet.
-- `SCSI Command error, sense data=0x6` right after `cert_key` and before
-  `sprd_get_all_imgversion()`/`img_ver[]` is an **RPMB/storage** stop, not a
-  header or `sechdr` problem.
+- `SCSI Command error, sense data=0x6` is **noise on hawaii**: it appears at
+  the autoboot prompt even on healthy slot-B boots that reach Android. Treat
+  `cert_key` → no following `sprd_get_all_imgversion()`/`img_ver[]` as the
+  RPMB/storage stop, not the SCSI line by itself.
 - `sprd_get_all_imgversion()` plus `img_ver[]` without a following AVB result
   is the **metadata** stage: check the vbmeta/footer before suspecting SEC.
 - `uboot_vboot_verify_img() return error:param->a0=6` is

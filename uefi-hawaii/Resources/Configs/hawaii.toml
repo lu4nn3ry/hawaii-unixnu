@@ -27,5 +27,6 @@ base = 0x00000000
 kernel_offset = 0x8000
 ramdisk_offset = 0x5400000
 tags_offset = 0x100
+dtb_offset = 0x1f00000
 pagesize = 2048
 cmdline = "console=ttyS1,115200n8 buildvariant=user"

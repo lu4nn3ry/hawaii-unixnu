@@ -1618,332 +1618,22 @@ AES_cbc_encrypt:
         xorl    8+64(%rsp),%ecx
         xorl    12+64(%rsp),%edx
 
-        movq    0(%r8),%r11
-        movq    8(%r8),%r12
-        subq    $16,%r10
-        jz      .Lcbc_fast_dec_in_place_done
-
-        movq    %r11,0+64(%rsp)
-        movq    %r12,8+64(%rsp)
-
-        movl    %eax,0(%r9)
-        movl    %ebx,4(%r9)
-        movl    %ecx,8(%r9)
-        movl    %edx,12(%r9)
-
-        leaq    16(%r8),%r8
-        leaq    16(%r9),%r9
-        movq    %r10,40(%rsp)
-        jmp     .Lcbc_fast_dec_in_place_loop
-.Lcbc_fast_dec_in_place_done:
-        movq    56(%rsp),%rdi
-        movq    %r11,0(%rdi)
-        movq    %r12,8(%rdi)
-
-        movl    %eax,0(%r9)
-        movl    %ebx,4(%r9)
-        movl    %ecx,8(%r9)
-        movl    %edx,12(%r9)
-
-.align  4
-.Lcbc_fast_cleanup:
-        cmpl    $0,80+240(%rsp)
-        leaq    80(%rsp),%rdi
-        je      .Lcbc_exit
-        movl    $30,%ecx
-        xorq    %rax,%rax
-.long   0x90AB48F3
-
-        jmp     .Lcbc_exit
-
-
-.align  16
-.Lcbc_slow_prologue:
-.cfi_restore_state
-
-        leaq    -88(%rsp),%rbp
-        andq    $-64,%rbp
-
-        leaq    -88-63(%rcx),%r10
-        subq    %rbp,%r10
-        negq    %r10
-        andq    $0x3c0,%r10
-        subq    %r10,%rbp
-
-        xchgq   %rsp,%rbp
-.cfi_def_cfa_register   %rbp
-
-        movq    %rbp,16(%rsp)
-.cfi_escape     0x0f,0x05,0x77,0x10,0x06,0x23,0x40
-.Lcbc_slow_body:
-
-
-
-
-        movq    %r8,56(%rsp)
-        movq    %r8,%rbp
-        movq    %r9,%rbx
-        movq    %rsi,%r9
-        movq    %rdi,%r8
-        movq    %rcx,%r15
-        movq    %rdx,%r10
-
-        movl    240(%r15),%eax
-        movq    %r15,0(%rsp)
-        shll    $4,%eax
-        leaq    (%r15,%rax,1),%rax
-        movq    %rax,8(%rsp)
-
-
-        leaq    2048(%r14),%r14
-        leaq    768-8(%rsp),%rax
-        subq    %r14,%rax
-        andq    $0x300,%rax
-        leaq    (%r14,%rax,1),%r14
-
-        cmpq    $0,%rbx
-        je      .LSLOW_DECRYPT
-
-
-        testq   $-16,%r10
-        movl    0(%rbp),%eax
-        movl    4(%rbp),%ebx
-        movl    8(%rbp),%ecx
-        movl    12(%rbp),%edx
-        jz      .Lcbc_slow_enc_tail
-
-.align  4
-.Lcbc_slow_enc_loop:
-        xorl    0(%r8),%eax
-        xorl    4(%r8),%ebx
-        xorl    8(%r8),%ecx
-        xorl    12(%r8),%edx
-        movq    0(%rsp),%r15
-        movq    %r8,24(%rsp)
-        movq    %r9,32(%rsp)
-        movq    %r10,40(%rsp)
-
-        call    _x86_64_AES_encrypt_compact
-
-        movq    24(%rsp),%r8
-        movq    32(%rsp),%r9
-        movq    40(%rsp),%r10
-        movl    %eax,0(%r9)
-        movl    %ebx,4(%r9)
-        movl    %ecx,8(%r9)
-        movl    %edx,12(%r9)
-
-        leaq    16(%r8),%r8
-        leaq    16(%r9),%r9
-        subq    $16,%r10
-        testq   $-16,%r10
-        jnz     .Lcbc_slow_enc_loop
-        testq   $15,%r10
-        jnz     .Lcbc_slow_enc_tail
-        movq    56(%rsp),%rbp
-        movl    %eax,0(%rbp)
-        movl    %ebx,4(%rbp)
-        movl    %ecx,8(%rbp)
-        movl    %edx,12(%rbp)
-
-        jmp     .Lcbc_exit
-
-.align  4
-.Lcbc_slow_enc_tail:
-        movq    %rax,%r11
-        movq    %rcx,%r12
-        movq    %r10,%rcx
-        movq    %r8,%rsi
-        movq    %r9,%rdi
-.long   0x9066A4F3
-        movq    $16,%rcx
-        subq    %r10,%rcx
-        xorq    %rax,%rax
-.long   0x9066AAF3
-        movq    %r9,%r8
-        movq    $16,%r10
-        movq    %r11,%rax
-        movq    %r12,%rcx
-        jmp     .Lcbc_slow_enc_loop
-
-.align  16
-.LSLOW_DECRYPT:
-        shrq    $3,%rax
-        addq    %rax,%r14
-
-        movq    0(%rbp),%r11
-        movq    8(%rbp),%r12
-        movq    %r11,0+64(%rsp)
-        movq    %r12,8+64(%rsp)
-
-.align  4
-.Lcbc_slow_dec_loop:
-        movl    0(%r8),%eax
-        movl    4(%r8),%ebx
-        movl    8(%r8),%ecx
-        movl    12(%r8),%edx
-        movq    0(%rsp),%r15
-        movq    %r8,24(%rsp)
-        movq    %r9,32(%rsp)
-        movq    %r10,40(%rsp)
-
-        call    _x86_64_AES_decrypt_compact
-
-        movq    24(%rsp),%r8
-        movq    32(%rsp),%r9
-        movq    40(%rsp),%r10
-        xorl    0+64(%rsp),%eax
-        xorl    4+64(%rsp),%ebx
-        xorl    8+64(%rsp),%ecx
-        xorl    12+64(%rsp),%edx
-
-        movq    0(%r8),%r11
-        movq    8(%r8),%r12
-        subq    $16,%r10
-        jc      .Lcbc_slow_dec_partial
-        jz      .Lcbc_slow_dec_done
-
-        movq    %r11,0+64(%rsp)
-        movq    %r12,8+64(%rsp)
-
-        movl    %eax,0(%r9)
-        movl    %ebx,4(%r9)
-        movl    %ecx,8(%r9)
-        movl    %edx,12(%r9)
-
-        leaq    16(%r8),%r8
-        leaq    16(%r9),%r9
-        jmp     .Lcbc_slow_dec_loop
-.Lcbc_slow_dec_done:
-        movq    56(%rsp),%rdi
-        movq    %r11,0(%rdi)
-        movq    %r12,8(%rdi)
-
-        movl    %eax,0(%r9)
-        movl    %ebx,4(%r9)
-        movl    %ecx,8(%r9)
-        movl    %edx,12(%r9)
-
-        jmp     .Lcbc_exit
-
-.align  4
-.Lcbc_slow_dec_partial:
-        movq    56(%rsp),%rdi
-        movq    %r11,0(%rdi)
-        movq    %r12,8(%rdi)
-
-        movl    %eax,0+64(%rsp)
-        movl    %ebx,4+64(%rsp)
-        movl    %ecx,8+64(%rsp)
-        movl    %edx,12+64(%rsp)
-
-        movq    %r9,%rdi
-        leaq    64(%rsp),%rsi
-        leaq    16(%r10),%rcx
-.long   0x9066A4F3
-        jmp     .Lcbc_exit
-
-.align  16
-.Lcbc_exit:
-        movq    16(%rsp),%rsi
-.cfi_def_cfa    %rsi,64
-        movq    (%rsi),%r15
-.cfi_restore    %r15
-        movq    8(%rsi),%r14
-.cfi_restore    %r14
-        movq    16(%rsi),%r13
-.cfi_restore    %r13
-        movq    24(%rsi),%r12
-.cfi_restore    %r12
-        movq    32(%rsi),%rbp
-.cfi_restore    %rbp
-        movq    40(%rsi),%rbx
-.cfi_restore    %rbx
-        leaq    48(%rsi),%rsp
-.cfi_def_cfa    %rsp,16
-.Lcbc_popfq:
-        popfq
-
-
-.cfi_adjust_cfa_offset  -8
-.Lcbc_epilogue:
-        .byte   0xf3,0xc3
-.cfi_endproc
-.size   AES_cbc_encrypt,.-AES_cbc_encrypt
-.section        .rodata
-.align  64
-.LAES_Te:
-.long   0xa56363c6,0xa56363c6
-.long   0x847c7cf8,0x847c7cf8
-.long   0x997777ee,0x997777ee
-.long   0x8d7b7bf6,0x8d7b7bf6
-.long   0x0df2f2ff,0x0df2f2ff
-.long   0xbd6b6bd6,0xbd6b6bd6
-.long   0xb16f6fde,0xb16f6fde
-.long   0x54c5c591,0x54c5c591
-.long   0x50303060,0x50303060
-.long   0x03010102,0x03010102
-.long   0xa96767ce,0xa96767ce
-.long   0x7d2b2b56,0x7d2b2b56
-.long   0x19fefee7,0x19fefee7
-.long   0x62d7d7b5,0x62d7d7b5
-.long   0xe6abab4d,0xe6abab4d
-.long   0x9a7676ec,0x9a7676ec
-.long   0x45caca8f,0x45caca8f
-.long   0x9d82821f,0x9d82821f
-.long   0x40c9c989,0x40c9c989
-.long   0x877d7dfa,0x877d7dfa
-.long   0x15fafaef,0x15fafaef
-.long   0xeb5959b2,0xeb5959b2
-.long   0xc947478e,0xc947478e
-.long   0x0bf0f0fb,0x0bf0f0fb
-.long   0xecadad41,0xecadad41
-.long   0x67d4d4b3,0x67d4d4b3
-.long   0xfda2a25f,0xfda2a25f
-.long   0xeaafaf45,0xeaafaf45
-.long   0xbf9c9c23,0xbf9c9c23
-.long   0xf7a4a453,0xf7a4a453
-.long   0x967272e4,0x967272e4
-.long   0x5bc0c09b,0x5bc0c09b
-.long   0xc2b7b775,0xc2b7b775
-.long   0x1cfdfde1,0x1cfdfde1
-.long   0xae93933d,0xae93933d
-.long   0x6a26264c,0x6a26264c
-.long   0x5a36366c,0x5a36366c
-.long   0x413f3f7e,0x413f3f7e
-.long   0x02f7f7f5,0x02f7f7f5
-.long   0x4fcccc83,0x4fcccc83
-.long   0x5c343468,0x5c343468
-.long   0xf4a5a551,0xf4a5a551
-.long   0x34e5e5d1,0x34e5e5d1
-.long   0x08f1f1f9,0x08f1f1f9
-.long   0x937171e2,0x937171e2
-.long   0x73d8d8ab,0x73d8d8ab
-.long   0x53313162,0x53313162
-.long   0x3f15152a,0x3f15152a
-.long   0x0c040408,0x0c040408
-.long   0x52c7c795,0x52c7c795
-.long   0x65232346,0x65232346
-.long   0x5ec3c39d,0x5ec3c39d
-.long   0x28181830,0x28181830
-.long   0xa1969637,0xa1969637
-.long   0x0f05050a,0x0f05050a
-.long   0xb59a9a2f,0xb59a9a2f
-.long   0x0907070e,0x0907070e
-.long   0x36121224,0x36121224
-.long   0x9b80801b,0x9b80801b
-.long   0x3de2e2df,0x3de2e2df
-.long   0x26ebebcd,0x26ebebcd
-.long   0x6927274e,0x6927274e
-.long   0xcdb2b27f,0xcdb2b27f
-.long   0x9f7575ea,0x9f7575ea
-.long   0x1b090912,0x1b090912
-.long   0x9e83831d,0x9e83831d
-.long   0x742c2c58,0x742c2c58
-.long   0x2e1a1a34,0x2e1a1a34
-.long   0x2d1b1b36,0x2d1b1b36
-.long   0xb26e6edc,0xb26e6edc
-.long   0xee5a5ab4,0xee5a5ab4
+ ÿ3À@ë3ÀèØÿÂ j¸ {/è”œØÿjèmCÝÿY‹È‰ìÿÿÿ3À‰…üÿÿÿ…Étÿuÿuÿuè¸Nÿÿƒüÿÿÿÿ‰…ðÿÿÿ…ðÿÿÿhh¼'Pèa? Ì            Àg2U‹ì‹Eƒø't!ƒètƒèt@ƒètƒèt	ƒèu jë/jë+j
+ë'ƒèt ƒètƒètƒèt3À@ëjë
+jëjëjX]Â U‹ì‹E¹  ;Á‡ï  „ø   ƒø>‡²   „¨   ƒøw$„o  ƒø‡é  ¶€<¿'ÿ$…¿'3Àéò   ƒø'wg„&  ƒø w3t*ƒè„  ƒè„-  Hƒè„®  ƒè…  é  jé®   ƒè!„7  ƒètoHƒè„Ò   Hƒè…o  jé…   ƒÀÌƒø‡\  ÿ$…X¿'jënƒøkwrtlƒøGw5„G  ƒè@„>  ƒè„5  ƒèt}ƒètƒètwHƒè…  jë-ƒèP„  Hƒè„  ƒètäƒè„÷   Hƒè…å   j
+X]Â jë÷¹   ;ÁwRt»ƒøuw+tãƒèltrƒètªƒètƒètƒè…«   jëÄjëÀjë¼ƒè{t†ƒètƒè„xÿÿÿƒè…Ýþÿÿj	ëœ¹¶   ;Áw3tÉ-‘   t#ƒè	„Pÿÿÿƒè„GÿÿÿƒètƒèëOjégÿÿÿjé`ÿÿÿ-·   tDƒètŒHƒèt†ƒè…
+ÿÿÿéÿÿÿ-ã  „3ÿÿÿƒè„*ÿÿÿƒè„!ÿÿÿHƒèt3À@éÿÿÿjéÿÿÿ*½''¾'ñ½'^¾'¿'Z¾'»¾' ¾'‚¾'¿' 							I ñ½'ñ½'¿'ñ½'¿' ¾'¿' ¾'Z¾'¸laÃé»ÝÿU‹ì‹U…Òt‹A‰‰Q]Â U‹ìVÿu‹ñÿuè¤àÿFPÿÈp3‹Æ^]Â V‹ñFPÿŒp3‹Î^éKÝÿjhhÀ'èˆ<Þÿ‹ñ‰µäÿÿÿFPÿˆp3ƒ¥üÿÿÿ ‹ÎèÝÿÇ…üÿÿÿþÿÿÿè9   ‹ðÿÿÿd‰    Y_^[ÉÃ‹µäÿÿÿëþÿÿÿ    Ôÿÿÿ    þÿÿÿ    ^À'FPÿ„p3Ãj¸<1è†šØÿ‹ñ‰µìÿÿÿ~Wÿˆp3ƒ¥üÿÿÿ ‹ÎètEÝÿW‹ðÿ„p3‹ÆèT˜ØÿÃ‹…ìÿÿÿƒÀPÿ„p3j j èß: ÌjhXÁ'è¨;Þÿ‹ñ‰µäÿÿÿƒ} t*FPÿˆp3ƒ¥üÿÿÿ ÿu‹Îè{þÿÿÇ…üÿÿÿþÿÿÿè@   ‹ðÿÿÿd‰    Y_^[ÉÂ ‹µäÿÿÿë#þÿÿÿ    Ôÿÿÿ    þÿÿÿ    IÁ'FPÿ„p3ÃU‹ìVhä	3ÿˆp3ÿu¹À	3è%5Ýÿ‹M‰¡Ü	3‹p‹Îÿx}3¹Ü	3ÿÖ^]Â U‹ìVhä	3ÿˆp3ÿu¹À	3èè5Ýÿ¡Ü	3‹p‹Îÿx}3¹Ü	3ÿÖ^]Â U‹ìV‹ñNÇP2è\îäÿ‹ÎÇìòè¿3ÜÿöEtöEu	Vÿ(t3ë	j<Vè2†ÞÿYY‹Æ^]Â U‹ì¸l  è¤¤àÿ¡ €23Å‰…üÿÿÿ‹E‰¤ïÿÿ‰…”ïÿÿSV‹uW‹ú…É„  ‹E3Û%   .Ç…¬ïÿÿ$  ÷E   ‰¨ïÿÿ‰…˜ïÿÿ‰ ïÿÿ‰œïÿÿt$9_0t÷E   tÇ…œïÿÿ   ë
+Ç… ïÿÿ   €P…¬ïÿÿP…´ïÿÿPQÿ Ð3…À…ð   ÿ|p3ƒøz…  ‹…¬ïÿÿ3ÉjZ÷âÁ÷ÙÈQèp<Ýÿ‰…°ïÿÿY…À„Þ   ÿµ˜ïÿÿ¬ïÿÿÇ…¨ïÿÿ   QPÿµ¤ïÿÿÿ Ð3…À„¥   ‹…°ïÿÿWÿµ ïÿÿSPÿ¨Ð3‰…¤ïÿÿ9œïÿÿt>9_,tÿw,ÿPs3Y=$  sdh  SSÿw,ÿ,}3…ÀxP9_,tÿw,ÿPs3Y‹Ø‰_0ƒ½¨ïÿÿ tÿµ°ïÿÿÿ(t3Y‹¤ïÿÿ…ÉuGÇ   é¤   …´ïÿÿ‰…°ïÿÿéiÿÿÿ9¨ïÿÿtÿµ°ïÿÿÿ(t3Y3À‹üÿÿÿ_^3Í[èA›ØÿÉÂ ‹•”ïÿÿf‹Gf‰‹GƒètMƒètAƒèt4ƒèt'ƒètƒètƒèu†Ç  ë-Ç  ë%Ç  ëÇ  ëÇ   ëjX‰ëÇ   ‹Áë€U‹ìƒìL‹ES‹]V‹u‰…üÿÿÿ‹E‰…ðÿÿÿ‹E‰…øÿÿÿ‹E ‰…ôÿÿÿW‹}Ç   …öu3Àéä   j<…´ÿÿÿj Pÿ°r3ƒÄÇ…´ÿÿÿ<   ‹ËÇ…Èÿÿÿ   h  èe6Ýÿ‹üÿÿÿh  ‰…ÄÿÿÿÇ…äÿÿÿ   èE6Ýÿ‹øÿÿÿh   ‰…àÿÿÿÇ…Ôÿÿÿ€   è%6Ýÿ‹ôÿÿÿh   ‰…ÐÿÿÿÇ…Üÿÿÿ€   è6Ýÿÿu$•´ÿÿÿ‰…Øÿÿÿÿµðÿÿÿ‹ÎWè¿üÿÿƒÏÿ‹ËW‹ðè»;Ýÿ‹üÿÿÿWè¯;Ýÿ‹øÿÿÿWè£;Ýÿ‹ôÿÿÿWè—;Ýÿ‹Æ_^[ÉÂ  U‹ìƒìD‹ES‹]V‹u‰…üÿÿÿ‹E‰…øÿÿÿW‹}Ç   …öu3Àé   j<…¼ÿÿÿj Pÿ°r3ƒÄÇ…¼ÿÿÿ<   ‹ËÇ…Ðÿÿÿ$  h%  è75Ýÿ‹üÿÿÿh%  ‰…ÌÿÿÿÇ…ìÿÿÿ$  è5Ýÿh   ÿµøÿÿÿ•¼ÿÿÿ‰…èÿÿÿW‹ÎèÏûÿÿjÿ‹Ë‹ðèÍ:Ýÿ‹üÿÿÿjÿèÀ:Ýÿ‹Æ_^[ÉÂ U‹ìQQƒ} Ç…üÿÿÿ   t#…üÿÿÿP…øÿÿÿPj	ÿuÿ¬Ð3…À‹…øÿÿÿu¸   ÉÂ U‹ìQVWhä	3ÿˆp3…üÿÿÿ¹À	3Pÿuèßÿ‹Ü	3‹ø‹q‹Îÿx}3¹Ü	3ÿÖ…ÿt#ÿu‹½üÿÿÿÿuÿu‹ÿu‹p‹Îÿx}3‹ÏÿÖ_^ÉÂ U‹ìjÿhpý.d¡    P¡ €23ÅP…ôÿÿÿd£    Çä1èp   ‹ôÿÿÿd‰    YÉÃU‹ì‹EV‹ñƒf ƒf ‰F‹EÇä1…ÀuèÚ‘Øÿ‹@ÿuÿuÿuÿuPÿ°Ð3‰F…ÀtVPè•ùÿÿ‹Æ^]Â j ÿvè-  ÌV‹ñƒ~ tj è   ƒ~ tÿvÿÐÐ3ÿvè•ùÿÿƒf ^Ãj¸X/ètØÿ‹ñjèK7ÝÿY‹È‰ðÿÿÿ3À‰…üÿÿÿ…ÉtÿuÿvÿuÿuÿuVè¡  è¬ØÿÂ j¸X/è$Øÿ‹ñjèû6ÝÿY‹È‰ðÿÿÿ3À‰…üÿÿÿ…ÉtÿuÿuÿvÿuÿuÿuVèN  èYØÿÂ j¸X/èÔØÿ‹ñjè«6ÝÿY‹È‰ðÿÿÿ3À‰…üÿÿÿ…ÉtÿvÿuÿuÿuÿuVè1  èØÿÂ j¸X/è„Øÿ‹ñjè[6ÝÿY‹È‰ðÿÿÿ3À‰…üÿÿÿ…ÉtÿvÿuÿuÿuÿuÿuVè~  è¹ØÿÂ j¸Í1è4Øÿ‹Á‰…ìÿÿÿƒ}u‹@‰E¾ìô2èÿÿÿVè/Ýÿ3ÛäÿÿÿV‰üÿÿÿèk/Ýÿ…ðÿÿÿÆ…üÿÿÿP…äÿÿÿP…èÿÿÿP…àÿÿÿPÿuèðûÿÿ‹½äÿÿÿ‹µàÿÿÿ‰…Üÿÿÿ…À„Ï   þ  …Ã   ¿ôÿÿÿ$  ‡  ¾%  ðÿÿÿhìô2‰µàÿÿÿèï.ÝÿVðÿÿÿÆ…üÿÿÿè,1Ýÿh   àÿÿÿQPWÿ,}3jÿðÿÿÿ‹ðèé6Ýÿ…öˆÉ  ‹E¹ @  $¶À÷ØjÀ#ÁÁ‰…ìÿÿÿèÿ4ÝÿY‰…ÜÿÿÿÆ…üÿÿÿ‹µðÿÿÿ…Àtÿµìÿÿÿ‹ÈVè‰æÿÿ‹ØŽðÿÿÿè‚2ÝÿéD  ÿu‹…ìÿÿÿÿuÿuÿuÿuÿpÿÌÐ3‰…ðÿÿÿ…ÀuSéB  ƒ½Üÿÿÿ uPèšûÿÿ‹ðƒî„«   ƒîtkƒît ƒî„˜   ƒîtXNƒîtîþ  …Ò   jPèN4ÝÿY‹È‰ÜÿÿÿÆ…üÿÿÿ‹µðÿÿÿ…É„š   ÿu‹…ìÿÿÿÿ54}ÿµèÿÿÿWÿpVèÑ  ëwjTè4ÝÿY‹È‰ÜÿÿÿÆ…üÿÿÿ‹µðÿÿÿ…ÉtXÿu‹…ìÿÿÿShTÕÿpVèÖ   ë<jHèÍ3ÝÿY‹È‰ÜÿÿÿÆ…üÿÿÿ‹µðÿÿÿ…Ét‹…ìÿÿÿjÿuÿµèÿÿÿWÿpVèH  ‹ØÿµìÿÿÿÆ…üÿÿÿVèrõÿÿðÿÿÿè.1Ýÿ‹èÿÿÿ‰ðÿÿÿè1Ýÿ‹ÃèðŒØÿÂ èØ­ÿÿV‹…ìÿÿÿÿpè¹(  ÌU‹ì‹AV3ö9ut
+jWÿp3ëÿuÿuÿuPÿ@Ð3‹ð‹Æ^]Â U‹ìÿuÿuÿuÿqÿ¬Ð3]Â U‹ìQ…üÿÿÿÇ…üÿÿÿ   Pÿuÿuÿqÿ¬Ð3ÉÂ U‹ìV‹q…ötÿuÿuÿuÿuÿq‹Îÿx}3ÿÖ^]Â U‹ìV‹ñ‹F…Àt>ƒ} ‹Nt!…Éu.hðÆ'PÿÈÐ3ƒøÿt%‰FÇF   ë…Étj PÿÈÐ3ƒf 3À@^]Â j ÿvè–'  ÌU‹ìÿuÿuÿuÿÄÐ3]ÃU‹ìEPÿuÿuÿuÿÀÐ3]ÃU‹ìQ…üÿÿÿPj ÿuÿuÿÀÐ3÷ØÀ#…üÿÿÿÉÃU‹ìQVÿuÿuèÀÿÿÿYY‹M‰…üÿÿÿ@Pèn-ÝÿüÿÿÿQPÿuÿuÿÀÐ3ÿµüÿÿÿ‹M‹ðè*3Ýÿ…öu‹Mè.Þÿ‹Æ^ÉÃj¸)1èdŠØÿ‹ù‰½ðÿÿÿèGâÿÿ‹EO(3Û‰üÿÿÿhìô2Çhò‰G è¦*ÝÿÿuOÆ…üÿÿÿèÔÞÿÿuO(èÉÞÿ‹E‰G‹E‰G‹Ç‰_@‰_4‰_8‰_<‰_,‰_0‰_DèaŠØÿÂ U‹ìV‹ñèU  öEtöEu	Vÿ(t3ë	jHVèxyÞÿYY‹Æ^]Â j¸1è”‰Øÿ‹Ù‰ðÿÿÿèwáÿÿƒ¥üÿÿÿ K(hìô2ÇhòèÝ)Ýÿ‹u‹}Æ…üÿÿÿÿvWè&òÿÿÿu‹ËIèúÞÿ‹F‹Ë‰A ‹FƒèPè–áÿYp‰µìÿÿÿ…ìÿÿÿÆ…üÿÿÿPK(è¦ÞÿŽðÿÿÿè¡-Ýÿ‹E‹Ë‰A3À‰A@‰A4‰A8‰A<‰A,‰A0‰AD‹Á‰yèR‰ØÿÂ U‹ìÿuÿuÿuÿqÿ¬Ð3]Â U‹ìQ…üÿÿÿÇ…üÿÿÿ   Pÿuÿuÿqÿ¬Ð3ÉÂ U‹ì‹AV3ö9ut
+jWÿp3ëÿuÿuÿuPÿ@Ð3‹ð‹Æ^]Â U‹ìQV3À‹ñW‹}@ƒÿÿ„•   S‹^8;û„ˆ   9~<v3Àë…ÿuÿv@ÿ(t3!~@ëf‹F@‰…üÿÿÿW…ÀuèÏ.Ýÿ‰F@‰~<ëK+^<è¿.ÝÿY‹È‰N@…Ût#;ßw‹F<‹×…üÿÿÿSPè‡ÝÿYY‹ÈèžðÝÿ3Àë3Û‹Çÿµüÿÿÿ‰F<‰^Dÿ(t33À‰~8Y@[_^ÉÂ U‹ìS‹]W‹ù;_,tfV9_0v‹‹pT‹Îÿx}3‹ÏÿÖ…Ûuÿw4ÿ(t3!_4ë8‹w4Sè.Ýÿ‰G4Y…öu!w0ë#9_0wÿw0‹Ó‹ÈVèèÝÿYY‹ÈèÿïÝÿVÿ(t3Y‰_,^3À_@[]Â U‹ìV‹ñW3ÿ9~tc9~@u^‹E+Çtƒèt
+ƒèuQjXë3À@ë‹Çƒ}ÿ|?	}   €r49}/|	}ÿÿÿw$ÿv PWÿuÿvÿ¼Ð3ƒøÿuWë_™^]Â jëjWÿv èÑ"  ÌU‹ìjÿhøü.d¡    PV¡ €23ÅP…ôÿÿÿd£    ‹ñƒ~ ÇhòtèÇ   ƒ~@ tjÿv@è YYƒ~4 tjÿv4è YY‹N(ƒéè®*Ýÿ‹Îèñßÿÿ‹ôÿÿÿd‰    Y^ÉÃW‹ùƒ t‹V‹pX‹Îÿx}3‹ÏÿÖ^O_é‹ÞÿU‹ìQV‹ñƒ~4 t/ƒ~0 v)…üÿÿÿPÿv0ÿv4ÿvÿ¸Ð3…Àt‹…üÿÿÿ;F0uƒf0 ^ÉÃj ÿv è×!  ÌSW‹ù3Û9_tK‹V‹pT‹Îÿx}3‹ÏÿÖÿwÿÐÐ3ÿwè^îÿÿ‰_^9_4tÿw4ÿ(t3Y‰_49_@tÿw@ÿ(t3Y‰_@_[ÃU‹ìQQW‹ùƒ „m  ƒ „c  ‹W@…Òu)…üÿÿÿPÿuÿuÿwÿ´Ð3…À„B  ‹…üÿÿÿé  ‹O<S‹]V;_8rs‹GD+Á‰…øÿÿÿy
+3À‰…øÿÿÿë;Ã‡ß   P‹MP‹ÓèaÝÿYY‹ÈèxíÝÿ‹G8‰G<…üÿÿÿP‹…øÿÿÿ+ØESPÿwÿ´Ð3…À„È   ‹øÿÿÿüÿÿÿé¯   ‹wD;Æ‚†   +ñy3öë;ówq‹Ó‹MVPèóÝÿYY‹Èè
+íÝÿ…øÿÿÿPÿw8ÿw@ÿwÿ´Ð3…Àtk‹…øÿÿÿ+Þ‰GD;Øs‹Ã‹M‹ÓPÿw@‰…øÿÿÿè¨ÝÿYY‹Èè¿ìÝÿ‹…øÿÿÿ‰G<0ë$3À^[_ÉÂ ‹Ó‹MSPèyÝÿYY‹ÈèìÝÿ_<‹ÃëÚjëj ÿw èã  ÌU‹ìQV‹ñWƒ~„­   ‹N…É„¢   ƒ~4 ‹}u$…üÿÿÿPWÿuQÿ¸Ð3…À„ƒ   9½üÿÿÿu{ëJ‹V,S‹^0;;Âr…üÿÿÿPSÿv4Qÿ¸Ð3…ÀtUƒf0 3Û‹V,;úr…üÿÿÿPWÿuÿvÿ¸Ð3…Àt0[_^ÉÂ ;;Âwò‹N4+ÓWÿuËè§ÝÿYY‹Èè¾ëÝÿ~0ëÔjëj ÿv è  ÌU‹ìVW‹ùƒt.‹u…öu3ÀëVÿPs3Y‹ÀPV‹qD‹Îÿx}3‹ÏÿÖ_^]Â jÿw èË  ÌU‹ìQSV‹ñW‹F@…Àu@h   èúÿÿ…À„É   …üÿÿÿPÿv8ÿv@ÿvÿ´Ð3…À„¯   ‹…üÿÿÿƒf< ‰FD‹F@‹N<‹]‹E<EþÿÿÿëM;NDr0…üÿÿÿPÿv8ÿv@ÿvÿ´Ð3…Àtk‹…üÿÿÿ‰FD…ÀtBƒf< 3É‹V@Š<tˆC‹N<OA‰N<ŠB<
+t…ÿu¯ƒçƒÇWj Sÿ°r3ƒÄ‹E_^[ÉÂ ƒçƒÇWj Sÿ°r3ƒÄ;]uÞ3ÀëÝj ÿv èÇ  ÌU‹ìQQSVW‹ñ¿TÕW‰µüÿÿÿÿPs3‹]YPW‹ËèwüÝÿh€   ‹Ëèû#Ýÿ‹‹ø‹qhëB…ÿtiWÿPs3Yƒø|\j
+Yf9ŒGþÿÿÿtO‹‹Ë‹°ôÿÿÿ†€   Pè¾#Ýÿ<p‹…üÿÿÿ‹ ‹phh€   W‹Îÿx}3‹üÿÿÿÿÖ‹ð‹Ëjÿ‰µøÿÿÿèi)Ýÿ…öu“3ÿ‹ËWè{#Ýÿ‹‹±ôÿÿÿ…ötj
+Yf9Œpþÿÿÿu
+3Éf‰Œpþÿÿÿjÿ‹Ëè/)Ýÿ9½øÿÿÿu…öt3ÿG‹Ç_^[ÉÂ U‹ìQ3À‰…üÿÿÿ9AtPP…üÿÿÿPÿqÿ¤Ð3÷ØÀ#…üÿÿÿ3ÒÉÃU‹ìQVÿu‹ñ‰µüÿÿÿNÇ8òèÒÞÿf‹Eƒf ‹Mf‰F‹E‰Nƒøu‹A‰F‹Æ^ÉÂ U‹ìV‹ñè5   öEtöEu	Vÿ(t3ë	jVèxoÞÿYY‹Æ^]Â U‹ìjÿhøü.d¡    PV¡ €23ÅP…ôÿÿÿd£    ‹ñƒ~ Ç8òtè·   ‹Nƒéèò#Ýÿ‹ôÿÿÿd‰    Y^ÉÃU‹ì‹AV3ö9ut
+jWÿp3ëÿuÿuÿuPÿ@Ð3‹ð‹Æ^]Â U‹ìÿuÿuÿuÿqÿ¬Ð3]Â U‹ìQ…üÿÿÿÇ…üÿÿÿ   Pÿuÿuÿqÿ¬Ð3ÉÂ V‹ñƒ~ tÿvÿÐÐ3ÿvè¢çÿÿƒf ^ÃV‹ñ‹NƒéÇx1è#Ýÿ‹Î^éÔþÿÿU‹ìV‹ñèÕÿÿÿöEtöEu	Vÿ(t3ë	jVènÞÿYY‹Æ^]Â j¸í1è$~Øÿ‹ñ‰µðÿÿÿÿu3ÛSÿuÿuèÛýÿÿ‰üÿÿÿNhìô2Çx1èbÝÿ‹}WÆ…üÿÿÿèÒëÿÿƒøtCÿuNèùÝÿ‰~…ÿt…ÛuÿvWèŒæÿÿ‹Æè&~ØÿÂ jÿvèù  Ìj¸í1è”}Øÿ‹Ù‰ðÿÿÿÿu‹}ÿuÿuWèJýÿÿƒ¥üÿÿÿ Khìô2Çx1èÐÝÿÿuKÆ…üÿÿÿèþøÝÿÿs‹E ÷ØÀ%   PjÿuÿuÿuÿuÿwÿœÐ3‰C…ÀtÿsPèæåÿÿ‹Ãè€}ØÿÂ ÿ|p3PÿsèN  ÌU‹ìÿuÿqÿ˜Ð3]Â U‹ìÿuÿuÿqÿ”Ð3]Â b4
 .long   0xfba0a05b,0xfba0a05b
 .long   0xf65252a4,0xf65252a4
 .long   0x4d3b3b76,0x4d3b3b76
