@@ -59,3 +59,11 @@ ambos pararam em `rpmb_read`. Imagem e reboot descartados; bloqueio é
 estado de RPMB/rollback do aparelho. Gate 8 permanece FECHADA e o port
 veta avançar para drivers sem markers. Ver
 `CYCLE-REGRESSION-ANALYSIS.md` §7.
+
+### Correção de metadados AVB (29/11)
+O footer proprietário de `scripts/avb_sign.py` é inválido para o parser stock:
+`a00b0258…` falha `avbtool info_image` embora o DTB esteja correto. Reassinei o
+mesmo unsigned com `halium/avbtool.py`: `boot_gate6_avbtool.img` sha
+`003fc9b3…`, footer 1.0, vbmeta 0x2151000/0x840. Novo teste de regressão
+`validation/test_avb_layout.py` integrado à gate 6 (controle negativo: imagem
+antiga falha 12 checks). Detalhes em `AVB-FOOTER-REGRESSION.md`.
