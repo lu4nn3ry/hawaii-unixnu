@@ -1,0 +1,79 @@
+{
+  "step": 19,
+  "status": "FAIL",
+  "failed": [
+    "gate8_not_claimed_closed"
+  ],
+  "checks": [
+    {
+      "name": "raw_shim_has_zeroed_adrs",
+      "ok": true,
+      "detail": "len=0x1e0, 6 ADRs apontando para o proprio PC"
+    },
+    {
+      "name": "object_has_six_unapplied_relocs",
+      "ok": true,
+      "detail": "rc=0, 6 R_AARCH64_ADR_PREL_LO21: _Payload, _Payload, _Payload, _Head, _Payload, _Head"
+    },
+    {
+      "name": "relink_resolves_adrs",
+      "ok": true,
+      "detail": "him.o\n+ llvm-objcopy -O binary /tmp/bootshim-relink-j0rgqm1y/bootshim.elf /tmp/opencode/gate19-bootshim.bin\n/tmp/opencode/gate19-bootshim.bin: 480 bytes sha256=d06fa61a163e348a392a0b397a2935e8ba957047342c802efbec7b1bd27d44ad\nld.lld: warning: cannot find entry symbol _start; not setting start address"
+    },
+    {
+      "name": "old_image_matches_on_device",
+      "ok": true,
+      "detail": "sha=b122a30fbc31e39e esperado=b122a30fbc31e39e"
+    },
+    {
+      "name": "old_image_has_broken_adrs",
+      "ok": true,
+      "detail": "['0x10000001', '0x10000004', '0x10000007', '0x10000008', '0x10000007', '0x10000008']"
+    },
+    {
+      "name": "fixed_image_has_resolved_adrs",
+      "ok": true,
+      "detail": "['0x10000f01', '0x10000a24', '0x10000987', '0x10fffa68', '0x100006c7', '0x10fff7a8']"
+    },
+    {
+      "name": "fixed_image_sha256",
+      "ok": true,
+      "detail": "sha=77bc18573171fc4aaeb678d668c230f9325f03f29b3b5be6f0a74736afc8aaf8"
+    },
+    {
+      "name": "geometry_preserved",
+      "ok": true,
+      "detail": "diffs=['0x801', '0x89c', '0x89d', '0x8b0', '0x8b1', '0x8b4', '0x8b5', '0x8b6', '0x908', '0x909', '0x90c', '0x90d', '0x90e'] kslot/rslot=(4198400, 32768)"
+    },
+    {
+      "name": "avb_footer_and_digest",
+      "ok": true,
+      "detail": "rc=0 digest=1352de5472f92dc4"
+    },
+    {
+      "name": "hardware_abort_matches_unresolved_adr",
+      "ok": true,
+      "detail": "2 sessao A gen=1805 com AVB+root_of_trust+ELR 800800c0/esr 96000021, nenhuma com UNIXNU:/DARWINBOOT:"
+    },
+    {
+      "name": "gate8_not_claimed_closed",
+      "ok": false,
+      "detail": "step8=PASS"
+    },
+    {
+      "name": "root_cause_documented",
+      "ok": true,
+      "detail": "/home/luan/unixnu/hawaii-unixnu/.local/work/restart-hawaii/validation/SHIM-ADR-RELOCATION.md"
+    }
+  ],
+  "artifacts": {
+    "old_image": "/home/luan/unixnu/hawaii-unixnu/.local/work/xnu-build/boot_kernel_payload_avb.img",
+    "fixed_image": "/home/luan/unixnu/hawaii-unixnu/.local/work/xnu-build/boot_kernel_payload_shimfix_avb.img",
+    "object": "/home/luan/unixnu/hawaii-unixnu/.local/work/build/bootshim.o",
+    "artifacts_dir": "/home/luan/unixnu/artifacts",
+    "abort_generation": 1805
+  },
+  "note": "O .o do BootShim tinha seis ADRs nao resolvidos; objcopy direto deixou adr xN,#0. x4=0x8008009c causou alignment fault em 0x800800c0 (esr 0x96000021) depois do AVB/root_of_trust. Relink com ld.lld corrige os seis ponteiros sem mudar a geometria; imagem reassinada. Nenhum flash feito.",
+  "at": "2026-11-29T14:57:45+00:00",
+  "returncode": 1
+}

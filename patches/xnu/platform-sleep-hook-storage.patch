@@ -1,0 +1,15 @@
+diff --git a/osfmk/arm64/cpu.c b/osfmk/arm64/cpu.c
+--- a/osfmk/arm64/cpu.c
++++ b/osfmk/arm64/cpu.c
+@@ -80,6 +80,11 @@
+ extern boolean_t        idle_enable;
+ extern uint64_t         wake_abstime;
+ 
++/* The ArmCpu driver declares arm64_platform_sleep_hook weak_import and
++ * stores its callback there; this profile has no patch defining the
++ * storage, so provide it here to resolve _arm64_platform_sleep_hook. */
++void                    (*arm64_platform_sleep_hook)(boolean_t) = NULL;
++
+ #if WITH_CLASSIC_S2R
+ void sleep_token_buffer_init(void);
+ #endif

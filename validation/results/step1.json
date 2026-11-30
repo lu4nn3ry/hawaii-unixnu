@@ -1,0 +1,155 @@
+{
+  "step": 1,
+  "at": "2026-11-29T14:55:32+00:00",
+  "status": "PASS",
+  "failed": [],
+  "warnings": [
+    {
+      "item": "UART1 base",
+      "repo_claim": "0x200b0000",
+      "device_observed": [
+        "0x200a0000",
+        "0x200c0000"
+      ],
+      "impact": "SerialPortLib nao pode confiar em 0x200b0000; console=ttyS1 ainda precisa mapear qual dos dois e o ttyS1.",
+      "resolution": "abrir /proc/tty/driver/serial ou bootargs do vendor para mapear ttyS1"
+    },
+    {
+      "item": "RAM total",
+      "repo_claim": "4 GiB (0x80000000-0x17fffefff)",
+      "device_observed": "MemTotal 3610792 kB (~3.44 GiB), com buraco 0x853f0000-0x853fffff",
+      "impact": "MemoryMapLib deve respeitar o buraco; FD em 0x80800000 continua dentro da RAM.",
+      "resolution": "atualizar MemoryMapLib com as duas ranges observadas"
+    },
+    {
+      "item": "boot header os_version",
+      "repo_claim": "Android header v2",
+      "device_observed": "header_version=2 em 0x28, cmdline @0x40, os_version cru 0x16000182 em 0x2c, sem campos dt_size/dt_addr",
+      "impact": "pack_unixnu_boot.py nao deve assumir campos dt_size/dt_addr; o DTB fica no offset legado 0x2125800.",
+      "resolution": "manter o cabecalho stock byte-a-byte no gate 6 e validar o offset do DTB"
+    }
+  ],
+  "missing_inputs": [
+    "mapa ttyS1 -> 0x200a0000 ou 0x200c0000",
+    "base DPU/DSI (nao apareceu no grep de iomem; ler DTB do vendor)",
+    "controlador de touch (cit_tp=0x00 nos bootargs)",
+    "versao exata do firmware Wi-Fi/BT e caminhos em /vendor/firmware",
+    "repositorio publico UniXNU-ums9230-common (ainda local)"
+  ],
+  "checks": [
+    {
+      "name": "device.slot_B",
+      "ok": true,
+      "detail": "_b"
+    },
+    {
+      "name": "fallback_ok",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fallback_hash",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "bootloader_unlocked",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ro.product.board",
+      "ok": true,
+      "detail": "hawaii"
+    },
+    {
+      "name": "ro.board.platform",
+      "ok": true,
+      "detail": "ums9230"
+    },
+    {
+      "name": "boot_header.page_size",
+      "ok": true,
+      "detail": "2048 vs 2048"
+    },
+    {
+      "name": "boot_header.kernel_size",
+      "ok": true,
+      "detail": "25358352 vs 25358352"
+    },
+    {
+      "name": "boot_header.ramdisk_size",
+      "ok": true,
+      "detail": "9393149 vs 9393149"
+    },
+    {
+      "name": "boot_header.second_size",
+      "ok": true,
+      "detail": "0 vs 0"
+    },
+    {
+      "name": "boot_header.second_addr",
+      "ok": true,
+      "detail": "0x0 vs 0x0"
+    },
+    {
+      "name": "boot_header.tags_addr",
+      "ok": true,
+      "detail": "0x100 vs 0x100"
+    },
+    {
+      "name": "boot_header.header_version",
+      "ok": true,
+      "detail": "2 vs 2"
+    },
+    {
+      "name": "boot_header.os_version",
+      "ok": true,
+      "detail": "0x16000182 vs 0x16000182"
+    },
+    {
+      "name": "boot_header.dtb_offset",
+      "ok": true,
+      "detail": "0x2125800 vs 0x2125800"
+    },
+    {
+      "name": "boot_header.cmdline",
+      "ok": true,
+      "detail": "console=ttyS1,115200n8 buildvariant=user vs console=ttyS1,115200n8 buildvariant=user"
+    },
+    {
+      "name": "dtb_offset_stock",
+      "ok": true,
+      "detail": "0x2125800"
+    },
+    {
+      "name": "console_ttyS1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uart_base_from_iomem",
+      "ok": true,
+      "detail": "['0x200a0000', '0x200c0000']"
+    },
+    {
+      "name": "gpu_base",
+      "ok": true,
+      "detail": "0x23100000"
+    },
+    {
+      "name": "timer_base",
+      "ok": true,
+      "detail": "0x64470000"
+    },
+    {
+      "name": "partitions",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "live_probe": {
+    "skipped": "use --live para checar o aparelho novamente"
+  },
+  "evidence": "/home/luan/unixnu/hawaii-unixnu/.local/work/validation/step1_inventory.json"
+}

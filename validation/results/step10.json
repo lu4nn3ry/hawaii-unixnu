@@ -1,0 +1,103 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "probe_applied",
+      "ok": true,
+      "detail": "patched kernel-probe.macho: stage 1 blue bar, stage 2 magenta bar, no reset probe"
+    },
+    {
+      "name": "esp_staged",
+      "ok": true,
+      "detail": "/tmp/hawaii-qemu-gate10-j0k4qhae/esp/EFI/UniXNU/Payloads"
+    },
+    {
+      "name": "adt_staged_hash",
+      "ok": true,
+      "detail": "88789cb89b1d3522"
+    },
+    {
+      "name": "kernel_staged_hash",
+      "ok": true,
+      "detail": "ee598f17aaf14c94"
+    },
+    {
+      "name": "qemu_runner_returncode",
+      "ok": true,
+      "detail": "/hawaii-qemu-gate10-j0k4qhae/qemu.log -qmp unix:/tmp/unixnu-qemu-s7qbm6gw/qmp.sock,server=on,wait=off\nscreenshot: /tmp/hawaii-qemu-gate10-j0k4qhae/handoff.png\nexpectations complete: stopping QEMU\nPASS  expect  UNIXNU: config: loaded \\\\EFI\\\\UniXNU\\\\unixnu\\.toml\nPASS  expect  UNIXNU: menu: shown\nPASS  expect  DARWINBOOT: loader v2 installed EL1\nPASS  expect  DARWINBOOT: ARM64 va=0x\nPASS  expect  DAR"
+    },
+    {
+      "name": "marker_config_loaded",
+      "ok": true,
+      "detail": "UNIXNU: config: loaded \\\\EFI\\\\UniXNU\\\\unixnu\\.toml"
+    },
+    {
+      "name": "marker_menu_shown",
+      "ok": true,
+      "detail": "UNIXNU: menu: shown"
+    },
+    {
+      "name": "marker_loader_el1",
+      "ok": true,
+      "detail": "DARWINBOOT: loader v2 installed EL1"
+    },
+    {
+      "name": "marker_loader_args",
+      "ok": true,
+      "detail": "DARWINBOOT: ARM64 va=0x"
+    },
+    {
+      "name": "marker_boot_services_exit",
+      "ok": true,
+      "detail": "DARWINBOOT: inputs validated; exiting boot services"
+    },
+    {
+      "name": "marker_kernel_handoff",
+      "ok": true,
+      "detail": "DARWINBOOT: hand-off to the kernel"
+    },
+    {
+      "name": "no_boot_refused",
+      "ok": true,
+      "detail": "DARWINBOOT: boot refused"
+    },
+    {
+      "name": "screenshot_present",
+      "ok": true,
+      "detail": "/tmp/hawaii-qemu-gate10-j0k4qhae/handoff.png"
+    },
+    {
+      "name": "screenshot_geometry",
+      "ok": true,
+      "detail": "800x600"
+    },
+    {
+      "name": "green_bar_handoff",
+      "ok": true,
+      "detail": "linhas [0]..[36] total=37"
+    },
+    {
+      "name": "blue_bar_kernel_entry",
+      "ok": true,
+      "detail": "linhas [38]..[74] total=37"
+    },
+    {
+      "name": "magenta_bar_pre_mmu",
+      "ok": true,
+      "detail": "linhas [75]..[111] total=37"
+    }
+  ],
+  "failed": [],
+  "artifacts": {
+    "kernel_sha256": "ee598f17aaf14c9404d894629c3ec310ca7ec84a257924d0663d8a71acfe9892",
+    "adt_sha256": "88789cb89b1d3522df9fae5a8c9afc5860683908e7beb5b5f6a7212337f12f03",
+    "unixnu_root": "/home/luan/unixnu/UniXNU",
+    "runner": "/home/luan/unixnu/UniXNU/package/Scripts/qemu-run.py",
+    "probe": "/home/luan/unixnu/hawaii-unixnu/.local/work/restart-hawaii/validation/qemu/patch-xnu-entry-probe.py",
+    "runner_output": "  expect  UNIXNU: config: loaded \\\\EFI\\\\UniXNU\\\\unixnu\\.toml\nPASS  expect  UNIXNU: menu: shown\nPASS  expect  DARWINBOOT: loader v2 installed EL1\nPASS  expect  DARWINBOOT: ARM64 va=0x\nPASS  expect  DARWINBOOT: inputs validated; exiting boot services\nPASS  expect  DARWINBOOT: hand-off to the kernel\nPASS  reject  DARWINBOOT: boot refused\nlog: /tmp/hawaii-qemu-gate10-j0k4qhae/qemu.clean.log\nSMOKE PASS"
+  },
+  "note": "QEMU valida firmware/loader/entry/pre-MMU com o kernel e o ADT reais. Nao prova drivers de hardware: a sonda de stage 4 em _bsd_init nao disparou em 35 s no QEMU virt (UART/ADT sao do hawaii).",
+  "step": 10,
+  "at": "2026-11-29T14:55:57+00:00",
+  "returncode": 0
+}

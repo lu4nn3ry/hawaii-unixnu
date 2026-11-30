@@ -1,0 +1,109 @@
+{
+  "step": 3,
+  "at": "2026-11-29T14:55:33+00:00",
+  "status": "PASS",
+  "failed": [],
+  "checks": [
+    {
+      "name": "file:AGENTS.md",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "file:README.md",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "file:.gitignore",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "file:board.toml",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "file:porting.toml",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "file:.github/workflows/porting-record.yml",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "file:.github/workflows/package.yml",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "file:feeds.toml",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "file:configs/hawaii_defconfig",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "file:dts/hawaii.dts",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "file:patches/xnu/series",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "file:scripts/package.sh",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "file:proprietary-files.txt",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "file:package/",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "file:local.toml.example",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "file:unixnu.lock",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "board.schema_version_2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "board.no_example",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "board.soc_UMS9230",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "board.device_tree",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "tree": "/home/luan/unixnu/hawaii-unixnu/.local/work/restart-hawaii"
+}

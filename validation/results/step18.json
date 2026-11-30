@@ -1,0 +1,81 @@
+{
+  "step": 18,
+  "status": "FAIL",
+  "failed": [
+    "gate8_not_claimed_closed",
+    "fallback_still_verified"
+  ],
+  "checks": [
+    {
+      "name": "runner_one_try_no_success_bit",
+      "ok": true,
+      "detail": "SLOT_A_ONETRY=(0x001f, 0x009e)"
+    },
+    {
+      "name": "misc_artifact_matches_runner",
+      "ok": true,
+      "detail": "20261129-131031-GATE15-SECHDR: A=0x001f B=0x009e"
+    },
+    {
+      "name": "old_a_reached_rpmb_and_avb",
+      "ok": true,
+      "detail": "9 sessao A gen 1786 com ab_slot_flag is 0 + AVB"
+    },
+    {
+      "name": "recent_a_skips_rpmb_version",
+      "ok": true,
+      "detail": "26/26 boots A sem ab_slot_flag/img_ver"
+    },
+    {
+      "name": "controlled_set_active_reaches_avb",
+      "ok": true,
+      "detail": "9 sessoes A gen [1804, 1805, 1806] com AVB/root_of_trust, sem marker UNIXNU:/DARWINBOOT:"
+    },
+    {
+      "name": "current_b_has_success_bit_path",
+      "ok": true,
+      "detail": "85 sessao B com ab_slot_flag is 1 + img_ver[]"
+    },
+    {
+      "name": "no_runner_cycle_reached_shim",
+      "ok": true,
+      "detail": "9 ciclos runner, 0 com A depois do RPMB: []"
+    },
+    {
+      "name": "failure_independent_of_image",
+      "ok": true,
+      "detail": "6 imagens diferentes, todas sem marker no A"
+    },
+    {
+      "name": "selector_rule_documented",
+      "ok": true,
+      "detail": "/home/luan/unixnu/hawaii-unixnu/.local/work/restart-hawaii/AGENTS.md"
+    },
+    {
+      "name": "gate8_not_claimed_closed",
+      "ok": false,
+      "detail": "step8=PASS"
+    },
+    {
+      "name": "fallback_still_verified",
+      "ok": false,
+      "detail": "step12=FAIL boot_b=9af73f3d536c"
+    },
+    {
+      "name": "next_step_requires_success_bit",
+      "ok": true,
+      "detail": "/home/luan/unixnu/hawaii-unixnu/.local/work/restart-hawaii/validation/SLOT-SELECTOR-CONFOUND.md"
+    }
+  ],
+  "artifacts": {
+    "work": "/home/luan/unixnu/hawaii-unixnu/.local/work/restart-hawaii",
+    "artifacts": "/home/luan/unixnu/artifacts",
+    "runner_cycles": 9,
+    "images_tested": 6,
+    "recent_a_stops": 26,
+    "log": "/home/luan/unixnu/artifacts/cycles/20261129-140421-SHIM-ADR-FIX/uboot_log.bin"
+  },
+  "note": "O one-try do runner escreve A com successful_boot=0; nesses boots o cboot nao chama sprd_get_all_imgversion() e termina em cert_key, antes do AVB e do shim. O caminho set_active (successful_boot=1) chegou a ab_slot_flag is 0 + AVB. Nenhum ciclo runner provou o shim. Nao repetir one-try esperando avanco; validacao controlada so com successful_boot=1 em A e recuperacao imediata para B. Nenhum acesso de escrita ao aparelho.",
+  "at": "2026-11-29T14:57:42+00:00",
+  "returncode": 1
+}

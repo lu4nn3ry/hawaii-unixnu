@@ -1,0 +1,82 @@
+{
+  "status": "FAIL",
+  "checks": [
+    {
+      "name": "device_online",
+      "ok": true,
+      "detail": "ADB respondeu"
+    },
+    {
+      "name": "device_rooted",
+      "ok": true,
+      "detail": "root via mali_kroot"
+    },
+    {
+      "name": "slot_b",
+      "ok": true,
+      "detail": "_b"
+    },
+    {
+      "name": "android_ready",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "fallback_ok",
+      "ok": true,
+      "detail": "verify_fallback=True"
+    },
+    {
+      "name": "fallback_boot_b_hash",
+      "ok": true,
+      "detail": "9af73f3d536c148a vs 9af73f3d536c148a"
+    },
+    {
+      "name": "latest_cycle_matches_boot_a",
+      "ok": false,
+      "detail": "device=77bc18573171fc4a cycle=None"
+    },
+    {
+      "name": "fallback_untouched_across_cycle",
+      "ok": false,
+      "detail": "before= final= android_back=False cycle=None"
+    },
+    {
+      "name": "dontpad_adt_hash",
+      "ok": true,
+      "detail": "88789cb89b1d3522"
+    },
+    {
+      "name": "dontpad_qemu_kernel_hash",
+      "ok": true,
+      "detail": "ee598f17aaf14c94"
+    },
+    {
+      "name": "dontpad_external_manifest",
+      "ok": true,
+      "detail": "boot/esp/kernel/adt conferem com o host"
+    },
+    {
+      "name": "gate8_blocker_recorded",
+      "ok": false,
+      "detail": "sem markers UNIXNU:/DARWINBOOT: no aparelho"
+    }
+  ],
+  "failed": [
+    "latest_cycle_matches_boot_a",
+    "fallback_untouched_across_cycle",
+    "gate8_blocker_recorded"
+  ],
+  "artifacts": {
+    "work": "/home/luan/unixnu/hawaii-unixnu/.local/work",
+    "slot": "_b",
+    "boot_a": "77bc18573171fc4aaeb678d668c230f9325f03f29b3b5be6f0a74736afc8aaf8",
+    "boot_b": "9af73f3d536c148a32ac56c4c8ccd764e3ff43efcb5ed3be50da98fd8b24bbce",
+    "last_cycle": null,
+    "last_cycle_finished_at": null
+  },
+  "note": "Snapshot read-only: estado real do aparelho + invariantes da nota Dontpad. Nenhuma escrita, flash ou RUN-CYCLE neste teste.",
+  "step": 12,
+  "at": "2026-11-29T14:56:08+00:00",
+  "returncode": 1
+}

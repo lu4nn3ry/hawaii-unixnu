@@ -1,0 +1,55 @@
+{
+  "status": "PASS",
+  "failed": [],
+  "checks": [
+    {
+      "name": "newest_generation_wins",
+      "ok": true,
+      "detail": "index=1 generation=1797 a=True"
+    },
+    {
+      "name": "synthetic_stage_rpmb_read",
+      "ok": true,
+      "detail": "rpmb_read"
+    },
+    {
+      "name": "synthetic_no_avb_marker",
+      "ok": true,
+      "detail": "cert_key,key_setup,scsi_error,selector_a,vboot_key"
+    },
+    {
+      "name": "cycle_session_gen_1797",
+      "ok": true,
+      "detail": "index=8 generation=1797 a=True"
+    },
+    {
+      "name": "cycle_stage_rpmb_read",
+      "ok": true,
+      "detail": "rpmb_read"
+    },
+    {
+      "name": "cycle_cert_key_seen",
+      "ok": true,
+      "detail": "cert_key,key_setup,scsi_error,selector_a,vboot_key"
+    },
+    {
+      "name": "cycle_no_imgversion",
+      "ok": true,
+      "detail": "cert_key,key_setup,scsi_error,selector_a,vboot_key"
+    },
+    {
+      "name": "cycle_no_avb_ok",
+      "ok": true,
+      "detail": "cert_key,key_setup,scsi_error,selector_a,vboot_key"
+    },
+    {
+      "name": "old_slots_do_have_avb_ok",
+      "ok": true,
+      "detail": "circular log contains AVB OK from older boots"
+    }
+  ],
+  "note": "Nao e evidencia de boot: valida apenas a selecao da sessao correta no log circular e o diagnostico ate cert_key. Nenhum acesso ao aparelho.",
+  "step": 14,
+  "at": "2026-11-29T14:57:20+00:00",
+  "returncode": 0
+}

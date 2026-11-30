@@ -1,0 +1,20 @@
+diff --git a/osfmk/kern/startup.c b/osfmk/kern/startup.c
+--- a/osfmk/kern/startup.c
++++ b/osfmk/kern/startup.c
+@@ -751,15 +751,7 @@
+ 	csm_initialize_provisioning_profiles();
+ #endif
+ 
+-#if !defined(BCM2837) || (defined(XNU_NATIVE_TRUST_CACHE) && XNU_NATIVE_TRUST_CACHE)
+-	kernel_bootstrap_log("trust_cache_init");
+-
+-	/* Initialize the runtime for the trust cache interface */
+-	trust_cache_runtime_init();
+-
+-	/* Load the static and engineering trust caches */
+-	load_static_trust_cache();
+-#endif
++/* UMS9230 has no Apple image4/AMFI interfaces; trust cache runtime stays off. */
+ 
+ 	kernel_startup_initialize_upto(STARTUP_SUB_LOCKDOWN);
+ 

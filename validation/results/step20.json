@@ -1,0 +1,155 @@
+{
+  "step": 20,
+  "status": "FAIL",
+  "failed": [
+    "gate8_not_claimed_closed",
+    "gate19_still_pass"
+  ],
+  "checks": [
+    {
+      "name": "external_sources_recorded",
+      "ok": true,
+      "detail": "/home/luan/unixnu/hawaii-unixnu/.local/work/restart-hawaii/validation/EXTERNAL-PORT-METHODS.md"
+    },
+    {
+      "name": "gate8_not_claimed_closed",
+      "ok": false,
+      "detail": "step8=PASS"
+    },
+    {
+      "name": "gate13_still_pass",
+      "ok": true,
+      "detail": "step13=PASS"
+    },
+    {
+      "name": "gate14_still_pass",
+      "ok": true,
+      "detail": "step14=PASS"
+    },
+    {
+      "name": "gate19_still_pass",
+      "ok": false,
+      "detail": "step19=FAIL"
+    },
+    {
+      "name": "kernel_matches_gate13",
+      "ok": true,
+      "detail": "sha=ee598f17aaf14c94 gate13=ee598f17aaf14c94"
+    },
+    {
+      "name": "shim_copy_loop_present",
+      "ok": true,
+      "detail": "rc=0, _CopyLoop=False, br x5=True"
+    },
+    {
+      "name": "shim_source_documents_base",
+      "ok": true,
+      "detail": "len=2841"
+    },
+    {
+      "name": "payload_base_consistent",
+      "ok": true,
+      "detail": "board=(80800000,400000) hdr=(0x80800000,0x4001e0) shimfd=4194784 fd=0x400000"
+    },
+    {
+      "name": "fd_size_at_empirical_limit",
+      "ok": true,
+      "detail": "outros ports travam com 24 MiB e passam com 3 MiB; o nosso FD e 4 MiB"
+    },
+    {
+      "name": "kernel_slot_layout_preserved",
+      "ok": true,
+      "detail": "page=2048 dt=0x2125800 esperado=0x2125800 kslot=0x401000 rslot=0x1d24000"
+    },
+    {
+      "name": "dtb_bytes_preserved",
+      "ok": true,
+      "detail": "stock=d7b7ab1e0002ad6a fixed=d7b7ab1e0002ad6a"
+    },
+    {
+      "name": "sechdr_from_stock_preserved",
+      "ok": true,
+      "detail": "offset=0x11f060 size=0x4000"
+    },
+    {
+      "name": "fixed_image_sha256",
+      "ok": true,
+      "detail": "sha=77bc18573171fc4aaeb678d668c230f9325f03f29b3b5be6f0a74736afc8aaf8"
+    },
+    {
+      "name": "ramdisk_payload_present",
+      "ok": true,
+      "detail": "rc=0 sha=ee598f17aaf14c94 gate13=ee598f17aaf14c94 ����\f\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0019\u0000\u0000\u0000@\u0016\u0000\u0000\u0001\u0000 \u0000\u0000\u0000\u0000\u0000\u0019\u0000\u0000\u0000x\u0002\u0000\u0000__TEXT\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000@\u0000\u0007����\u0000�\u0016\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000�\u0016\u0000\u0000\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0007\u0000\u0000\u0000\u0000\u0000\u0000\u0000__const\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000__TEXT\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000@\u0000\u0007����`w\u0004\u0000\u0000\u0000\u0000\u0000@?\u0000\u0000\u0005\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000__cstring\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+    },
+    {
+      "name": "payload_args_gate13_batched",
+      "ok": true,
+      "detail": "default = \"ios\" | args = \"-v serial=3 cpus=1 kt_fixed_zones=120 fips_mode=320\""
+    },
+    {
+      "name": "toml_matches_gate6_copy",
+      "ok": true,
+      "detail": "sha toml=e6568a6ea40431c2 fat=e6568a6ea40431c2"
+    },
+    {
+      "name": "bootonce_trap_detected",
+      "ok": true,
+      "detail": "misc[0x00]=b'bootonce-bootloader' file=/home/luan/unixnu/artifacts/cycles/20261129-140421-SHIM-ADR-FIX/misc.before.bin"
+    },
+    {
+      "name": "clean_misc_generated",
+      "ok": true,
+      "detail": "A=0x009f B=0x009e crc=0xc5020ee9/0xc5020ee9 sha=74bca2d42b28999a out=/home/luan/unixnu/artifacts/cycles/20261129-140421-SHIM-ADR-FIX/misc.slot-a-clean.bin"
+    },
+    {
+      "name": "ramoops_ring_captured",
+      "ok": true,
+      "detail": "size=4194304 slots=16"
+    },
+    {
+      "name": "cycle_vboot_reached_no_abort",
+      "ok": true,
+      "detail": "slot=9 gen=1806 a=True stage=kernel markers=['allow_error', 'avb_key_mismatch', 'avb_ok', 'cert_key', 'enter_normal', 'img_ver', 'imgversion', 'key_setup', 'postload', 'root_of_trust', 'rpmb', 'scsi_error', 'selector_a', 'vboot_key']"
+    },
+    {
+      "name": "late_a_is_fastboot_stall",
+      "ok": true,
+      "detail": "slot 1 / geracao 1807 entrou em boot mode 4 antes do vboot"
+    },
+    {
+      "name": "screen_colour_not_used_as_proof",
+      "ok": true,
+      "detail": "a tela vermelha nao prova nem o FBPAINT do shim nem o boot do payload"
+    },
+    {
+      "name": "fastboot_okay_is_not_boot",
+      "ok": true,
+      "detail": "set_active retornou OKAY, mas a sessao 1807 entrou em boot mode 4; a gravacao foi por dd(root), nao fastboot flash"
+    },
+    {
+      "name": "splitboot_not_applicable",
+      "ok": true,
+      "detail": "Open Mapple e MediaTek/LK; aqui o fallback e o par A/B do Android"
+    },
+    {
+      "name": "fallback_frozen",
+      "ok": true,
+      "detail": "boot_b teve o mesmo sha antes e depois da gravacao de boot_a"
+    },
+    {
+      "name": "cycle_record_honest",
+      "ok": true,
+      "detail": "ok=False booted=True gen=1806 stage=kernel"
+    }
+  ],
+  "artifacts": {
+    "sources": "/home/luan/unixnu/hawaii-unixnu/.local/work/restart-hawaii/validation/EXTERNAL-PORT-METHODS.md",
+    "runner": "/home/luan/unixnu/hawaii-unixnu/.local/work/restart-hawaii/scripts/hawaii-cycle.py",
+    "cycle": "/home/luan/unixnu/artifacts/cycles/20261129-140421-SHIM-ADR-FIX",
+    "clean_misc": "/home/luan/unixnu/artifacts/cycles/20261129-140421-SHIM-ADR-FIX/misc.slot-a-clean.bin",
+    "fixed_image": "/home/luan/unixnu/hawaii-unixnu/.local/work/xnu-build/boot_kernel_payload_shimfix_avb.img"
+  },
+  "note": "Metodos de outros ports convertidos em checks locais: base unica do payload, copy loop linkado, payload no ramdisk, ramoops por geracao, misc sem bootonce, OKAY de fastboot nao prova boot, um argumento de hardware por passo e fallback A/B. Open Mapple e MediaTek/LK: so o metodo de prove, nao o loader. Nenhum acesso de escrita ao aparelho.",
+  "at": "2026-11-29T14:57:46+00:00",
+  "returncode": 1
+}
